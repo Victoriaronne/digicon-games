@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Value Proposition Canvas – match kunden og tilbuddet</title>
+<style>
+  :root { --bg:#F6F2EB; --card:#FFFFFF; --gold:#C2A779; --gold-soft:#E1D4BD;
+          --green:#9BB0AF; --green-soft:#DFE6E5; --rose:#C5A0A0; --rose-soft:#F0E1E1;
+          --lilac:#AFA7BE; --lilac-soft:#E5E3EA; --text:#312A1E; --muted:#6B5C43;
+          --good:#556160; --bad:#8A7070; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.4rem; text-align:center; margin-bottom:4px; }
+  .kicker { font-family:Arial, sans-serif; font-size:.62rem; font-weight:bold; letter-spacing:.16em;
+            text-transform:uppercase; color:var(--muted); margin-bottom:6px; text-align:center; }
+  p.intro { font-size:.84rem; text-align:center; max-width:38em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:640px; }
+  .hud { display:flex; justify-content:space-between; align-items:center;
+         font-size:.76rem; color:var(--muted); margin-bottom:5px; }
+  .bar { height:6px; background:#E7DFD2; border-radius:999px; overflow:hidden; margin-bottom:12px; }
+  .bar-fill { height:100%; width:0%; background:var(--gold); transition:width .25s ease; }
+  .status { min-height:1.4em; font-size:.8rem; line-height:1.4; margin-bottom:10px; text-align:center; }
+  .status.good { color:#3E5C59; font-weight:bold; }
+  .status.bad { color:#7A4A4A; }
+  .pool-title { font-size:.68rem; font-weight:bold; letter-spacing:.08em; text-transform:uppercase;
+                color:var(--muted); margin-bottom:7px; }
+  .pool { display:flex; flex-direction:column; gap:7px; margin-bottom:14px; }
+  .card { width:100%; text-align:left; background:var(--card); border:2px solid #DED2C0;
+          border-radius:10px; padding:10px 11px; font-family:Arial, Helvetica, sans-serif;
+          font-size:.79rem; line-height:1.35; color:var(--text); cursor:pointer;
+          transition:border-color .15s, transform .12s, background .15s; }
+  .card:hover, .card:focus-visible { border-color:var(--gold); }
+  .card:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+  .card.selected { border-color:var(--text); background:#FBF8F2; }
+  .board { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .side { background:var(--card); border:1px solid #D8CBB7; border-radius:14px; padding:10px; }
+  .side.profile { border-top:4px solid var(--green); }
+  .side.map { border-top:4px solid var(--gold); }
+  .side h2 { font-family:Georgia, "Times New Roman", serif; font-size:.98rem; margin-bottom:7px; text-align:center; }
+  .zone { border:2px dashed #D8CBB7; border-radius:10px; padding:8px; margin-bottom:7px; cursor:pointer; }
+  .zone:last-child { margin-bottom:0; }
+  .zone .zhead { font-size:.72rem; font-weight:bold; color:var(--text); }
+  .zone .zdesc { font-size:.6rem; color:var(--muted); line-height:1.35; margin-top:1px; }
+  .zone .items { display:flex; flex-direction:column; gap:5px; margin-top:6px; }
+  .zone .items:empty { display:none; }
+  .zone .item { font-size:.68rem; line-height:1.35; background:#FBF8F2; border:1px solid var(--gold);
+                border-radius:7px; padding:6px 7px; }
+  .zone.shake { animation:shake .32s ease; border-color:var(--bad); background:var(--rose-soft); }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+  .reward { background:var(--card); border:2px solid var(--gold); border-radius:16px; padding:16px; margin-top:4px; }
+  .reward h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.1rem; text-align:center; margin-bottom:4px; }
+  .reward .sub { text-align:center; font-size:.76rem; color:var(--muted); line-height:1.4; margin-bottom:12px; }
+  .fit { text-align:center; font-size:.8rem; background:var(--gold-soft); border-radius:10px; padding:9px 10px;
+         line-height:1.42; margin-bottom:12px; }
+  .fit b { display:block; font-size:.9rem; margin-bottom:3px; }
+  .summary { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+  .sumcol { border:1px solid #D8CBB7; border-radius:10px; padding:8px; background:#FBF8F2; }
+  .sumcol h4 { font-family:Georgia, "Times New Roman", serif; font-size:.86rem; margin-bottom:4px; }
+  .sumcol .grp { margin-bottom:6px; }
+  .sumcol .grp:last-child { margin-bottom:0; }
+  .sumcol .grp b { display:block; font-size:.64rem; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+  .sumcol .grp span { display:block; font-size:.64rem; line-height:1.35; margin-top:2px; }
+  .note { margin-top:10px; font-size:.68rem; color:var(--muted); line-height:1.48; border-top:1px dotted var(--gold); padding-top:8px; }
+  .note b { color:var(--text); }
+  .btn { display:inline-block; background:var(--gold); color:#fff; border:none; padding:10px 18px;
+         border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:.84rem; font-weight:bold;
+         cursor:pointer; margin-top:10px; }
+  .btn:hover { filter:brightness(.96); }
+  .center { text-align:center; }
+  @media (max-width:520px) {
+    body { padding:12px; }
+    .board, .summary { grid-template-columns:1fr; }
+    .reward { padding:12px; }
+  }
+</style>
+</head>
+<body>
+<div class="kicker">Define · Sortering</div>
+<h1>Value Proposition Canvas</h1>
+<p class="intro">Tap et kort og derefter det felt, hvor det hører hjemme. Byg kundeprofilen (cirklen) og værdikortet (firkanten) for Tivolis familiebesøgende – og se, om der er fit.</p>
+<div class="wrap">
+  <div class="hud">
+    <span id="placedInfo">Placeret 0 / 12</span>
+    <span id="selectedInfo">Intet kort valgt</span>
+  </div>
+  <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+  <div class="status" id="status" role="status" aria-live="polite">Vælg et kort nedenfor.</div>
+
+  <div class="pool-title">Kort fra casen</div>
+  <div class="pool" id="pool"></div>
+
+  <div class="board" id="board">
+    <div class="side profile">
+      <h2>Kundeprofil · cirklen</h2>
+      <div class="zone" data-zone="jobs">
+        <div class="zhead">Jobs</div>
+        <div class="zdesc">Hvad prøver kunden at få gjort? Funktionelle, sociale og emotionelle jobs.</div>
+        <div class="items" id="items-jobs"></div>
+      </div>
+      <div class="zone" data-zone="pains">
+        <div class="zhead">Pains</div>
+        <div class="zdesc">Hvad er svært, irriterende eller risikabelt?</div>
+        <div class="items" id="items-pains"></div>
+      </div>
+      <div class="zone" data-zone="gains">
+        <div class="zhead">Gains</div>
+        <div class="zdesc">Hvilke ønsker og gevinster vil kunden opnå?</div>
+        <div class="items" id="items-gains"></div>
+      </div>
+    </div>
+    <div class="side map">
+      <h2>Værdikort · firkanten</h2>
+      <div class="zone" data-zone="products">
+        <div class="zhead">Produkter &amp; services</div>
+        <div class="zdesc">Hvad tilbyder vi?</div>
+        <div class="items" id="items-products"></div>
+      </div>
+      <div class="zone" data-zone="relievers">
+        <div class="zhead">Pain relievers</div>
+        <div class="zdesc">Hvordan hjælper vi med at fjerne kundens pains?</div>
+        <div class="items" id="items-relievers"></div>
+      </div>
+      <div class="zone" data-zone="creators">
+        <div class="zhead">Gain creators</div>
+        <div class="zdesc">Hvordan skaber vi de ønskede gains?</div>
+        <div class="items" id="items-creators"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="reward" class="reward" hidden>
+    <h3>Value Proposition Canvas – modellen</h3>
+    <p class="sub">VPC zoomer ind på to felter fra BMC: kundesegmentet (cirklen) og værditilbuddet (firkanten).</p>
+    <div class="fit"><b>Fit</b>Nøglen og låsen passer sammen, når værdikortets produkter, pain relievers og gain creators matcher kundeprofilens jobs, pains og gains. Der er tale om et match – ikke bare en liste af funktioner.</div>
+    <div class="summary">
+      <div class="sumcol" id="sumProfile">
+        <h4>Kundeprofil</h4>
+        <div class="grp"><b>Jobs</b><span id="sum-jobs"></span></div>
+        <div class="grp"><b>Pains</b><span id="sum-pains"></span></div>
+        <div class="grp"><b>Gains</b><span id="sum-gains"></span></div>
+      </div>
+      <div class="sumcol" id="sumMap">
+        <h4>Værdikort</h4>
+        <div class="grp"><b>Produkter &amp; services</b><span id="sum-products"></span></div>
+        <div class="grp"><b>Pain relievers</b><span id="sum-relievers"></span></div>
+        <div class="grp"><b>Gain creators</b><span id="sum-creators"></span></div>
+      </div>
+    </div>
+    <div class="note">
+      <b>Sådan bruger du modellen:</b> 1) Vælg et specifikt kundesegment. 2) Find kundens jobs (funktionelle, sociale, emotionelle). 3) Find pains og gains. 4) Prioritér, hvad der er vigtigst. 5) Match med produkter, pain relievers og gain creators – og test, om påstanden holder i virkeligheden.
+    </div>
+    <div class="center"><button type="button" class="btn" id="reset">Bland og start forfra</button></div>
+  </div>
+
+  <div class="note">Teori: Osterwalder m.fl., <i>Value Proposition Design</i>. Eksemplet tager udgangspunkt i Tivoli-casen fra studiematerialet.</div>
+</div>
+
+<script>
+const CARDS = [
+  { zone:"jobs", text:"Finde ud af, hvilke forlystelser der passer til børnene" },
+  { zone:"jobs", text:"Skabe en hyggelig dag for familien og dele den med vennerne" },
+  { zone:"pains", text:"Uklarhed over, hvad billet, mad og forlystelser koster i alt" },
+  { zone:"pains", text:"Ingen samlet oversigt over program, åbningstider og kø" },
+  { zone:"gains", text:"En dag, hvor børnene husker magien bagefter" },
+  { zone:"gains", text:"Følelsen af at have gjort noget særligt sammen – uden at planlægningen tager over" },
+  { zone:"products", text:"Tivoli-app med billetter, program og kort over haven" },
+  { zone:"products", text:"Tivolikort, Tivoli Lux og familiepakker" },
+  { zone:"relievers", text:"Ét sted med program, åbningstider og kø-estimater" },
+  { zone:"relievers", text:"Tydelige pakkepriser og mulighed for at købe billet på forhånd" },
+  { zone:"creators", text:"Digitale minder: forlystelsesfotos og besøgshistorik i appen" },
+  { zone:"creators", text:"Personlige anbefalinger og fordele for faste gæster" }
+];
+
+const ZONE_NAMES = {
+  jobs:"Jobs", pains:"Pains", gains:"Gains",
+  products:"Produkter & services", relievers:"Pain relievers", creators:"Gain creators"
+};
+
+let selected = null;
+let placed = 0;
+
+const pool = document.getElementById("pool");
+const statusEl = document.getElementById("status");
+const placedInfo = document.getElementById("placedInfo");
+const selectedInfo = document.getElementById("selectedInfo");
+const barFill = document.getElementById("barFill");
+const reward = document.getElementById("reward");
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function setSelected(card) {
+  document.querySelectorAll(".card.selected").forEach(c => c.classList.remove("selected"));
+  selected = card;
+  if (card) {
+    card.classList.add("selected");
+    selectedInfo.textContent = "Kort valgt – tap et felt";
+    statusEl.textContent = "Hvor hører kortet til?";
+    statusEl.className = "status";
+  } else {
+    selectedInfo.textContent = "Intet kort valgt";
+  }
+}
+
+function deal() {
+  pool.innerHTML = "";
+  selected = null;
+  placed = 0;
+  reward.hidden = true;
+  Object.keys(ZONE_NAMES).forEach(z => {
+    document.getElementById("items-" + z).innerHTML = "";
+  });
+  shuffle(CARDS).forEach(c => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "card";
+    btn.dataset.zone = c.zone;
+    btn.textContent = c.text;
+    btn.addEventListener("click", () => {
+      if (btn.classList.contains("placed")) return;
+      if (btn.parentElement !== pool) return;
+      setSelected(btn === selected ? null : btn);
+      if (!selected) statusEl.textContent = "Vælg et kort nedenfor.";
+    });
+    pool.appendChild(btn);
+  });
+  statusEl.textContent = "Vælg et kort nedenfor.";
+  statusEl.className = "status";
+  selectedInfo.textContent = "Intet kort valgt";
+  updateHud();
+}
+
+function updateHud() {
+  placedInfo.textContent = "Placeret " + placed + " / " + CARDS.length;
+  barFill.style.width = (placed / CARDS.length * 100) + "%";
+}
+
+document.querySelectorAll(".zone").forEach(zone => {
+  zone.addEventListener("click", () => {
+    if (!selected) {
+      statusEl.textContent = "Vælg først et kort.";
+      statusEl.className = "status";
+      return;
+    }
+    if (selected.dataset.zone === zone.dataset.zone) {
+      const card = selected;
+      card.classList.remove("selected");
+      card.classList.add("placed");
+      card.disabled = true;
+      const item = document.createElement("div");
+      item.className = "item";
+      item.textContent = card.textContent;
+      document.getElementById("items-" + zone.dataset.zone).appendChild(item);
+      card.remove();
+      selected = null;
+      placed++;
+      updateHud();
+      selectedInfo.textContent = "Intet kort valgt";
+      if (placed === CARDS.length) {
+        statusEl.textContent = "✅ Færdig! Her er hele modellen.";
+        statusEl.className = "status good";
+        showReward();
+      } else {
+        statusEl.textContent = "Rigtigt! Placeret " + placed + " / " + CARDS.length + ". Vælg et nyt kort.";
+        statusEl.className = "status good";
+      }
+    } else {
+      zone.classList.remove("shake");
+      void zone.offsetWidth;
+      zone.classList.add("shake");
+      statusEl.textContent = "❌ Ikke helt. Læs kortet igen – er det kundens behov eller vores tilbud?";
+      statusEl.className = "status bad";
+    }
+  });
+});
+
+function showReward() {
+  Object.keys(ZONE_NAMES).forEach(z => {
+    const items = Array.from(document.querySelectorAll("#items-" + z + " .item")).map(i => i.textContent);
+    document.getElementById("sum-" + z).textContent = items.join(" · ");
+  });
+  reward.hidden = false;
+  reward.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+document.getElementById("reset").addEventListener("click", deal);
+deal();
+</script>
+</body>
+</html>

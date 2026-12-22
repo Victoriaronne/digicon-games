@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4 Basics – webshop-tjek</title>
+<style>
+  :root { --bg:#F3F2F5; --card:#FFFFFF; --gold:#C2A779; --gold-soft:#E1D4BD;
+          --green:#9BB0AF; --green-soft:#DFE6E5; --rose:#C5A0A0; --rose-soft:#F0E1E1;
+          --lilac:#AFA7BE; --lilac-soft:#E5E3EA; --text:#2C2A30; --muted:#605C69;
+          --good:#3E5C59; --bad:#7A4A4A; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.4rem; text-align:center; margin-bottom:4px; }
+  .kicker { font-size:.62rem; font-weight:bold; letter-spacing:.16em; text-transform:uppercase;
+            color:var(--muted); margin-bottom:6px; text-align:center; }
+  p.intro { font-size:.84rem; text-align:center; max-width:38em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:620px; }
+  .hud { display:flex; justify-content:space-between; align-items:center;
+         font-size:.76rem; color:var(--muted); margin-bottom:5px; }
+  .bar { height:6px; background:#E5E3EA; border-radius:999px; overflow:hidden; margin-bottom:10px; }
+  .bar-fill { height:100%; width:0%; background:var(--lilac); transition:width .25s ease; }
+  .status { min-height:1.4em; font-size:.8rem; line-height:1.4; margin-bottom:9px; text-align:center; }
+  .status.good { color:var(--good); font-weight:bold; }
+  .status.bad { color:var(--bad); }
+  .pool-title { font-size:.68rem; font-weight:bold; letter-spacing:.08em; text-transform:uppercase;
+                color:var(--muted); margin-bottom:7px; }
+  .pool { display:flex; flex-direction:column; gap:7px; margin-bottom:12px; }
+  .card { width:100%; text-align:left; background:var(--card); border:2px solid #DCD8E2;
+          border-radius:10px; padding:10px 11px; font-family:Arial, Helvetica, sans-serif;
+          font-size:.79rem; line-height:1.35; color:var(--text); cursor:pointer;
+          transition:border-color .15s, background .15s; }
+  .card:hover, .card:focus-visible { border-color:var(--lilac); }
+  .card:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+  .card.selected { border-color:var(--text); background:#FAF9FB; }
+  .card .sign { font-weight:bold; margin-right:4px; }
+  .cols { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
+  .zone { background:var(--card); border:1px solid #D8D4DF; border-radius:12px; padding:9px; cursor:pointer; min-height:110px; }
+  .zone .zhead { font-size:.8rem; font-weight:bold; color:var(--text); }
+  .zone .zdesc { font-size:.62rem; color:var(--muted); line-height:1.35; margin-top:2px; }
+  .zone .items { display:flex; flex-direction:column; gap:5px; margin-top:6px; }
+  .zone .items:empty { display:none; }
+  .zone .item { font-size:.67rem; line-height:1.35; background:#FAF9FB; border:1px solid var(--lilac);
+                border-radius:7px; padding:6px 7px; }
+  .zone.shake { animation:shake .32s ease; border-color:var(--bad); background:var(--rose-soft); }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+  .reward { background:var(--card); border:2px solid var(--lilac); border-radius:16px; padding:16px; margin-top:4px; }
+  .reward h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; text-align:center; margin-bottom:4px; }
+  .reward .sub { text-align:center; font-size:.75rem; color:var(--muted); line-height:1.4; margin-bottom:11px; }
+  .basics { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-bottom:10px; }
+  .basic { background:#FAF9FB; border:1px solid #D8D4DF; border-radius:10px; padding:9px; }
+  .basic b { display:block; font-size:.74rem; letter-spacing:.05em; margin-bottom:3px; }
+  .basic span { display:block; font-size:.64rem; line-height:1.35; color:var(--muted); }
+  .basic .kpi { display:block; margin-top:4px; color:var(--text); font-size:.62rem; }
+  .plan { background:#E1D4BD; border-radius:10px; padding:9px 10px; font-size:.72rem; line-height:1.45; }
+  .plan b { display:block; margin-bottom:2px; }
+  .stepbox { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:5px; margin-top:9px; font-size:.69rem; font-weight:bold; }
+  .stepbox span { background:#fff; border:1px solid var(--lilac); border-radius:999px; padding:4px 8px; }
+  .stepbox i { font-style:normal; color:var(--muted); }
+  .note { margin-top:9px; font-size:.68rem; color:var(--muted); line-height:1.48; border-top:1px dotted var(--lilac); padding-top:8px; }
+  .note b { color:var(--text); }
+  .btn { display:inline-block; background:var(--lilac); color:#fff; border:none; padding:10px 18px;
+         border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:.84rem; font-weight:bold;
+         cursor:pointer; margin-top:10px; }
+  .btn:hover { filter:brightness(.96); }
+  .center { text-align:center; }
+  @media (max-width:480px) {
+    body { padding:12px; }
+    .cols, .basics { grid-template-columns:1fr; }
+    .reward { padding:12px; }
+  }
+</style>
+</head>
+<body>
+<div class="kicker">CRO · Webshop-tjek</div>
+<h1>4 Basics</h1>
+<p class="intro">Du er CRO-konsulent. Tap et observationskort og derefter det område i webshoppen, det hører til: <b>Trafik</b>, <b>Salg</b>, <b>IT</b> eller <b>Service</b>.</p>
+<div class="wrap">
+  <div class="hud">
+    <span id="placedInfo">Placeret 0 / 8</span>
+    <span id="selectedInfo">Intet kort valgt</span>
+  </div>
+  <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+  <div class="status" id="status" role="status" aria-live="polite">Vælg et kort nedenfor.</div>
+
+  <div class="pool-title">Observationer fra Tivolis billetshop</div>
+  <div class="pool" id="pool"></div>
+  <div class="cols" id="zones"></div>
+
+  <div id="reward" class="reward" hidden>
+    <h3>4 Basics – modellen</h3>
+    <p class="sub">Fire grundelementer til udvikling, evaluering og optimering af en webshop eller et website. Hvert element vurderes med + og − – og en minus bliver til en plan.</p>
+    <div class="basics">
+      <div class="basic"><b>TRAFIK</b><span>Hvor kommer de besøgende fra, og hvor godt konverterer hver kilde? SEO, annoncer, sociale medier, e-mail.</span><span class="kpi">KPI: besøgende pr. kanal, CTR, CPC</span></div>
+      <div class="basic"><b>SALG</b><span>Får siden folk til at købe? Værditilbud, priser, tillid, call-to-action, up- og cross-sell.</span><span class="kpi">KPI: konverteringsrate, AOV, frafald i kurven</span></div>
+      <div class="basic"><b>IT</b><span>Virker det teknisk? Hastighed, mobil, sikkerhed, betaling og søgning.</span><span class="kpi">KPI: indlæsningstid, fejlrate</span></div>
+      <div class="basic"><b>SERVICE</b><span>Bliver kunden glad og kommer igen? Levering, retur, kundeservice og anmeldelser.</span><span class="kpi">KPI: NPS, genkøb, churn</span></div>
+    </div>
+    <div class="plan"><b>Optimeringsplan: gør minus til plus</b>1) Gå shoppen igennem område for område. 2) Skriv + og − i hvert felt. 3) Vælg de vigtigste minusser. 4) Lav en konkret handling og vælg en KPI, der viser, om det virkede.</div>
+    <div class="stepbox"><span>4 Basics</span><i>↔</i><span>BMC: kanaler, relationer, ressourcer og aktiviteter</span></div>
+    <div class="note">Eksempel på kobling til BMC: 4 Basics er den praktiske udgave af BMC'ens kanaler, kunderelationer, nøgleressourcer og nøgleaktiviteter.</div>
+    <div class="center"><button type="button" class="btn" id="reset">Bland og start forfra</button></div>
+  </div>
+
+  <div class="note">Teori: 4 Basics (Moseholm &amp; Brixtofte), KPI'er og Tivoli-casen fra studiematerialet.</div>
+</div>
+
+<script>
+const ZONES = [
+  { id:"trafik", title:"Trafik", desc:"Hvor kommer de besøgende fra?" },
+  { id:"salg", title:"Salg", desc:"Får siden folk til at købe?" },
+  { id:"it", title:"IT", desc:"Virker teknikken og brugeroplevelsen?" },
+  { id:"service", title:"Service", desc:"Bliver kunden glad og kommer igen?" }
+];
+
+const CARDS = [
+  { zone:"trafik", sign:"＋", text:"Mange besøgende kommer via Google-søgning på »Tivoli billetter«" },
+  { zone:"trafik", sign:"−", text:"Annoncer sender trafik til forsiden uden et billet-tilbud" },
+  { zone:"salg", sign:"＋", text:"Tydelig »Køb billet«-knap og tydelige pakkepriser" },
+  { zone:"salg", sign:"−", text:"Ingen anbefaling af Tivolikort eller tilbehør i kurven" },
+  { zone:"it", sign:"＋", text:"Billetsiden loader hurtigt og virker på mobil" },
+  { zone:"it", sign:"−", text:"Betalingen fejler i Safari på iPhone" },
+  { zone:"service", sign:"＋", text:"Klar FAQ om åbningstider, regnvejr og refusion" },
+  { zone:"service", sign:"−", text:"Ingen nem måde at ændre dato eller få hjælp bagefter" }
+];
+
+let selected = null;
+let placed = 0;
+
+const pool = document.getElementById("pool");
+const zonesEl = document.getElementById("zones");
+const statusEl = document.getElementById("status");
+const placedInfo = document.getElementById("placedInfo");
+const selectedInfo = document.getElementById("selectedInfo");
+const barFill = document.getElementById("barFill");
+const reward = document.getElementById("reward");
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function setSelected(card) {
+  document.querySelectorAll(".card.selected").forEach(c => c.classList.remove("selected"));
+  selected = card;
+  if (card) {
+    card.classList.add("selected");
+    selectedInfo.textContent = "Kort valgt – tap et område";
+    statusEl.textContent = "Hvilket af de 4 Basics hører observationen til?";
+    statusEl.className = "status";
+  } else {
+    selectedInfo.textContent = "Intet kort valgt";
+  }
+}
+
+function renderZones() {
+  zonesEl.innerHTML = "";
+  ZONES.forEach(z => {
+    const el = document.createElement("div");
+    el.className = "zone";
+    el.dataset.zone = z.id;
+    el.innerHTML = '<div class="zhead">' + z.title + '</div><div class="zdesc">' + z.desc +
+      '</div><div class="items" id="items-' + z.id + '"></div>';
+    el.addEventListener("click", () => onZone(el));
+    zonesEl.appendChild(el);
+  });
+}
+
+function onZone(zone) {
+  if (!selected) {
+    statusEl.textContent = "Vælg først et kort.";
+    statusEl.className = "status";
+    return;
+  }
+  if (selected.dataset.zone === zone.dataset.zone) {
+    const card = selected;
+    card.classList.remove("selected");
+    card.classList.add("placed");
+    card.disabled = true;
+    const item = document.createElement("div");
+    item.className = "item";
+    item.textContent = card.textContent;
+    zone.querySelector(".items").appendChild(item);
+    card.remove();
+    selected = null;
+    placed++;
+    placedInfo.textContent = "Placeret " + placed + " / " + CARDS.length;
+    barFill.style.width = (placed / CARDS.length * 100) + "%";
+    selectedInfo.textContent = "Intet kort valgt";
+    if (placed === CARDS.length) {
+      statusEl.textContent = "✅ Færdig! Her er 4 Basics-modellen.";
+      statusEl.className = "status good";
+      reward.hidden = false;
+      reward.scrollIntoView({ behavior:"smooth", block:"nearest" });
+    } else {
+      statusEl.textContent = "Rigtigt! Placeret " + placed + " / " + CARDS.length + ". Vælg et nyt kort.";
+      statusEl.className = "status good";
+    }
+  } else {
+    zone.classList.remove("shake");
+    void zone.offsetWidth;
+    zone.classList.add("shake");
+    statusEl.textContent = "❌ Ikke helt. Spørg: hvad beskriver observationen – trafik, salg, teknik eller service?";
+    statusEl.className = "status bad";
+  }
+}
+
+function deal() {
+  selected = null;
+  placed = 0;
+  reward.hidden = true;
+  statusEl.textContent = "Vælg et kort nedenfor.";
+  statusEl.className = "status";
+  selectedInfo.textContent = "Intet kort valgt";
+  placedInfo.textContent = "Placeret 0 / " + CARDS.length;
+  barFill.style.width = "0%";
+  renderZones();
+  pool.innerHTML = "";
+  shuffle(CARDS).forEach(c => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "card";
+    btn.dataset.zone = c.zone;
+    btn.innerHTML = '<span class="sign">' + c.sign + '</span>' + c.text;
+    btn.addEventListener("click", () => {
+      if (btn.classList.contains("placed") || btn.parentElement !== pool) return;
+      setSelected(btn === selected ? null : btn);
+      if (!selected) statusEl.textContent = "Vælg et kort nedenfor.";
+    });
+    pool.appendChild(btn);
+  });
+}
+
+document.getElementById("reset").addEventListener("click", deal);
+deal();
+</script>
+</body>
+</html>

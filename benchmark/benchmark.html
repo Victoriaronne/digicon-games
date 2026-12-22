@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Benchmark Lab – sammenlign med de bedste</title>
+<style>
+  :root { --bg:#F6F2EB; --card:#FFFFFF; --gold:#C2A779; --gold-soft:#E1D4BD;
+          --green:#9BB0AF; --green-soft:#DFE6E5; --rose:#C5A0A0; --rose-soft:#F0E1E1;
+          --lilac:#AFA7BE; --lilac-soft:#E5E3EA; --text:#312A1E; --muted:#6B5C43;
+          --good:#556160; --bad:#8A7070; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.42rem; text-align:center; margin-bottom:4px; }
+  .kicker { font-size:.62rem; font-weight:bold; letter-spacing:.16em; text-transform:uppercase;
+            color:var(--muted); margin-bottom:6px; text-align:center; }
+  p.intro { font-size:.84rem; text-align:center; max-width:38em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:560px; }
+  .hud { display:flex; justify-content:space-between; align-items:center;
+         font-size:.76rem; color:var(--muted); margin-bottom:5px; }
+  .bar { height:6px; background:#E7DFD2; border-radius:999px; overflow:hidden; margin-bottom:12px; }
+  .bar-fill { height:100%; width:0%; background:var(--gold); transition:width .25s ease; }
+  .card { background:var(--card); border:1px solid var(--gold); border-radius:14px;
+          padding:16px; margin-bottom:12px; }
+  .tag { display:inline-block; font-size:.62rem; font-weight:bold; letter-spacing:.09em;
+         text-transform:uppercase; padding:4px 8px; border-radius:999px;
+         background:var(--gold-soft); color:var(--muted); margin-bottom:8px; }
+  h2 { font-family:Georgia, "Times New Roman", serif; font-size:1.1rem; margin-bottom:8px; line-height:1.28; }
+  .situation { font-size:.86rem; line-height:1.5; margin-bottom:10px; }
+  .bench { width:100%; border-collapse:collapse; margin-bottom:10px; font-size:.69rem; }
+  .bench th, .bench td { border:1px solid #D8CBB7; padding:6px 5px; text-align:center; }
+  .bench th { background:var(--gold-soft); font-size:.63rem; }
+  .bench td:first-child, .bench th:first-child { text-align:left; }
+  .bench .best { background:#DFE6E5; font-weight:bold; }
+  #options { display:flex; flex-direction:column; gap:8px; }
+  .option { width:100%; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:.82rem;
+            line-height:1.35; padding:11px 12px; border-radius:10px; border:2px solid #E7DFD2;
+            background:#FBF8F2; color:var(--text); cursor:pointer; }
+  .option:hover:not(:disabled) { border-color:var(--gold); }
+  .option:disabled { cursor:default; opacity:1; }
+  .option.correct { border-color:#6F8E8B; background:var(--green-soft); }
+  .option.wrong { border-color:var(--bad); background:var(--rose-soft); }
+  .feedback { margin-top:12px; padding:11px 12px; border-radius:10px; font-size:.8rem; line-height:1.45; }
+  .feedback.good { background:var(--green-soft); }
+  .feedback.bad { background:var(--rose-soft); }
+  .btn { display:inline-block; background:var(--gold); color:#fff; border:none; padding:10px 18px;
+         border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:.84rem; font-weight:bold;
+         cursor:pointer; margin-top:10px; }
+  .btn:hover { filter:brightness(.96); }
+  .reward { background:var(--card); border:2px solid var(--gold); border-radius:16px; padding:16px; margin-bottom:12px; }
+  .reward h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; text-align:center; margin-bottom:4px; }
+  .reward .sub { text-align:center; font-size:.75rem; color:var(--muted); line-height:1.4; margin-bottom:11px; }
+  .steps { display:grid; gap:7px; }
+  .step { display:flex; gap:8px; background:#FBF8F2; border:1px solid #D8CBB7; border-radius:9px; padding:8px; }
+  .step .n { flex:0 0 22px; width:22px; height:22px; border-radius:50%; background:var(--gold); color:#fff;
+             display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:bold; }
+  .step b { display:block; font-size:.72rem; margin-bottom:1px; }
+  .step span { display:block; font-size:.65rem; color:var(--muted); line-height:1.38; }
+  .final-score { margin-top:10px; text-align:center; font-size:.8rem; font-weight:bold; }
+  .note { margin-top:8px; font-size:.68rem; color:var(--muted); line-height:1.48; border-top:1px dotted var(--gold); padding-top:8px; }
+  .note b { color:var(--text); }
+  @media (max-width:480px) {
+    body { padding:12px; }
+    .card, .reward { padding:13px; }
+    .bench { font-size:.62rem; }
+  }
+</style>
+</head>
+<body>
+<div class="kicker">Discover · Situationsanalyse</div>
+<h1>Benchmark Lab</h1>
+<p class="intro">Lær at benchmarke: sammenlign virksomheder på de vigtigste parametre med en skala fra 1 til 5 – og tag altid en »best in class« med fra en helt anden branche. Tallene i spillet er illustrative undervisningstal.</p>
+<div class="wrap">
+  <div class="hud">
+    <span id="roundInfo">Runde 1 / 6</span>
+    <span id="score">Point: 0</span>
+  </div>
+  <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+
+  <div class="card" id="scenario">
+    <span class="tag" id="catTag"></span>
+    <h2 id="title"></h2>
+    <div class="situation" id="situation"></div>
+    <div id="tableWrap"></div>
+    <div id="options"></div>
+    <div id="feedback" class="feedback" hidden>
+      <p id="feedbackText"></p>
+      <button id="next" class="btn" type="button" hidden>Næste runde →</button>
+    </div>
+  </div>
+
+  <div id="reward" class="reward" hidden>
+    <h3>Benchmark – modellen</h3>
+    <p class="sub">Sammenlign dig med konkurrenterne på 1–5 på de vigtigste parametre. Tag også en »best in class« med fra en helt anden branche for at få inspiration.</p>
+    <div id="rewardTable"></div>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><b>Vælg parametre</b><span>Tag dem, kunden faktisk bekymrer sig om, og som er strategisk vigtige – ikke kun pris og kvalitet.</span></div></div>
+      <div class="step"><span class="n">2</span><div><b>Sammenlign 1–5</b><span>5 er bedst. Brug samme skala og samme spørgsmål for alle virksomheder.</span></div></div>
+      <div class="step"><span class="n">3</span><div><b>Tag best in class med</b><span>En fra en anden branche viser, hvad der er muligt – inspiration, ikke kopi.</span></div></div>
+      <div class="step"><span class="n">4</span><div><b>Brug indsigterne</b><span>Kobl benchmark til SWOT, positioneringskortet og den strategiske proces: Hvor er hullet, og hvad gør vi ved det?</span></div></div>
+    </div>
+    <p class="final-score" id="finalScore"></p>
+    <div class="center"><button type="button" class="btn" id="reset">Bland og start forfra</button></div>
+    <div class="note"><b>Bemærk:</b> Tallene i benchmark-tabellerne er illustrative eksempler til træning – i en rigtig analyse skal de bygge på kilder og data.</div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    cat:"Metode",
+    title:"Hvad er et benchmark?",
+    situation:"I skal lave en situationsanalyse for Tivoli og vil bruge benchmark. Hvad er den rigtige forståelse af metoden?",
+    options:[
+      { text:"At kopiere konkurrentens forside og farver", ok:false },
+      { text:"At sammenligne sig med udvalgte virksomheder på vigtige parametre fra 1 til 5", ok:true },
+      { text:"At spørge kunderne, om de kan lide prisen", ok:false }
+    ],
+    explain:"Benchmark er en systematisk sammenligning på udvalgte parametre med en fast skala – typisk 1–5. Man sammenligner for at lære og finde huller, ikke for at kopiere."
+  },
+  {
+    cat:"Parametre",
+    title:"Hvilke parametre skal vælges?",
+    situation:"Teamet foreslår at måle »pris« og »kvalitet« og intet andet. Hvad er det bedste råd?",
+    options:[
+      { text:"Vælg parametre, kunden faktisk bekymrer sig om, og som er vigtige for strategien – undgå kun pris og kvalitet", ok:true },
+      { text:"Vælg alle tal, der findes, så analysen bliver så stor som mulig", ok:false },
+      { text:"Vælg kun de parametre, hvor vi allerede er bedst", ok:false }
+    ],
+    explain:"Hvis man kun bruger pris og kvalitet, ender alle på samme diagonal og analysen siger ingenting. Vælg parametre ud fra kundens behov og strategien – fx loyalitet, følelse, digitalt og læring."
+  },
+  {
+    cat:"Loyalitet",
+    title:"Hvor er det største loyalitetsgab?",
+    situation:"Benchmark på loyalitet (1–5, 5 er bedst). Tabellen sammenligner Tivoli med Efteling, Liseberg og LEGO House som best in class.",
+    table: {
+      head:["Loyalitet","Tivoli","Efteling","Liseberg","LEGO House"],
+      rows:[["Score (1–5)","2","5","4","5"]],
+      bestCol:4
+    },
+    options:[
+      { text:"Tivoli er allerede bedst, fordi haven er gammel og kendt", ok:false },
+      { text:"Der er et stort gab til både direkte konkurrenter og best in class – undersøg, hvad de gør for at skabe loyalitet", ok:true },
+      { text:"Loyalitet kan ikke måles, så tallet betyder ingenting", ok:false }
+    ],
+    explain:"Når ens egen score er lav, og både konkurrenter og best in class ligger højt, er det et strategisk gab. Næste skridt er at undersøge, hvilke handlinger der skaber loyaliteten – fx relationer efter besøget."
+  },
+  {
+    cat:"Best in class",
+    title:"Hvorfor tage en fra en anden branche med?",
+    situation:"Benchmark på digitalt: Tivoli 2, Efteling 4, Liseberg 3 og LEGO House 5. LEGO House er ikke en forlystelsespark på samme måde som Tivoli.",
+    table: {
+      head:["Digitalt","Tivoli","Efteling","Liseberg","LEGO House"],
+      rows:[["Score (1–5)","2","4","3","5"]],
+      bestCol:4
+    },
+    options:[
+      { text:"For at få inspiration fra en virksomhed, der har nået et højt niveau i en anden branche – og se, hvad der er muligt", ok:true },
+      { text:"Fordi best in class altid har større budget end os", ok:false },
+      { text:"For at kopiere deres app 1:1", ok:false }
+    ],
+    explain:"Best in class fra en anden branche viser et ambitionsniveau og nye idéer, som branchen selv ikke har nået. Man bruger det som inspiration og løfter barren – ikke som kopi."
+  },
+  {
+    cat:"Skala",
+    title:"Hvad betyder scoren 1–5?",
+    situation:"En kollega spørger, om de har aflæst benchmark-tabellen rigtigt.",
+    options:[
+      { text:"1 er bedst, og 5 er dårligst", ok:false },
+      { text:"5 er bedst, og 1 er dårligst", ok:true },
+      { text:"Tallene er antal kunder i tusind", ok:false }
+    ],
+    explain:"På skalaen 1–5 er 5 bedst. Det er vigtigt at skrive skalaen tydeligt i rapporten, så ingen læser tallene forkert."
+  },
+  {
+    cat:"Indsigt",
+    title:"Hvad gør I bagefter?",
+    situation:"Benchmark-tabellen er klar, og Tivoli har huller på både loyalitet og digitalt. Hvad er det bedste næste skridt?",
+    options:[
+      { text:"Lægger tabellen væk, fordi analysen er færdig", ok:false },
+      { text:"Bruger indsigterne i SWOT, positioneringskortet og strategien og vælger de huller, der er vigtigst for kunden", ok:true },
+      { text:"Kopierer alt, konkurrenterne gør, så hurtigt som muligt", ok:false }
+    ],
+    explain:"Benchmark er ikke en konkurrence – det er input til situationsanalysen. Indsigterne skal kobles til SWOT og positionering, så I vælger de huller, der skaber værdi for kundens behov."
+  }
+];
+
+const REWARD_TABLE = {
+  head:["Parameter (1–5, 5 er bedst)","Tivoli","Efteling","Liseberg","LEGO House (best in class)"],
+  rows:[
+    ["Loyalitet","2","5","4","5"],
+    ["Følelse","4","5","4","5"],
+    ["Digitalt","2","4","3","5"],
+    ["Læring / inspiration","3","4","4","5"]
+  ],
+  bestCol:4
+};
+
+let order = [], idx = 0, score = 0, answered = false;
+const roundInfo = document.getElementById("roundInfo");
+const scoreEl = document.getElementById("score");
+const barFill = document.getElementById("barFill");
+const catTag = document.getElementById("catTag");
+const titleEl = document.getElementById("title");
+const situationEl = document.getElementById("situation");
+const tableWrap = document.getElementById("tableWrap");
+const optionsEl = document.getElementById("options");
+const feedbackEl = document.getElementById("feedback");
+const feedbackText = document.getElementById("feedbackText");
+const nextBtn = document.getElementById("next");
+const rewardEl = document.getElementById("reward");
+const finalScore = document.getElementById("finalScore");
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function renderTable(t) {
+  if (!t) return "";
+  let h = '<table class="bench"><thead><tr>';
+  t.head.forEach((c, i) => { h += "<th>" + c + "</th>"; });
+  h += "</tr></thead><tbody>";
+  t.rows.forEach(r => {
+    h += "<tr>";
+    r.forEach((c, i) => {
+      h += "<td>" + c + "</td>";
+    });
+    h += "</tr>";
+  });
+  h += "</tbody></table>";
+  return h;
+}
+
+function start() {
+  order = shuffle(QUESTIONS.slice());
+  idx = 0; score = 0; answered = false;
+  rewardEl.hidden = true;
+  document.getElementById("scenario").hidden = false;
+  renderRound();
+}
+
+function renderRound() {
+  const q = order[idx];
+  answered = false;
+  roundInfo.textContent = "Runde " + (idx + 1) + " / " + order.length;
+  scoreEl.textContent = "Point: " + score;
+  barFill.style.width = (idx / order.length * 100) + "%";
+  catTag.textContent = q.cat;
+  titleEl.textContent = q.title;
+  situationEl.textContent = q.situation;
+  tableWrap.innerHTML = renderTable(q.table);
+  feedbackEl.hidden = true;
+  nextBtn.hidden = true;
+  feedbackEl.className = "feedback";
+  optionsEl.innerHTML = "";
+  q.options.forEach((o, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+    btn.textContent = o.text;
+    btn.dataset.ok = o.ok ? "1" : "0";
+    btn.addEventListener("click", () => choose(i));
+    optionsEl.appendChild(btn);
+  });
+}
+
+function choose(i) {
+  if (answered) return;
+  answered = true;
+  const q = order[idx];
+  const opts = Array.from(optionsEl.querySelectorAll(".option"));
+  opts.forEach((btn, j) => {
+    btn.disabled = true;
+    if (q.options[j].ok) btn.classList.add("correct");
+    if (j === i && !q.options[j].ok) btn.classList.add("wrong");
+  });
+  const ok = q.options[i].ok;
+  if (ok) score++;
+  scoreEl.textContent = "Point: " + score;
+  feedbackEl.hidden = false;
+  feedbackEl.className = "feedback " + (ok ? "good" : "bad");
+  feedbackText.textContent = (ok ? "✅ Rigtigt. " : "❌ Ikke helt. ") + q.explain;
+  nextBtn.hidden = false;
+  nextBtn.textContent = idx === order.length - 1 ? "Se modellen →" : "Næste runde →";
+}
+
+nextBtn.addEventListener("click", () => {
+  if (idx === order.length - 1) {
+    finish();
+  } else {
+    idx++;
+    renderRound();
+  }
+});
+
+function finish() {
+  document.getElementById("scenario").hidden = true;
+  rewardEl.hidden = false;
+  finalScore.textContent = "Din score: " + score + " / " + order.length;
+  barFill.style.width = "100%";
+  roundInfo.textContent = "Færdig";
+  document.getElementById("rewardTable").innerHTML = renderTable(REWARD_TABLE);
+  rewardEl.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+document.getElementById("reset").addEventListener("click", start);
+start();
+</script>
+</body>
+</html>
