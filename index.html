@@ -1,1 +1,93 @@
-<!DOCTYPE html><html lang="da"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Digicon Games</title><style>:root{--bg:#F6F2EB;--card:#FFFFFF;--accent:#C2A779;--text:#312A1E}body{font-family:Georgia,serif;background:var(--bg);color:var(--text);min-height:100vh;padding:32px 16px}h1{font-size:2rem;text-align:center;margin-bottom:8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}.card{background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:24px;text-align:center;transition:transform .2s}.card:hover{transform:translateY(-4px)}.card h2{font-size:1.5rem;margin-bottom:8px}.footer{color:#6B5C43;font-size:.8rem;text-align:center;margin-top:32px}a{color:var(--accent);text-decoration:none;font-weight:bold}a:hover{text-decoration:underline}<div class="grid">...` } }
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digicon Games – modeller til digital konceptudvikling</title>
+<style>
+  :root {
+    --bg:#F6F2EB; --card:#FFFFFF; --text:#312A1E; --muted:#6B5C43;
+    --gold:#C2A779; --green:#9BB0AF; --red:#C5A0A0; --lilac:#AFA7BE;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Georgia, "Times New Roman", serif; background:var(--bg); color:var(--text);
+         min-height:100vh; padding:32px 16px 48px; }
+  .wrap { max-width:980px; margin:0 auto; }
+  header { text-align:center; margin-bottom:32px; }
+  .kicker { font-family:Arial, sans-serif; font-size:.72rem; letter-spacing:.18em;
+            text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+  h1 { font-size:clamp(2rem, 6vw, 3.2rem); line-height:1.05; margin-bottom:10px; }
+  .sub { color:var(--muted); font-size:1rem; max-width:38em; margin:0 auto; line-height:1.55; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:20px; }
+  .card { display:flex; flex-direction:column; background:var(--card); border:2px solid var(--gold);
+          border-radius:18px; padding:22px; text-decoration:none; color:var(--text);
+          transition:transform .18s ease, box-shadow .18s ease; min-height:190px; }
+  .card:hover, .card:focus-visible { transform:translateY(-4px); box-shadow:0 10px 24px rgba(49,42,30,.12); }
+  .card:focus-visible { outline:3px solid var(--text); outline-offset:3px; }
+  .card.green { border-color:var(--green); }
+  .card.red { border-color:var(--red); }
+  .card.lilac { border-color:var(--lilac); }
+  .tag { align-self:flex-start; font-family:Arial, sans-serif; font-size:.62rem; font-weight:bold;
+         letter-spacing:.1em; text-transform:uppercase; padding:5px 9px; border-radius:999px;
+         background:#ECE3D4; color:var(--muted); margin-bottom:14px; }
+  .card h2 { font-size:1.45rem; margin-bottom:8px; }
+  .card p { font-size:.88rem; line-height:1.5; color:var(--muted); flex:1; }
+  .go { margin-top:16px; font-family:Arial, sans-serif; font-size:.78rem; font-weight:bold;
+        letter-spacing:.06em; text-transform:uppercase; color:var(--text); }
+  footer { text-align:center; margin-top:36px; color:var(--muted); font-size:.78rem; line-height:1.6; }
+  footer a { color:var(--text); }
+  @media (max-width:420px) {
+    body { padding:24px 12px 36px; }
+    .card { padding:18px; min-height:0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">Digital konceptudvikling · Tivoli-casen</div>
+  <h1>Digicon Games</h1>
+  <p class="sub">Seks små spil, der træner modeller og teori fra pensum. Alle spil virker på telefon og kræver ingen installation.</p>
+</header>
+<main class="grid">
+  <a class="card" href="loyalty-matrix/loyalty-matrix.html">
+    <span class="tag">Define · Memory</span>
+    <h2>Loyalitetsmatris</h2>
+    <p>Match par og lær Dick &amp; Basus loyalitetsmatrix, positioneringskortet og SWOT at kende.</p>
+    <span class="go">Spil →</span>
+  </a>
+  <a class="card green" href="jobs-flow/jobs-flow.html">
+    <span class="tag">Define · Sortering</span>
+    <h2>Jobs to be done</h2>
+    <p>Sortér funktionelle, emotionelle og sociale jobs i den rigtige kategori.</p>
+    <span class="go">Spil →</span>
+  </a>
+  <a class="card" href="touchpoint-phases/touchpoint-phases.html">
+    <span class="tag">Discover · Placering</span>
+    <h2>Touchpoints</h2>
+    <p>Placér touchpoints i Før, Under og Efter besøget – og find den oversete fase.</p>
+    <span class="go">Spil →</span>
+  </a>
+  <a class="card lilac" href="cro-lab/cro-lab.html">
+    <span class="tag">CRO · Scenarier</span>
+    <h2>CRO Lab</h2>
+    <p>Træf de rigtige vækstbeslutninger i en webshop: 4 Basics, funnel, tillid og A/B-tests.</p>
+    <span class="go">Spil →</span>
+  </a>
+  <a class="card green" href="double-diamond/double-diamond.html">
+    <span class="tag">Proces · Sekvens</span>
+    <h2>Double Diamond</h2>
+    <p>Byg processen trin for trin: Discover, Define, Develop og Deliver – med AI-laget.</p>
+    <span class="go">Spil →</span>
+  </a>
+  <a class="card" href="bmc-builder/bmc-builder.html">
+    <span class="tag">Discover · Canvas</span>
+    <h2>BMC Builder</h2>
+    <p>Tap det rigtige felt i Business Model Canvas og fyld Tivolis forretningsmodel ud.</p>
+    <span class="go">Spil →</span>
+  </a>
+</main>
+<footer>Bygget fra studiematerialet · <a href="https://github.com/Victoriaronne/digicon-games">github.com/Victoriaronne/digicon-games</a> · Hostet på GitHub Pages</footer>
+</div>
+</body>
+</html>

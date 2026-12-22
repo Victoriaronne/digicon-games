@@ -1,20 +1,22 @@
 # Loyalitetsmatris – hukommelsesspil
 
-**Hvad spillet lærer:** Du matcher fire loyalitetstyper fra Dick & Basu (1994) via memory. Du lærer hvordan adfærd (hyppig / sjælden besøg) hænger sammen med holdning (stærk / svag).
+**Hvad spillet lærer:** Du matcher de fire felter i en 2×2-model via memory. Spillet indeholder tre modeller: Dick & Basus loyalitetsmatrix, positioneringskortet og SWOT. Når alle par er fundet, vises selve modellen med akser og kvadranter.
 
 **Sådan spiller du:**
-1. Tryk to kort ad gangen for at vende dem.
-2. Find parrene: sand loyalitet, falsk loyalitet, latent loyalitet og ingen loyalitet.
-3. Når alle fire par er matchet, er spillet færdigt.
+1. Vælg en matrice i menuen, eller tryk "Bland og start forfra" for at få en tilfældig matrice.
+2. Tryk to kort ad gangen for at vende dem.
+3. Find de fire par.
+4. Når alle par er matchet, vises modellen på skærmen.
 
-**Modellen bag:**
-- 2×2 matrix: X-akse = holdning (svag → stærk), Y-akse = adfærd (sjælden → hyppig).
-- Sand loyalitet: hyppig adfærd + stærk holdning
-- Falsk loyalitet: hyppig adfærd + svag holdning
-- Latent loyalitet: sjælden adfærd + stærk holdning
-- Ingen loyalitet: sjælden adfærd + svag holdning
+**Modellerne bag:**
+- **Dick & Basu (1994):** X-akse = holdning (svag → stærk), Y-akse = adfærd (sjælden → hyppig). Sand, falsk, latent og ingen loyalitet.
+- **Positioneringskort:** X-akse = loyalitet (transaktionel → emotionel), Y-akse = digital relation (svag → stærk).
+- **SWOT:** interne/eksterne og positive/negative faktorer.
 
 **Bygning & deployment:**
-- Åbn index.html i browseren – ingen installation krævet.
-- Siden er helt responsiv (fungerer på telefon).
-- For deployment til ghcr: kopier filerne til en ny branch i repoet digicon-games, push og åbn PR.
+- Åbn loyalty-matrix.html direkte i browseren – ingen build eller installation.
+- Virker på telefon (tap-baseret, ingen drag-and-drop).
+- Til ghcr: pak filen i et lille nginx-image og push til fx ghcr.io/Victoriaronne/digicon-games/loyalty-matrix:latest.
+
+**Teori reference:**
+Dick & Basu (1994) loyalitetsmatrix, positioneringskort og SWOT fra studiematerialet i /shared/digicon/AI OG DESIGNPROCESSER.

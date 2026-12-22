@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRO Lab – konvertering og 4 Basics</title>
+<style>
+  :root { --bg:#F3F2F5; --card:#FFFFFF; --surface:#E5E3EA; --accent:#AFA7BE;
+          --text:#2C2A30; --muted:#605C69; --good:#556160; --bad:#8A7070; --gold:#C2A779; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center;
+         padding:16px; }
+  h1 { font-family:Georgia, serif; font-size:1.4rem; text-align:center; margin-bottom:4px; }
+  p.intro { font-size:.84rem; text-align:center; max-width:36em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:520px; }
+  .hud { display:flex; justify-content:space-between; align-items:center;
+         font-size:.78rem; color:var(--muted); margin-bottom:6px; }
+  .bar { height:6px; background:var(--surface); border-radius:999px; overflow:hidden; margin-bottom:12px; }
+  .bar-fill { height:100%; width:0%; background:var(--accent); transition:width .25s ease; }
+  .card { background:var(--card); border:1px solid var(--accent); border-radius:14px;
+          padding:16px; margin-bottom:12px; }
+  .tag { display:inline-block; font-size:.62rem; font-weight:bold; letter-spacing:.09em;
+         text-transform:uppercase; padding:4px 8px; border-radius:999px;
+         background:var(--surface); color:var(--muted); margin-bottom:8px; }
+  h2 { font-family:Georgia, serif; font-size:1.12rem; margin-bottom:8px; line-height:1.25; }
+  .situation { font-size:.88rem; line-height:1.5; margin-bottom:12px; }
+  #options { display:flex; flex-direction:column; gap:8px; }
+  .option { width:100%; text-align:left; font-family:Arial, sans-serif; font-size:.84rem;
+            line-height:1.35; padding:11px 12px; border-radius:10px; border:2px solid var(--surface);
+            background:#FAF9FB; color:var(--text); cursor:pointer; }
+  .option:hover { border-color:var(--accent); }
+  .option:disabled { cursor:default; opacity:1; }
+  .option.correct { border-color:var(--good); background:#DFE6E5; }
+  .option.wrong { border-color:var(--bad); background:#F0E1E1; }
+  .feedback { margin-top:12px; padding:11px 12px; border-radius:10px; font-size:.82rem; line-height:1.45; }
+  .feedback.good { background:#DFE6E5; color:#272C2C; }
+  .feedback.bad { background:#F0E1E1; color:#312828; }
+  .next { margin-top:10px; }
+  button.primary, #reset { background:var(--accent); color:#fff; border:none; padding:10px 18px;
+           border-radius:999px; font-size:.88rem; cursor:pointer; }
+  #reset { margin-top:12px; }
+  .reward { background:#E1D4BD; border-color:var(--gold); }
+  .reward h3 { font-family:Georgia, serif; font-size:1rem; margin-bottom:6px; text-align:center; }
+  .reward-sub { font-size:.78rem; text-align:center; margin-bottom:10px; line-height:1.4; }
+  .basics { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .basic { background:#fff; border:1px solid var(--gold); border-radius:10px; padding:9px; }
+  .basic b { display:block; font-size:.78rem; letter-spacing:.06em; margin-bottom:3px; }
+  .basic span { display:block; font-size:.67rem; line-height:1.35; color:var(--muted); }
+  .loop { display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+          gap:5px; margin-top:12px; font-size:.72rem; font-weight:bold; }
+  .loop span { background:#fff; border:1px solid var(--gold); border-radius:999px; padding:5px 8px; }
+  .loop i { font-style:normal; color:var(--muted); }
+  .formula { margin-top:10px; font-size:.76rem; line-height:1.45; text-align:center; }
+  .formula b { display:block; margin-bottom:3px; }
+  .final-score { margin-top:8px; text-align:center; font-size:.86rem; font-weight:bold; }
+  .note { margin-top:14px; font-size:.68rem; max-width:36em; line-height:1.5;
+          border-top:1px dotted var(--accent); padding-top:8px; text-align:center; color:var(--muted); }
+  @media (max-width:360px) {
+    .basics { grid-template-columns:1fr; }
+    .card { padding:13px; }
+  }
+</style>
+</head>
+<body>
+<h1>CRO Lab</h1>
+<p class="intro">Du er CRO-specialist i en webshop. I hver runde får du en situation – vælg den bedste handling. Du træner 4 Basics-modellen (IT, salg, trafik, service), funnel, konverteringsrate og A/B-tests.</p>
+<div class="wrap">
+  <div class="hud">
+    <span id="roundInfo">Runde 1 / 10</span>
+    <span id="score">Point: 0</span>
+  </div>
+  <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+
+  <div id="scenario" class="card">
+    <div class="tag" id="catTag">IT</div>
+    <h2 id="title"></h2>
+    <p class="situation" id="situation"></p>
+    <div id="options"></div>
+    <div id="feedback" class="feedback" hidden>
+      <p id="feedbackText"></p>
+      <button id="next" class="primary next" type="button" hidden>Næste runde →</button>
+    </div>
+  </div>
+
+  <div id="reward" class="card reward" hidden>
+    <h3>CRO-modellen: 4 Basics</h3>
+    <p class="reward-sub">De fire grundelementer til udvikling, evaluering og optimering af en webshop eller et website – hvert element vurderes med + og −.</p>
+    <div class="basics">
+      <div class="basic"><b>TRAFIK</b><span>De rigtige besøgende: kanaler, søgning, annoncer og landingssider, der matcher budskabet.</span></div>
+      <div class="basic"><b>IT</b><span>Teknik og brugeroplevelse: hastighed, mobil, checkout og fejl, der skaber friktion.</span></div>
+      <div class="basic"><b>SALG</b><span>Tilbud og konvertering: værditilbud, pris, call-to-action og tillid.</span></div>
+      <div class="basic"><b>SERVICE</b><span>Tryghed og hjælp: levering, retur, support og svar på kundens spørgsmål.</span></div>
+    </div>
+    <div class="loop">
+      <span>Forstå</span><i>→</i><span>Hypotese</span><i>→</i><span>Test</span><i>→</i><span>Mål</span><i>→</i><span>Lær</span>
+    </div>
+    <div class="formula">
+      <b>Arbejd med 4 Basics: sæt + eller − på hvert element, og lav en plan, der flytter minusser til plusser.</b>
+      Konverteringsrate = ønskede handlinger / besøgende × 100.<br>
+      A/B-test: randomisér trafikken, test én væsentlig ændring ad gangen, og vent på nok data og statistisk sikkerhed.
+    </div>
+    <p class="final-score" id="finalScore"></p>
+  </div>
+
+  <button id="reset" type="button">Bland og start forfra</button>
+  <div class="note">Teori: CRO, 4 Basics-modellen (IT, salg, trafik, service), funnel og A/B-tests fra studiematerialet i /shared/digicon.</div>
+</div>
+
+<script>
+const SCENARIOS = [
+  {
+    cat:"IT",
+    title:"Mobilen er langsom",
+    situation:"Produktsiden tager 6,2 sekunder at loade på mobil. 63 % af de mobile besøgende forlader siden, før den er færdig med at loade. Hvad gør du?",
+    options:[
+      { text:"Hæv annoncebudgettet, så endnu flere besøgende kommer ind på siden", ok:false },
+      { text:"Komprimér billeder, lazy-load og fjern render-blokerende scripts", ok:true },
+      { text:"Skift baggrundsfarve på knapperne", ok:false }
+    ],
+    explain:"IT er et af 4 Basics-elementerne. Teknisk friktion på mobil dræber konverteringen, før brugeren ser tilbuddet. Mål mobilhastighed først – mere trafik hjælper ikke på en side, der ikke kan bruges."
+  },
+  {
+    cat:"IT",
+    title:"Checkout med for mange felter",
+    situation:"Checkouten har 14 felter fordelt på tre trin. 58 % af kunderne forlader den ved betalingstrinnet. Hvad er den bedste CRO-handling?",
+    options:[
+      { text:"Tilføj en pop-up med rabatkode ved udgang", ok:false },
+      { text:"Skær ned til 5 nødvendige felter, ét trin og vis tydelig fremdrift", ok:true },
+      { text:"Tilføj flere valideringsfejl, så brugeren retter alt med det samme", ok:false }
+    ],
+    explain:"IT handler også om brugeroplevelsen i den digitale løsning. Mindre friktion i checkout – færre felter og enkle trin – er typisk den hurtigste vej til færre afbrudte køb."
+  },
+  {
+    cat:"SALG",
+    title:"Uklar pris og manglende CTA",
+    situation:"Produktsiden viser varen, men der er ingen tydelig pris, fragt eller knap til 'Læg i kurv' oven for folden. Hvad gør du?",
+    options:[
+      { text:"Vis tydelig pris og fragt, sæt 'Læg i kurv' oven for folden og tilføj troværdighedsbadges", ok:true },
+      { text:"Fjern produktteksten og tilføj autoplay-video", ok:false },
+      { text:"Sæt prisen op, så varen virker mere eksklusiv", ok:false }
+    ],
+    explain:"SALG handler om tilbuddet, prisen og call-to-action. Kunden skal forstå værdien og kunne handle uden at lede. Troværdighed – fx anmeldelser og tydelig fragt – mindsker risikoen ved at købe."
+  },
+  {
+    cat:"SALG",
+    title:"Svag værdiformulering",
+    situation:"Nye besøgende bruger i gennemsnit 9 sekunder på forsiden og forstår ikke, hvad webshoppen sælger. Andelen, der lægger i kurv, er 0,8 %. Hvad er det bedste skridt?",
+    options:[
+      { text:"Skriv en konkret, fordel-drevet overskrift, vis produktet i brug og tilføj anmeldelser", ok:true },
+      { text:"Skru op for blinkende bannere og ned for teksten", ok:false },
+      { text:"Skjul priserne, så kunden skal kontakte jer", ok:false }
+    ],
+    explain:"SALG handler om at gøre værditilbuddet tydeligt på få sekunder. En skarp værdiformulering, visuel kontekst og social proof øger forståelsen og lysten til at handle."
+  },
+  {
+    cat:"TRAFIK",
+    title:"Forkert landingsside",
+    situation:"En annonce lover 'billige løbesko', men sender trafikken til forsiden med 20 tilfældige kategorier. Bounce rate er 74 %. Hvad gør du?",
+    options:[
+      { text:"Køb flere brede annoncer for at få endnu flere besøgende", ok:false },
+      { text:"Send trafikken til en landingsside om løbesko med samme budskab og tydelig vej videre", ok:true },
+      { text:"Ret stavefejlen i annoncen", ok:false }
+    ],
+    explain:"TRAFIK handler om at tiltrække de rigtige besøgende og matche forventningen. Når annonce og landingsside taler samme sprog, falder bounce, og flere går videre i funnelen."
+  },
+  {
+    cat:"TRAFIK",
+    title:"Kun genbesøgende konverterer",
+    situation:"70 % af konverteringerne kommer fra genbesøgende. Nye besøgende konverterer kun 0,4 %, men I har ikke undersøgt hvorfor. Hvad bør I gøre?",
+    options:[
+      { text:"Drop alt nyt trafik og sats kun på retargeting", ok:false },
+      { text:"Undersøg funnelen pr. trafikkilde og forbedr første besøg med tydeligere tilbud og tillid", ok:true },
+      { text:"Mål kun den samlede konverteringsrate og ignorer forskellen", ok:false }
+    ],
+    explain:"TRAFIK skal vurderes pr. kilde og segment. En gennemsnitsrate skjuler, hvor det går galt. Nye besøgende har brug for hjælp til at forstå værdien og føle sig trygge."
+  },
+  {
+    cat:"SERVICE",
+    title:"Usikkerhed om levering og retur",
+    situation:"Kundeservice modtager mange spørgsmål om levering og retur. 31 % af kunderne forlader kurven på grund af usikkerhed. Hvad gør du?",
+    options:[
+      { text:"Skjul kontaktoplysningerne, så kunden ikke kan spørge", ok:false },
+      { text:"Vis leverings- og returbetingelser tydeligt, tilbyd tracking/chat og svar på FAQ på produktsiden", ok:true },
+      { text:"Tilføj en falsk nedtælling til kurven", ok:false }
+    ],
+    explain:"SERVICE er det fjerde element i 4 Basics og handler om tryghed og hjælp. Tydelig levering, retur og support fjerner usikkerhed – falske hastværksgreb skaber mistillid."
+  },
+  {
+    cat:"METODE",
+    title:"Sådan designes en A/B-test",
+    situation:"I vil teste en ny checkout. Teamet foreslår at ændre overskrift, knapfarve, layout og pris på én gang og sammenligne med sidste uges tal. Hvad er den rigtige tilgang?",
+    options:[
+      { text:"Ændr alt på én gang og sammenlign med sidste uge", ok:false },
+      { text:"Randomisér trafikken 50/50 mellem original A og variant B, test én væsentlig ændring, og vent på nok data og statistisk sikkerhed", ok:true },
+      { text:"Kør variant B i én time, og vælg den, der ser bedst ud", ok:false }
+    ],
+    explain:"CRO handler om at teste hypoteser systematisk. En A/B-test kræver randomisering, en klar hypotese, én væsentlig ændring ad gangen og nok data til at vurdere statistisk sikkerhed – ellers kan resultatet være tilfældigt."
+  },
+  {
+    cat:"METODE",
+    title:"Ordre stiger, men trafikken stiger mere",
+    situation:"Teamet fejrer, at antallet af ordrer steg 12 %. Men besøgstallet steg 40 %. Hvad er det rigtige næste skridt?",
+    options:[
+      { text:"Fejr resultatet og skru endnu mere op for trafikken", ok:false },
+      { text:"Beregn konverteringsraten = ordrer / besøgende og undersøg, hvorfor den faldt", ok:true },
+      { text:"Ignorer besøgstallet, fordi ordrerne steg", ok:false }
+    ],
+    explain:"Konverteringsrate = antal ønskede handlinger / antal besøgende × 100. Når trafikken vokser hurtigere end ordrerne, falder raten – kig på trafikkilder og funnel for at finde årsagen."
+  },
+  {
+    cat:"4 BASICS",
+    title:"De fire grundelementer",
+    situation:"Hvilke fire elementer indeholder 4 Basics-modellen, når man evaluerer og optimerer en webshop?",
+    options:[
+      { text:"Produkt, pris, sted og promotion", ok:false },
+      { text:"IT, salg, trafik og service", ok:true },
+      { text:"Discover, Define, Develop og Deliver", ok:false },
+      { text:"Klik, likes, shares og follows", ok:false }
+    ],
+    explain:"4 Basics er de fire grundelementer til udvikling, evaluering og optimering af en webshop eller et website: IT, salg, trafik og service – hver vurderes med + og −."
+  }
+];
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+let order = [];
+let idx = 0;
+let score = 0;
+let answered = false;
+
+const roundInfo = document.getElementById("roundInfo");
+const scoreEl = document.getElementById("score");
+const barFill = document.getElementById("barFill");
+const scenarioEl = document.getElementById("scenario");
+const rewardEl = document.getElementById("reward");
+const catTag = document.getElementById("catTag");
+const titleEl = document.getElementById("title");
+const situationEl = document.getElementById("situation");
+const optionsEl = document.getElementById("options");
+const feedbackEl = document.getElementById("feedback");
+const feedbackText = document.getElementById("feedbackText");
+const nextBtn = document.getElementById("next");
+const finalScore = document.getElementById("finalScore");
+
+function start() {
+  order = shuffle(SCENARIOS.slice());
+  idx = 0;
+  score = 0;
+  answered = false;
+  scenarioEl.hidden = false;
+  rewardEl.hidden = true;
+  feedbackEl.hidden = true;
+  feedbackEl.className = "feedback";
+  nextBtn.hidden = true;
+  render();
+}
+
+function render() {
+  const s = order[idx];
+  answered = false;
+  roundInfo.textContent = "Runde " + (idx + 1) + " / " + order.length;
+  scoreEl.textContent = "Point: " + score;
+  barFill.style.width = ((idx / order.length) * 100) + "%";
+  catTag.textContent = s.cat;
+  titleEl.textContent = s.title;
+  situationEl.textContent = s.situation;
+  optionsEl.innerHTML = "";
+  feedbackEl.hidden = true;
+  feedbackEl.className = "feedback";
+  nextBtn.hidden = true;
+  const opts = shuffle(s.options.slice());
+  opts.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+    btn.textContent = opt.text;
+    btn.dataset.ok = opt.ok ? "1" : "0";
+    btn.addEventListener("click", () => answer(opt, s, opts));
+    optionsEl.appendChild(btn);
+  });
+}
+
+function answer(opt, s, opts) {
+  if (answered) return;
+  answered = true;
+  const correctOpt = opts.find(o => o.ok);
+  const buttons = Array.from(optionsEl.querySelectorAll(".option"));
+  buttons.forEach(b => {
+    b.disabled = true;
+    if (b.dataset.ok === "1") b.classList.add("correct");
+  });
+  const clicked = buttons.find(b => b.textContent === opt.text);
+  if (opt.ok) {
+    score++;
+  } else if (clicked) {
+    clicked.classList.remove("correct");
+    clicked.classList.add("wrong");
+  }
+  scoreEl.textContent = "Point: " + score;
+  barFill.style.width = (((idx + 1) / order.length) * 100) + "%";
+  feedbackEl.hidden = false;
+  feedbackEl.className = "feedback " + (opt.ok ? "good" : "bad");
+  feedbackText.textContent = opt.ok
+    ? "Rigtigt! " + s.explain
+    : "Ikke helt. Det bedste svar er: " + correctOpt.text + ". " + s.explain;
+  nextBtn.textContent = idx === order.length - 1 ? "Se CRO-modellen →" : "Næste runde →";
+  nextBtn.hidden = false;
+}
+
+nextBtn.addEventListener("click", () => {
+  if (!answered) return;
+  if (idx === order.length - 1) {
+    finish();
+  } else {
+    idx++;
+    render();
+  }
+});
+
+function finish() {
+  scenarioEl.hidden = true;
+  rewardEl.hidden = false;
+  roundInfo.textContent = "Færdig";
+  barFill.style.width = "100%";
+  finalScore.textContent = "Din score: " + score + " / " + order.length + " rigtige.";
+  rewardEl.scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+document.getElementById("reset").addEventListener("click", start);
+start();
+</script>
+</body>
+</html>
