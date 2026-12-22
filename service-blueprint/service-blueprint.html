@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Blueprint – Tivoli på tværs af scenen</title>
+<style>
+  :root { --bg:#F6F2EB; --card:#FFFFFF; --gold:#C2A779; --gold-soft:#E1D4BD;
+          --green:#9BB0AF; --green-soft:#DFE6E5; --rose:#C5A0A0; --rose-soft:#F0E1E1;
+          --lilac:#AFA7BE; --lilac-soft:#E5E3EA; --text:#312A1E; --muted:#6B5C43;
+          --good:#3E5C59; --bad:#7A4A4A; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.4rem; text-align:center; margin-bottom:4px; }
+  .kicker { font-size:.62rem; font-weight:bold; letter-spacing:.16em; text-transform:uppercase;
+            color:var(--muted); margin-bottom:6px; text-align:center; }
+  p.intro { font-size:.84rem; text-align:center; max-width:38em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:640px; }
+  .hud { display:flex; justify-content:space-between; align-items:center;
+         font-size:.76rem; color:var(--muted); margin-bottom:5px; }
+  .bar { height:6px; background:#E7DFD2; border-radius:999px; overflow:hidden; margin-bottom:10px; }
+  .bar-fill { height:100%; width:0%; background:var(--gold); transition:width .25s ease; }
+  .status { min-height:1.4em; font-size:.8rem; line-height:1.4; margin-bottom:9px; text-align:center; }
+  .status.good { color:var(--good); font-weight:bold; }
+  .status.bad { color:var(--bad); }
+  .pool-title { font-size:.68rem; font-weight:bold; letter-spacing:.08em; text-transform:uppercase;
+                color:var(--muted); margin-bottom:7px; }
+  .pool { display:flex; flex-direction:column; gap:7px; margin-bottom:12px; }
+  .card { width:100%; text-align:left; background:var(--card); border:2px solid #DED2C0;
+          border-radius:10px; padding:10px 12px; font-family:Arial, Helvetica, sans-serif;
+          font-size:.79rem; line-height:1.35; color:var(--text); cursor:pointer;
+          transition:border-color .15s, background .15s; }
+  .card:hover, .card:focus-visible { border-color:var(--gold); }
+  .card:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+  .card.selected { border-color:var(--text); background:#FBF8F2; }
+  .lanes { display:flex; flex-direction:column; gap:7px; }
+  .lane { background:var(--card); border:1px solid #D8CBB7; border-radius:12px; padding:8px 9px;
+          cursor:pointer; border-left-width:5px; }
+  .lane[data-lane="beviser"] { border-left-color:var(--gold); }
+  .lane[data-lane="kunde"] { border-left-color:var(--green); }
+  .lane[data-lane="front"] { border-left-color:var(--lilac); }
+  .lane[data-lane="back"] { border-left-color:var(--rose); }
+  .lane[data-lane="support"] { border-left-color:#8A7070; }
+  .lane .lhead { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .lane .ltitle { font-size:.78rem; font-weight:bold; }
+  .lane .lrole { font-size:.6rem; color:var(--muted); }
+  .lane .items { display:flex; flex-direction:column; gap:5px; margin-top:5px; }
+  .lane .items:empty { display:none; }
+  .lane .item { font-size:.67rem; line-height:1.35; background:#FBF8F2; border:1px solid var(--gold);
+                border-radius:7px; padding:6px 7px; }
+  .lane.shake { animation:shake .32s ease; border-color:var(--bad); background:var(--rose-soft); }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+  .reward { background:var(--card); border:2px solid var(--gold); border-radius:16px; padding:16px; margin-top:4px; }
+  .reward h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; text-align:center; margin-bottom:4px; }
+  .reward .sub { text-align:center; font-size:.75rem; color:var(--muted); line-height:1.4; margin-bottom:11px; }
+  .bpmodel { display:flex; flex-direction:column; gap:4px; margin-bottom:10px; }
+  .bplane { border:1px solid #D8CBB7; border-radius:8px; padding:7px 8px; background:#FBF8F2; }
+  .bplane b { display:block; font-size:.7rem; margin-bottom:2px; }
+  .bplane span { display:block; font-size:.63rem; color:var(--muted); line-height:1.36; }
+  .line { text-align:center; font-size:.6rem; font-weight:bold; letter-spacing:.06em; text-transform:uppercase;
+          color:var(--muted); padding:2px 0; border-top:1px dashed var(--gold); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .mini { background:#FBF8F2; border:1px solid #D8CBB7; border-radius:9px; padding:8px; }
+  .mini b { display:block; font-size:.71rem; margin-bottom:2px; }
+  .mini span { display:block; font-size:.63rem; line-height:1.36; color:var(--muted); }
+  .note { margin-top:9px; font-size:.68rem; color:var(--muted); line-height:1.48; border-top:1px dotted var(--gold); padding-top:8px; }
+  .note b { color:var(--text); }
+  .btn { display:inline-block; background:var(--gold); color:#fff; border:none; padding:10px 18px;
+         border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:.84rem; font-weight:bold;
+         cursor:pointer; margin-top:10px; }
+  .btn:hover { filter:brightness(.96); }
+  .center { text-align:center; }
+  @media (max-width:480px) {
+    body { padding:12px; }
+    .grid2 { grid-template-columns:1fr; }
+    .reward { padding:12px; }
+  }
+</style>
+</head>
+<body>
+<div class="kicker">Deliver · Service blueprint</div>
+<h1>Service Blueprint</h1>
+<p class="intro">Tap et kort, og tap derefter den bane, det hører til i blueprintet for en Tivoli-gæsts besøg. Øverst finder du det, kunden ser. Under overfladen ligger det, virksomheden gør for at få det til at virke.</p>
+<div class="wrap">
+  <div class="hud">
+    <span id="placedInfo">Placeret 0 / 10</span>
+    <span id="selectedInfo">Intet kort valgt</span>
+  </div>
+  <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+  <div class="status" id="status" role="status" aria-live="polite">Vælg et kort nedenfor.</div>
+
+  <div class="pool-title">Hændelser i kundens rejse</div>
+  <div class="pool" id="pool"></div>
+  <div class="lanes" id="lanes"></div>
+
+  <div id="reward" class="reward" hidden>
+    <h3>Service blueprint – modellen</h3>
+    <p class="sub">Kundens oplevelse trin for trin – og alt det, virksomheden gør bag kulissen for at få det til at virke.</p>
+    <div class="bpmodel">
+      <div class="bplane"><b>Beviser (evidence)</b><span>Det, kunden kan se og røre: app, billet, armbånd, kvittering.</span></div>
+      <div class="bplane"><b>Kundens handlinger</b><span>Det, kunden gør i hvert trin – før, under og efter besøget.</span></div>
+      <div class="line">Line of interaction</div>
+      <div class="bplane"><b>Frontstage</b><span>Medarbejdere og teknologi, kunden møder direkte.</span></div>
+      <div class="line">Line of visibility</div>
+      <div class="bplane"><b>Backstage</b><span>Det, medarbejderne gør bag scenen – usynligt for kunden.</span></div>
+      <div class="line">Line of internal interaction</div>
+      <div class="bplane"><b>Supportprocesser</b><span>Leverandører, API'er og automatiseringer, der gør arbejdet muligt.</span></div>
+    </div>
+    <div class="grid2">
+      <div class="mini"><b>As is / to be</b><span>As is kortlægger, hvordan det er i dag, og finder fejl. To be viser, hvordan det skal være – og bruges som plan.</span></div>
+      <div class="mini"><b>Regler</b><span>Start med ét touchpoint og arbejd nedad. Pile peger aldrig baglæns. Sæt smileys eller markér pain points, hvor kunden bliver frustreret.</span></div>
+    </div>
+    <div class="note"><b>Kritisk punkt i Tivoli-casen:</b> Hvis bookingsystemet (backstage) ikke kender billetkoden, eller kø-data i appen er forældede, svigter oplevelsen – også selvom kunden kun ser appen. Det er derfor, man tegner hele blueprintet og ikke kun frontstage.</div>
+    <div class="center"><button type="button" class="btn" id="reset">Bland og start forfra</button></div>
+  </div>
+
+  <div class="note">Teori: Service blueprint (frontstage, backstage, line of visibility, supportprocesser) og servicedesign fra Digital Integration.</div>
+</div>
+
+<script>
+const LANES = [
+  { id:"beviser", title:"Beviser", role:"Det, kunden ser og rører" },
+  { id:"kunde", title:"Kundens handlinger", role:"Det, kunden gør" },
+  { id:"front", title:"Frontstage", role:"Medarbejdere og teknologi, kunden møder" },
+  { id:"back", title:"Backstage", role:"Arbejde bag scenen" },
+  { id:"support", title:"Supportprocesser", role:"Leverandører, API'er og automatisering" }
+];
+
+const CARDS = [
+  { lane:"beviser", text:"Billetten i appen med QR-kode" },
+  { lane:"beviser", text:"Armbåndet ved indgangen og kvitteringen i appen" },
+  { lane:"kunde", text:"Vælger dato og køber billet i appen" },
+  { lane:"kunde", text:"Planlægger ruten efter kø-tider og deler et foto bagefter" },
+  { lane:"front", text:"Indgangsmedarbejderen scanner billetten og ønsker god tur" },
+  { lane:"front", text:"Appen viser live kø-tider og anbefaler næste forlystelse" },
+  { lane:"back", text:"Bookingsystemet tjekker billetkoden og markerer billetten som brugt" },
+  { lane:"back", text:"App-teamet opdaterer kø-data og gemmer forlystelsesfotoet" },
+  { lane:"support", text:"Betalingsudbyderen godkender kortbetalingen" },
+  { lane:"support", text:"CMS og hosting leverer program- og billeddata til appen" }
+];
+
+let selected = null;
+let placed = 0;
+
+const pool = document.getElementById("pool");
+const lanesEl = document.getElementById("lanes");
+const statusEl = document.getElementById("status");
+const placedInfo = document.getElementById("placedInfo");
+const selectedInfo = document.getElementById("selectedInfo");
+const barFill = document.getElementById("barFill");
+const reward = document.getElementById("reward");
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function setSelected(card) {
+  document.querySelectorAll(".card.selected").forEach(c => c.classList.remove("selected"));
+  selected = card;
+  if (card) {
+    card.classList.add("selected");
+    selectedInfo.textContent = "Kort valgt – tap en bane";
+    statusEl.textContent = "Hvor i blueprintet hører kortet til?";
+    statusEl.className = "status";
+  } else {
+    selectedInfo.textContent = "Intet kort valgt";
+  }
+}
+
+function renderLanes() {
+  lanesEl.innerHTML = "";
+  LANES.forEach(l => {
+    const el = document.createElement("div");
+    el.className = "lane";
+    el.dataset.lane = l.id;
+    el.innerHTML = '<div class="lhead"><span class="ltitle">' + l.title + '</span><span class="lrole">' + l.role +
+      '</span></div><div class="items" id="items-' + l.id + '"></div>';
+    el.addEventListener("click", () => onLane(el));
+    lanesEl.appendChild(el);
+  });
+}
+
+function onLane(lane) {
+  if (!selected) {
+    statusEl.textContent = "Vælg først et kort.";
+    statusEl.className = "status";
+    return;
+  }
+  if (selected.dataset.lane === lane.dataset.lane) {
+    const card = selected;
+    card.classList.remove("selected");
+    card.classList.add("placed");
+    card.disabled = true;
+    const item = document.createElement("div");
+    item.className = "item";
+    item.textContent = card.textContent;
+    lane.querySelector(".items").appendChild(item);
+    card.remove();
+    selected = null;
+    placed++;
+    placedInfo.textContent = "Placeret " + placed + " / " + CARDS.length;
+    barFill.style.width = (placed / CARDS.length * 100) + "%";
+    selectedInfo.textContent = "Intet kort valgt";
+    if (placed === CARDS.length) {
+      statusEl.textContent = "✅ Færdig! Her er hele blueprintet.";
+      statusEl.className = "status good";
+      reward.hidden = false;
+      reward.scrollIntoView({ behavior:"smooth", block:"nearest" });
+    } else {
+      statusEl.textContent = "Rigtigt! Placeret " + placed + " / " + CARDS.length + ". Vælg et nyt kort.";
+      statusEl.className = "status good";
+    }
+  } else {
+    lane.classList.remove("shake");
+    void lane.offsetWidth;
+    lane.classList.add("shake");
+    statusEl.textContent = "❌ Ikke helt. Spørg: Ser kunden det her? Er det noget kunden gør – eller noget virksomheden gør bag kulissen?";
+    statusEl.className = "status bad";
+  }
+}
+
+function deal() {
+  selected = null;
+  placed = 0;
+  reward.hidden = true;
+  statusEl.textContent = "Vælg et kort nedenfor.";
+  statusEl.className = "status";
+  selectedInfo.textContent = "Intet kort valgt";
+  placedInfo.textContent = "Placeret 0 / " + CARDS.length;
+  barFill.style.width = "0%";
+  renderLanes();
+  pool.innerHTML = "";
+  shuffle(CARDS).forEach(c => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "card";
+    btn.dataset.lane = c.lane;
+    btn.textContent = c.text;
+    btn.addEventListener("click", () => {
+      if (btn.classList.contains("placed") || btn.parentElement !== pool) return;
+      setSelected(btn === selected ? null : btn);
+      if (!selected) statusEl.textContent = "Vælg et kort nedenfor.";
+    });
+    pool.appendChild(btn);
+  });
+}
+
+document.getElementById("reset").addEventListener("click", deal);
+deal();
+</script>
+</body>
+</html>

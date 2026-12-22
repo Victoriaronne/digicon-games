@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brand Lab – Golden Circle, Værditrappen og Imagetrekanten</title>
+<style>
+  :root { --bg:#F6F2EB; --card:#FFFFFF; --gold:#C2A779; --gold-soft:#E1D4BD;
+          --green:#9BB0AF; --green-soft:#DFE6E5; --rose:#C5A0A0; --rose-soft:#F0E1E1;
+          --lilac:#AFA7BE; --lilac-soft:#E5E3EA; --text:#312A1E; --muted:#6B5C43;
+          --good:#556160; --bad:#8A7070; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.42rem; text-align:center; margin-bottom:4px; }
+  .kicker { font-size:.62rem; font-weight:bold; letter-spacing:.16em; text-transform:uppercase;
+            color:var(--muted); margin-bottom:6px; text-align:center; }
+  p.intro { font-size:.84rem; text-align:center; max-width:38em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:560px; }
+  .hud { display:flex; justify-content:space-between; align-items:center;
+         font-size:.76rem; color:var(--muted); margin-bottom:5px; }
+  .bar { height:6px; background:#E7DFD2; border-radius:999px; overflow:hidden; margin-bottom:12px; }
+  .bar-fill { height:100%; width:0%; background:var(--gold); transition:width .25s ease; }
+  .card { background:var(--card); border:1px solid var(--gold); border-radius:14px;
+          padding:16px; margin-bottom:12px; }
+  .tag { display:inline-block; font-size:.62rem; font-weight:bold; letter-spacing:.09em;
+         text-transform:uppercase; padding:4px 8px; border-radius:999px;
+         background:var(--gold-soft); color:var(--muted); margin-bottom:8px; }
+  h2 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; margin-bottom:8px; line-height:1.28; }
+  .situation { font-size:.85rem; line-height:1.5; margin-bottom:10px; }
+  #options { display:flex; flex-direction:column; gap:8px; }
+  .option { width:100%; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:.82rem;
+            line-height:1.35; padding:11px 12px; border-radius:10px; border:2px solid #E7DFD2;
+            background:#FBF8F2; color:var(--text); cursor:pointer; }
+  .option:hover:not(:disabled) { border-color:var(--gold); }
+  .option:disabled { cursor:default; opacity:1; }
+  .option.correct { border-color:#6F8E8B; background:var(--green-soft); }
+  .option.wrong { border-color:var(--bad); background:var(--rose-soft); }
+  .feedback { margin-top:12px; padding:11px 12px; border-radius:10px; font-size:.8rem; line-height:1.45; }
+  .feedback.good { background:var(--green-soft); }
+  .feedback.bad { background:var(--rose-soft); }
+  .btn { display:inline-block; background:var(--gold); color:#fff; border:none; padding:10px 18px;
+         border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:.84rem; font-weight:bold;
+         cursor:pointer; margin-top:10px; }
+  .btn:hover { filter:brightness(.96); }
+  .reward { background:var(--card); border:2px solid var(--gold); border-radius:16px; padding:16px; margin-bottom:12px; }
+  .reward h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; text-align:center; margin-bottom:4px; }
+  .reward .sub { text-align:center; font-size:.75rem; color:var(--muted); line-height:1.4; margin-bottom:11px; }
+  .models { display:grid; gap:8px; }
+  .model { background:#FBF8F2; border:1px solid #D8CBB7; border-radius:10px; padding:9px; }
+  .model b { display:block; font-family:Georgia, "Times New Roman", serif; font-size:.86rem; margin-bottom:2px; }
+  .model span { display:block; font-size:.64rem; line-height:1.4; color:var(--muted); }
+  .model .row { display:block; font-size:.64rem; line-height:1.42; margin-top:3px; color:var(--text); }
+  .final-score { margin-top:10px; text-align:center; font-size:.8rem; font-weight:bold; }
+  .note { margin-top:9px; font-size:.68rem; color:var(--muted); line-height:1.48; border-top:1px dotted var(--gold); padding-top:8px; }
+  .note b { color:var(--text); }
+  .center { text-align:center; }
+  @media (max-width:480px) { body { padding:12px; } .card, .reward { padding:13px; } }
+</style>
+</head>
+<body>
+<div class="kicker">Develop · Branding</div>
+<h1>Brand Lab</h1>
+<p class="intro">Træn brandingmodellerne fra studiematerialet: Golden Circle, Værditrappen, Imagetrekanten, Aakers brandidentitet, StoryBrand og tegnlære. Besvar spørgsmålene – og få modellerne samlet til sidst.</p>
+<div class="wrap">
+  <div class="hud">
+    <span id="roundInfo">Runde 1 / 10</span>
+    <span id="score">Point: 0</span>
+  </div>
+  <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+
+  <div class="card" id="scenario">
+    <span class="tag" id="catTag"></span>
+    <h2 id="title"></h2>
+    <p class="situation" id="situation"></p>
+    <div id="options"></div>
+    <div id="feedback" class="feedback" hidden>
+      <p id="feedbackText"></p>
+      <button id="next" class="btn" type="button" hidden>Næste runde →</button>
+    </div>
+  </div>
+
+  <div id="reward" class="reward" hidden>
+    <h3>Branding – modellerne</h3>
+    <p class="sub">Golden Circle, Værditrappen, Imagetrekanten, Aakers Brand Identity System og StoryBrand.</p>
+    <div class="models">
+      <div class="model"><b>Golden Circle (Sinek)</b><span>Start med hvorfor – ikke hvad. Penge er et resultat, ikke et why.</span><span class="row"><b>Why:</b> formålet og troen bag virksomheden · <b>How:</b> det særlige ved måden, I gør det på · <b>What:</b> produkterne.</span></div>
+      <div class="model"><b>Værditrappen (Astrid Haug)</b><span>Nederst taler du om produktet – øverst om værdier og identitet.</span><span class="row"><b>Nederst:</b> funktionelle fordele (USP) · <b>Midt:</b> følelser · <b>Øverst:</b> identitet og værdier (ESP). Jo højere, jo stærkere bånd.</span></div>
+      <div class="model"><b>Imagetrekanten</b><span>Tre hjørner, der helst skal ligne hinanden – ellers opstår der gab.</span><span class="row"><b>Identitet:</b> hvem virksomheden faktisk er · <b>Profil:</b> hvad den gerne vil vise · <b>Image:</b> hvad omverdenen faktisk opfatter.</span><span class="row"><b>Troværdighedsgab:</b> profil ≠ identitet · <b>Kommunikationsgab:</b> profil ≠ image · <b>Imagegab:</b> image ≠ identitet.</span></div>
+      <div class="model"><b>Aakers Brand Identity System</b><span>Et brand ses fra fire perspektiver – og har en fast kerne og en fleksibel udvidelse.</span><span class="row"><b>Fire perspektiver:</b> brand som produkt, organisation, person og symbol. <b>Kerneidentitet:</b> brandets sjæl og grundværdier – findes, opfindes ikke. <b>Udvidet identitet:</b> detaljer, der kan tilpasses målgrupper og situationer. <b>POP:</b> det alle skal have. <b>POD:</b> det, der gør dig anderledes.</span></div>
+      <div class="model"><b>StoryBrand (SB7)</b><span>Kunden er helten – virksomheden er kun guiden.</span><span class="row"><b>Problemet har tre lag:</b> eksternt (det praktiske), internt (følelsen) og filosofisk (»det er forkert, at…«). <b>Guiden</b> viser både empati (»vi forstår«) og autoritet (»vi kan«). <b>Planen</b> er 3–5 enkle trin, og opfordringen er direkte eller en mellemvej.</span></div>
+      <div class="model"><b>Tegnlære (Peirce)</b><span>Et tegn er noget, der står for noget andet for nogen.</span><span class="row">Et logo skal læres – fx står LEGO-navnet for »leg godt«. Brug tegnlære, når du analyserer et brand eller forklarer, hvorfor en kampagne virkede eller fejlede.</span></div>
+    </div>
+    <p class="final-score" id="finalScore"></p>
+    <div class="center"><button type="button" class="btn" id="reset">Bland og start forfra</button></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    cat:"Golden Circle",
+    title:"Hvad er den rigtige rækkefølge?",
+    situation:"Golden Circle starter indefra og ud. Hvilken rækkefølge kommunikerer de stærkeste brands i?",
+    options:[
+      { text:"What → How → Why", ok:false },
+      { text:"Why → How → What", ok:true },
+      { text:"How → What → Why", ok:false }
+    ],
+    explain:"De fleste fortæller, hvad de sælger. Stærke brands starter med hvorfor de findes – formålet – derefter hvordan de gør det, og til sidst hvad de laver."
+  },
+  {
+    cat:"Golden Circle",
+    title:"Hvad er Tivolis Why?",
+    situation:"Tivoli skal formulere sit Why. Hvilken sætning er et reelt why – og ikke et what eller et resultat?",
+    options:[
+      { text:"Vi sælger billetter og forlystelsesture", ok:false },
+      { text:"Vi skaber fælles glæde og magi for hele familien", ok:true },
+      { text:"Vi tjener penge til at drive haven", ok:false }
+    ],
+    explain:"Why er formålet eller troen bag virksomheden. At tjene penge er et resultat, ikke et why. What er det, I konkret sælger – billetter, forlystelser og oplevelser."
+  },
+  {
+    cat:"Værditrappen",
+    title:"Øverst på Værditrappen",
+    situation:"Hvilket budskab ligger øverst på Værditrappen – tættest på identitet og værdier?",
+    options:[
+      { text:"»Vi har 29 forlystelser og et nyt show hver sæson«", ok:false },
+      { text:"»Følelsen af jul, når lysene tændes i haven«", ok:false },
+      { text:"»En del af Københavns identitet – en tradition, vi deler på tværs af generationer«", ok:true }
+    ],
+    explain:"Nederst taler du om produktets funktion, midt om følelser, og øverst om identitet og værdier, du deler med kunden. Jo højere på trappen, jo stærkere bliver båndet."
+  },
+  {
+    cat:"Værditrappen",
+    title:"USP eller ESP?",
+    situation:"Hvordan hænger USP og ESP sammen med Værditrappen?",
+    options:[
+      { text:"Nederst konkurrerer du med USP'er (rationelle fordele), øverst med ESP'er (følelser)", ok:true },
+      { text:"Nederst konkurrerer du med ESP'er (følelser), øverst med USP'er (rationelle fordele)", ok:false },
+      { text:"Både USP og ESP hører kun til nederst på trappen", ok:false }
+    ],
+    explain:"USP (Unique Selling Proposition) er en rationel grund til at vælge dig – den hører til nederst. ESP (Emotional Selling Proposition) rammer følelser og identitet – den hører til øverst."
+  },
+  {
+    cat:"Imagetrekanten",
+    title:"Hvad er profil?",
+    situation:"Tivoli skriver i en kampagne, at haven er et magisk samlingssted for hele familien. Hvilket hjørne i Imagetrekanten er kampagnen et udtryk for?",
+    options:[
+      { text:"Identitet – hvem virksomheden faktisk er", ok:false },
+      { text:"Profil – det billede, virksomheden gerne vil vise", ok:true },
+      { text:"Image – det billede, omverdenen faktisk har", ok:false }
+    ],
+    explain:"Profil er det billede, virksomheden gerne vil vise – via reklamer, website, logo og slogans. Image er det, omverdenen faktisk opfatter. Identitet er, hvem virksomheden faktisk er."
+  },
+  {
+    cat:"Imagetrekanten",
+    title:"Hvilket gab er der tale om?",
+    situation:"En webshop lover i sin markedsføring, at den er bæredygtig og økologisk – men produktionen er hverken bæredygtig eller økologisk. Hvilket gab opstår der?",
+    options:[
+      { text:"Troværdighedsgab (profil ≠ identitet)", ok:true },
+      { text:"Kommunikationsgab (profil ≠ image)", ok:false },
+      { text:"Imagegab (image ≠ identitet)", ok:false }
+    ],
+    explain:"Når virksomheden lover noget, den ikke er, opstår der et troværdighedsgab mellem profil og identitet. Kunden gennemskuer det, og brandets troværdighed falder."
+  },
+  {
+    cat:"Imagetrekanten",
+    title:"Hvilket gab er der tale om?",
+    situation:"En kampagne skal virke varm og sjov, men modtagerne opfatter tonen som hånlig og nedladende. Hvilket gab er der tale om?",
+    options:[
+      { text:"Kommunikationsgab (profil ≠ image)", ok:true },
+      { text:"Troværdighedsgab (profil ≠ identitet)", ok:false },
+      { text:"Imagegab (image ≠ identitet)", ok:false }
+    ],
+    explain:"Når budskabet bliver opfattet anderledes, end det var ment, opstår der et kommunikationsgab mellem den profil, virksomheden sender ud, og det image, modtagerne danner sig."
+  },
+  {
+    cat:"Imagetrekanten",
+    title:"Hvilket gab er der tale om?",
+    situation:"En gammel virksomhed har fornyet sig og er i dag digital og moderne – men mange kunder tror stadig, at den kun laver det samme, som den gjorde for 20 år siden. Hvilket gab er der tale om?",
+    options:[
+      { text:"Imagegab (image ≠ identitet)", ok:true },
+      { text:"Kommunikationsgab (profil ≠ image)", ok:false },
+      { text:"Troværdighedsgab (profil ≠ identitet)", ok:false }
+    ],
+    explain:"Imagegab opstår, når omverdenen har et forkert billede af virksomheden – for eksempel et gammelt ry – i forhold til, hvad virksomheden faktisk er i dag."
+  },
+  {
+    cat:"Aakers brandidentitet",
+    title:"Fire perspektiver",
+    situation:"Et brand kan ses som produkt, organisation, person eller symbol. Hvilket perspektiv handler om kulturen, værdierne og medarbejderne bag brandet?",
+    options:[
+      { text:"Brand som produkt", ok:false },
+      { text:"Brand som organisation", ok:true },
+      { text:"Brand som symbol", ok:false }
+    ],
+    explain:"Brand som organisation ser på kultur, værdier og medarbejdere – det holder længere end produktegenskaber. Brand som produkt handler om funktionelle fordele og kvalitet, brand som person om personlighed, og brand som symbol om logo, billeder og brandarv."
+  },
+  {
+    cat:"Aakers brandidentitet",
+    title:"Kerne vs. udvidet identitet",
+    situation:"Hvad er forskellen på kerneidentitet og udvidet identitet hos Aaker?",
+    options:[
+      { text:"Kerneidentitet er det faste (brandets sjæl og grundværdier); udvidet identitet kan tilpasses målgrupper og situationer", ok:true },
+      { text:"Kerneidentitet er reklamesloganet; udvidet identitet er logoet", ok:false },
+      { text:"Kerneidentitet er det, konkurrenterne gør; udvidet identitet er det, vi gør", ok:false }
+    ],
+    explain:"Kerneidentiteten er brandets sjæl og grundværdier – den skal findes, ikke opfindes, og følger med, når brandet bevæger sig ind på nye områder. Den udvidede identitet er detaljer, der kan tilpasses målgrupper og konkurrenter. POP er det, alle i kategorien skal have; POD er det, der gør dig anderledes."
+  },
+  {
+    cat:"StoryBrand",
+    title:"Hvem er helten?",
+    situation:"Hvad er det vigtigste princip i StoryBrand (SB7), og hvilken rolle har virksomheden?",
+    options:[
+      { text:"Kunden er helten, og virksomheden er guiden – som Yoda, ikke Luke", ok:true },
+      { text:"Virksomheden er helten, og kunden er en tilskuer", ok:false },
+      { text:"Produktet er helten, og konkurrenten er skurken", ok:false }
+    ],
+    explain:"Mange virksomheder gør fejlen at gøre sig selv til helten. I StoryBrand er kunden helten, og virksomheden er guiden, der hjælper med en plan og en opfordring til handling."
+  },
+  {
+    cat:"StoryBrand",
+    title:"Problemets tre lag",
+    situation:"TripTrapCraft beskriver problemet for forældrene. Hvilket lag er »en følelse af, at alle børn har den samme stol«?",
+    options:[
+      { text:"Det interne lag – følelsen", ok:true },
+      { text:"Det eksterne lag – det praktiske", ok:false },
+      { text:"Det filosofiske lag – »det er forkert, at…«", ok:false }
+    ],
+    explain:"Problemet har tre lag: eksternt (det praktiske, fx man kan ikke finde en stol, der passer), internt (følelsen, fx alle børn har den samme stol) og filosofisk (fx alle børn fortjener noget, der er deres eget)."
+  },
+  {
+    cat:"Tegnlære",
+    title:"Hvad er et tegn?",
+    situation:"Hvad betyder det, når man siger, at et logo er et tegn i Peirces tegnlære?",
+    options:[
+      { text:"Et tegn er noget, der står for noget andet for nogen – og et logo skal læres", ok:true },
+      { text:"Et logo er altid en direkte kopi af produktet", ok:false },
+      { text:"Et tegn virker kun, hvis det er skrevet med rødt", ok:false }
+    ],
+    explain:"Et tegn er noget, der står for noget andet for nogen. Et logo skal læres – fx står LEGO-navnet for »leg godt«. Tegnlære bruges til at analysere brands og forklare, hvorfor kommunikation virker eller fejler."
+  }
+];
+
+let order = [], idx = 0, score = 0, answered = false;
+const roundInfo = document.getElementById("roundInfo");
+const scoreEl = document.getElementById("score");
+const barFill = document.getElementById("barFill");
+const catTag = document.getElementById("catTag");
+const titleEl = document.getElementById("title");
+const situationEl = document.getElementById("situation");
+const optionsEl = document.getElementById("options");
+const feedbackEl = document.getElementById("feedback");
+const feedbackText = document.getElementById("feedbackText");
+const nextBtn = document.getElementById("next");
+const rewardEl = document.getElementById("reward");
+const finalScore = document.getElementById("finalScore");
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function start() {
+  order = shuffle(QUESTIONS.slice());
+  idx = 0; score = 0; answered = false;
+  rewardEl.hidden = true;
+  document.getElementById("scenario").hidden = false;
+  renderRound();
+}
+
+function renderRound() {
+  const q = order[idx];
+  answered = false;
+  roundInfo.textContent = "Runde " + (idx + 1) + " / " + order.length;
+  scoreEl.textContent = "Point: " + score;
+  barFill.style.width = (idx / order.length * 100) + "%";
+  catTag.textContent = q.cat;
+  titleEl.textContent = q.title;
+  situationEl.textContent = q.situation;
+  feedbackEl.hidden = true;
+  nextBtn.hidden = true;
+  feedbackEl.className = "feedback";
+  optionsEl.innerHTML = "";
+  q.options.forEach((o, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+    btn.textContent = o.text;
+    btn.dataset.ok = o.ok ? "1" : "0";
+    btn.addEventListener("click", () => choose(i));
+    optionsEl.appendChild(btn);
+  });
+}
+
+function choose(i) {
+  if (answered) return;
+  answered = true;
+  const q = order[idx];
+  const opts = Array.from(optionsEl.querySelectorAll(".option"));
+  opts.forEach((btn, j) => {
+    btn.disabled = true;
+    if (q.options[j].ok) btn.classList.add("correct");
+    if (j === i && !q.options[j].ok) btn.classList.add("wrong");
+  });
+  const ok = q.options[i].ok;
+  if (ok) score++;
+  scoreEl.textContent = "Point: " + score;
+  feedbackEl.hidden = false;
+  feedbackEl.className = "feedback " + (ok ? "good" : "bad");
+  feedbackText.textContent = (ok ? "✅ Rigtigt. " : "❌ Ikke helt. ") + q.explain;
+  nextBtn.hidden = false;
+  nextBtn.textContent = idx === order.length - 1 ? "Se modellerne →" : "Næste runde →";
+}
+
+nextBtn.addEventListener("click", () => {
+  if (idx === order.length - 1) {
+    finish();
+  } else {
+    idx++;
+    renderRound();
+  }
+});
+
+function finish() {
+  document.getElementById("scenario").hidden = true;
+  rewardEl.hidden = false;
+  finalScore.textContent = "Din score: " + score + " / " + order.length;
+  barFill.style.width = "100%";
+  roundInfo.textContent = "Færdig";
+  rewardEl.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+document.getElementById("reset").addEventListener("click", start);
+start();
+</script>
+</body>
+</html>

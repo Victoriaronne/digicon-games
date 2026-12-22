@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Model Lab – API, ER-model og datastykker</title>
+<style>
+  :root { --bg:#F3F2F5; --card:#FFFFFF; --gold:#C2A779; --gold-soft:#E1D4BD;
+          --green:#9BB0AF; --green-soft:#DFE6E5; --rose:#C5A0A0; --rose-soft:#F0E1E1;
+          --lilac:#AFA7BE; --lilac-soft:#E5E3EA; --text:#2C2A30; --muted:#605C69;
+          --good:#3E5C59; --bad:#7A4A4A; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.4rem; text-align:center; margin-bottom:4px; }
+  .kicker { font-size:.62rem; font-weight:bold; letter-spacing:.16em; text-transform:uppercase;
+            color:var(--muted); margin-bottom:6px; text-align:center; }
+  p.intro { font-size:.84rem; text-align:center; max-width:38em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:580px; }
+  .hud { display:flex; justify-content:space-between; align-items:center; font-size:.76rem; color:var(--muted); margin-bottom:5px; }
+  .bar { height:6px; background:#E5E3EA; border-radius:999px; overflow:hidden; margin-bottom:12px; }
+  .bar-fill { height:100%; width:0%; background:var(--lilac); transition:width .25s ease; }
+  .card { background:var(--card); border:1px solid var(--lilac); border-radius:14px; padding:16px; margin-bottom:12px; }
+  .tag { display:inline-block; font-size:.62rem; font-weight:bold; letter-spacing:.09em; text-transform:uppercase;
+         padding:4px 8px; border-radius:999px; background:var(--lilac-soft); color:var(--muted); margin-bottom:8px; }
+  h2 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; margin-bottom:8px; line-height:1.28; }
+  .situation { font-size:.85rem; line-height:1.5; margin-bottom:10px; }
+  #options { display:flex; flex-direction:column; gap:8px; }
+  .option { width:100%; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:.82rem; line-height:1.35;
+            padding:11px 12px; border-radius:10px; border:2px solid #E2DFE8; background:#FAF9FB; color:var(--text); cursor:pointer; }
+  .option:hover:not(:disabled) { border-color:var(--lilac); }
+  .option:disabled { cursor:default; opacity:1; }
+  .option.correct { border-color:#6F8E8B; background:var(--green-soft); }
+  .option.wrong { border-color:var(--bad); background:var(--rose-soft); }
+  .feedback { margin-top:12px; padding:11px 12px; border-radius:10px; font-size:.8rem; line-height:1.45; }
+  .feedback.good { background:var(--green-soft); }
+  .feedback.bad { background:var(--rose-soft); }
+  .btn { display:inline-block; background:var(--lilac); color:#fff; border:none; padding:10px 18px; border-radius:999px;
+         font-family:Arial, Helvetica, sans-serif; font-size:.84rem; font-weight:bold; cursor:pointer; margin-top:10px; }
+  .btn:hover { filter:brightness(.96); }
+  .center { text-align:center; }
+  .reward { background:var(--card); border:2px solid var(--lilac); border-radius:16px; padding:16px; margin-bottom:12px; }
+  .reward h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; text-align:center; margin-bottom:4px; }
+  .reward .sub { text-align:center; font-size:.75rem; color:var(--muted); line-height:1.4; margin-bottom:11px; }
+  .reward h4 { font-family:Georgia, "Times New Roman", serif; font-size:.9rem; margin:11px 0 5px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:7px; }
+  .mini { background:#FAF9FB; border:1px solid #D8D4DF; border-radius:9px; padding:8px; }
+  .mini b { display:block; font-size:.7rem; margin-bottom:2px; }
+  .mini span { display:block; font-size:.62rem; line-height:1.36; color:var(--muted); }
+  .er { display:flex; flex-direction:column; gap:5px; margin-bottom:6px; }
+  .errow { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .entity { background:#FAF9FB; border:1.5px solid var(--lilac); border-radius:7px; padding:6px 8px; font-size:.64rem; line-height:1.35; }
+  .entity b { display:block; font-size:.68rem; color:var(--text); }
+  .rel { font-size:.6rem; color:var(--muted); background:var(--lilac-soft); border-radius:999px; padding:3px 7px; }
+  .final-score { margin-top:10px; text-align:center; font-size:.8rem; font-weight:bold; }
+  .note { margin-top:9px; font-size:.68rem; color:var(--muted); line-height:1.48; border-top:1px dotted var(--lilac); padding-top:8px; }
+  .note b { color:var(--text); }
+  @media (max-width:480px) { body { padding:12px; } .grid2, .grid3 { grid-template-columns:1fr; } .card, .reward { padding:13px; } }
+</style>
+</head>
+<body>
+<div class="kicker">Deliver · Data &amp; integration</div>
+<h1>Data Model Lab</h1>
+<p class="intro">Træn de tekniske begreber bag en digital løsning: frontend og backend, API'er, request/response, SQL og ER-modeller – og hvad der egentlig sker, når kunden køber en stol.</p>
+<div class="wrap">
+  <div class="hud"><span id="roundInfo">Runde 1 / 12</span><span id="score">Point: 0</span></div>
+  <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+
+  <div class="card" id="scenario">
+    <span class="tag" id="catTag"></span>
+    <h2 id="title"></h2>
+    <p class="situation" id="situation"></p>
+    <div id="options"></div>
+    <div id="feedback" class="feedback" hidden>
+      <p id="feedbackText"></p>
+      <button id="next" class="btn" type="button" hidden>Næste runde →</button>
+    </div>
+  </div>
+
+  <div id="reward" class="reward" hidden>
+    <h3>Data og integration – modellerne</h3>
+    <p class="sub">Hvad kunden ser – og alt det, der sker bagved.</p>
+    <h4>Frontend, backend og data</h4>
+    <div class="grid3">
+      <div class="mini"><b>Frontend</b><span>Det, brugeren ser: HTML (struktur), CSS (udseende) og JavaScript (adfærd).</span></div>
+      <div class="mini"><b>Backend</b><span>Server og database: fx PHP, Python og SQL.</span></div>
+      <div class="mini"><b>Data</b><span>In use (i programmet), in motion (sendes over nettet), at rest (gemt).</span></div>
+    </div>
+    <h4>API, request og response</h4>
+    <div class="grid2">
+      <div class="mini"><b>API</b><span>En fast »stikkontakt« mellem systemer: ét system kan hente eller sende data til et andet.</span></div>
+      <div class="mini"><b>HTTP(S)</b><span>Reglerne for, hvordan browser og server taler sammen. Browseren spørger (request), serveren svarer (response). S'et betyder krypteret.</span></div>
+      <div class="mini"><b>JSON og XML</b><span>To formater, data sendes i mellem systemer.</span></div>
+      <div class="mini"><b>SQL vs. NoSQL</b><span>SQL er tabeller med faste kolonner og relationer. NoSQL er mere frit og skalerer let.</span></div>
+    </div>
+    <h4>ER-modellen – databasens tegning</h4>
+    <div class="er">
+      <div class="errow">
+        <div class="entity"><b>Kunde</b>kunde_id (nøgle) · navn · e-mail</div>
+        <span class="rel">1 : N afgiver</span>
+        <div class="entity"><b>Ordre</b>ordre_id (nøgle) · dato · kunde_id</div>
+      </div>
+      <div class="errow">
+        <div class="entity"><b>Ordre</b>ordre_id</div>
+        <span class="rel">N : M via Ordrelinje</span>
+        <div class="entity"><b>Produkt</b>produkt_id · navn · pris</div>
+      </div>
+      <div class="mini" style="margin-top:2px"><b>Ordrelinje – koblingstabellen</b><span>Holder styr på hver kombination af ordre og produkt (ordre_id + produkt_id + antal). Det er nødvendigt, fordi én ordre kan indeholde mange produkter, og ét produkt kan være i mange ordrer.</span></div>
+    </div>
+    <div class="note"><b>Byggestenene:</b> Entitet (rektangel) = en ting, fx Kunde. Attribut = egenskab, fx navn. Nøgleattribut = unik identifikator, fx kunde_id. Relation (rombe) = hvordan entiteter hænger sammen, fx afgiver. Kardinalitet = 1:1, 1:N eller N:M.</div>
+    <div class="note"><b>Dokumentation:</b> Sitemap viser sidernes hierarki, wireframe viser indholdet på én skærm, og flowchart viser en proces fra start til slut. <b>Dekonstruktion</b> er at skille løsningen ad for at forstå, hvad der sker bag den.</div>
+    <p class="final-score" id="finalScore"></p>
+    <div class="center"><button type="button" class="btn" id="reset">Bland og start forfra</button></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    cat:"Frontend & backend",
+    title:"HTML, CSS og JavaScript",
+    situation:"Hvad bruges de tre frontend-teknologier til?",
+    options:[
+      { text:"HTML = struktur, CSS = udseende, JavaScript = adfærd", ok:true },
+      { text:"HTML = database, CSS = server, JavaScript = betaling", ok:false },
+      { text:"HTML = adfærd, CSS = struktur, JavaScript = udseende", ok:false }
+    ],
+    explain:"Frontend er det, brugeren ser: HTML giver struktur (»bygmesteren«), CSS står for udseende (»kunstneren«), og JavaScript giver adfærd (»tryllekunstneren«). Backend er server og database."
+  },
+  {
+    cat:"HTTP(S)",
+    title:"Request og response",
+    situation:"Hvad sker der, når du åbner en webshop og trykker på en knap, der henter dine ordrer?",
+    options:[
+      { text:"Browseren sender en request til serveren – over HTTPS – og serveren svarer med en response", ok:true },
+      { text:"Serveren sender en request til browseren, som svarer med en database", ok:false },
+      { text:"Browseren henter alt direkte fra databasen uden server", ok:false }
+    ],
+    explain:"Browseren (klienten) sender en request til serveren efter reglerne i HTTP(S). Serveren behandler forespørgslen – måske med et opslag i databasen – og sender en response tilbage. S'et i HTTPS betyder, at forbindelsen er krypteret."
+  },
+  {
+    cat:"API",
+    title:"Hvad er en API?",
+    situation:"Hvad mener man med en API i et systemlandskab?",
+    options:[
+      { text:"En fast »stikkontakt«, hvor et system kan hente eller sende data til et andet system", ok:true },
+      { text:"En database, der kun bruges internt i én afdeling", ok:false },
+      { text:"Et designprogram til at tegne hjemmesider", ok:false }
+    ],
+    explain:"API'er gør, at systemer kan tale sammen. Webshoppen kan fx hente produktbilleder fra DAM, ordrer fra OMS eller kundedata fra CRM via en API. Når integrationen svigter – som quiz-svaret i ESP-casen – forsvinder data eller bliver forkerte."
+  },
+  {
+    cat:"Dataformater",
+    title:"JSON og XML",
+    situation:"Hvad bruges JSON og XML til?",
+    options:[
+      { text:"At sende data mellem systemer i et struktureret format", ok:true },
+      { text:"At gemme billeder i en database", ok:false },
+      { text:"At kryptere passwords", ok:false }
+    ],
+    explain:"JSON og XML er to formater, systemer kan udveksle data i – fx når en webshop sender en ordre til et OMS eller henter kundedata fra et CRM."
+  },
+  {
+    cat:"SQL vs. NoSQL",
+    title:"Hvilken databasetype?",
+    situation:"Hvad er forskellen på SQL og NoSQL?",
+    options:[
+      { text:"SQL er tabeller med faste kolonner og relationer; NoSQL er mere fri og skalerer let", ok:true },
+      { text:"SQL bruges kun til billeder; NoSQL bruges kun til tal", ok:false },
+      { text:"SQL er altid cloud; NoSQL er altid lokalt", ok:false }
+    ],
+    explain:"SQL-databaser gemmer data i tabeller med faste kolonner og bruger relationer og nøgler – fx WooCommerce' MySQL-database. NoSQL-databaser er mere fleksible i datastrukturen og skalerer let."
+  },
+  {
+    cat:"Datatilstande",
+    title:"In use, in motion, at rest",
+    situation:"En kunde indtaster sit navn i en formular, sender ordren, og navnet gemmes i databasen. Hvad er de tre tilstande?",
+    options:[
+      { text:"In use: mens programmet bruger dataene · in motion: når de sendes over nettet · at rest: når de ligger gemt", ok:true },
+      { text:"In use: når data ligger i databasen · in motion: når de er i en formular · at rest: når de slettes", ok:false },
+      { text:"Alle tre betyder det samme", ok:false }
+    ],
+    explain:"Data in use er data, der bruges i et program – fx mens du skriver. Data in motion sendes over nettet – fx request/response. Data at rest ligger gemt – fx i databasen eller på en server."
+  },
+  {
+    cat:"ER-modellen",
+    title:"Hvad er en entitet?",
+    situation:"I en ER-model står et rektangel med navnet »Kunde«. Hvad er det?",
+    options:[
+      { text:"En entitet – en ting, vi gemmer data om, fx en kunde", ok:true },
+      { text:"En attribut – en egenskab som navn eller e-mail", ok:false },
+      { text:"En relation – hvordan to ting hænger sammen", ok:false }
+    ],
+    explain:"En entitet er en »ting«, vi gemmer data om – et navneord i ental, fx Kunde eller Ordre. Den tegnes som et rektangel. Attributter er egenskaber som navn og e-mail; relationen er forbindelsen mellem entiteter."
+  },
+  {
+    cat:"ER-modellen",
+    title:"Nøgleattribut",
+    situation:"Hvad gør en nøgleattribut, fx kunde_id?",
+    options:[
+      { text:"Den identificerer hver række unikt, så to kunder ikke blandes sammen", ok:true },
+      { text:"Den beskriver kundens navn og adresse", ok:false },
+      { text:"Den bestemmer, hvor mange ordrer kunden må have", ok:false }
+    ],
+    explain:"En nøgleattribut gør hver række unik – fx kunde_id. Den bruges til at knytte data sammen på tværs af tabeller, fx når en ordre peger på den kunde, der har afgivet den."
+  },
+  {
+    cat:"ER-modellen",
+    title:"1:N relation",
+    situation:"Én kunde kan afgive mange ordrer, men én ordre hører til én kunde. Hvilken kardinalitet er det?",
+    options:[
+      { text:"1:N – én til mange", ok:true },
+      { text:"1:1 – én til én", ok:false },
+      { text:"N:M – mange til mange", ok:false }
+    ],
+    explain:"Det er en 1:N-relation: én kunde har mange ordrer. Man kan sætte kunde_id som fremmednøgle i Ordre-tabellen. 1:1 er fx en person og et pas. N:M kræver en ekstra koblingstabel."
+  },
+  {
+    cat:"ER-modellen",
+    title:"Hvorfor en ekstra tabel?",
+    situation:"En ordre kan indeholde mange produkter, og ét produkt kan være i mange ordrer. Hvorfor kræver det en ekstra tabel?",
+    options:[
+      { text:"Fordi N:M ikke kan gemmes i de to tabeller alene – koblingstabellen (Ordrelinje) holder hver kombination af ordre og produkt", ok:true },
+      { text:"Fordi produkter ikke må have en pris", ok:false },
+      { text:"Fordi kunder kun må have én ordre", ok:false }
+    ],
+    explain:"Når begge sider kan have mange af den anden, opstår en N:M-relation. Den løses med en koblingstabel – her Ordrelinje – der indeholder ordre_id, produkt_id og fx antal. Hver række er én kombination af ordre og produkt."
+  },
+  {
+    cat:"Dekonstruktion",
+    title:"Hvad sker der bag købet?",
+    situation:"Hvilken beskrivelse af et køb i en webshop er mest korrekt?",
+    options:[
+      { text:"Browseren sender en HTTPS-request til serveren; serveren bruger databasen og evt. en betalings-API og sender en response med en ordrebekræftelse", ok:true },
+      { text:"Browseren gemmer selv ordren i en lokal mappe og sender en mail uden server", ok:false },
+      { text:"Kunden skal have adgang til virksomhedens database for at gennemføre købet", ok:false }
+    ],
+    explain:"Dekonstruktion betyder at skille løsningen ad: klienten (browseren) sender en krypteret request til serveren. Serveren taler med databasen, kalder måske en betalings-API og en mailtjeneste og sender til sidst et svar tilbage til browseren."
+  },
+  {
+    cat:"Dokumentation",
+    title:"Sitemap, wireframe eller flowchart?",
+    situation:"Hvad viser de tre slags dokumentation?",
+    options:[
+      { text:"Sitemap = sidernes hierarki · wireframe = indholdet på én skærm · flowchart = en proces fra start til slut", ok:true },
+      { text:"Sitemap = én skærm · wireframe = en proces · flowchart = sidernes hierarki", ok:false },
+      { text:"Alle tre viser det samme, bare i forskellige farver", ok:false }
+    ],
+    explain:"Sitemap viser strukturen og hierarkiet mellem sider. Wireframe viser indholdet på én skærm, før det designes. Flowchart viser en proces med start, slut, handlinger og beslutninger."
+  }
+];
+
+let order = [], idx = 0, score = 0, answered = false;
+const roundInfo = document.getElementById("roundInfo");
+const scoreEl = document.getElementById("score");
+const barFill = document.getElementById("barFill");
+const catTag = document.getElementById("catTag");
+const titleEl = document.getElementById("title");
+const situationEl = document.getElementById("situation");
+const optionsEl = document.getElementById("options");
+const feedbackEl = document.getElementById("feedback");
+const feedbackText = document.getElementById("feedbackText");
+const nextBtn = document.getElementById("next");
+const rewardEl = document.getElementById("reward");
+const finalScore = document.getElementById("finalScore");
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function start() {
+  order = shuffle(QUESTIONS.slice());
+  idx = 0; score = 0; answered = false;
+  rewardEl.hidden = true;
+  document.getElementById("scenario").hidden = false;
+  renderRound();
+}
+
+function renderRound() {
+  const q = order[idx];
+  answered = false;
+  roundInfo.textContent = "Runde " + (idx + 1) + " / " + order.length;
+  scoreEl.textContent = "Point: " + score;
+  barFill.style.width = (idx / order.length * 100) + "%";
+  catTag.textContent = q.cat;
+  titleEl.textContent = q.title;
+  situationEl.textContent = q.situation;
+  feedbackEl.hidden = true;
+  nextBtn.hidden = true;
+  feedbackEl.className = "feedback";
+  optionsEl.innerHTML = "";
+  q.options.forEach((o, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+    btn.textContent = o.text;
+    btn.dataset.ok = o.ok ? "1" : "0";
+    btn.addEventListener("click", () => choose(i));
+    optionsEl.appendChild(btn);
+  });
+}
+
+function choose(i) {
+  if (answered) return;
+  answered = true;
+  const q = order[idx];
+  const opts = Array.from(optionsEl.querySelectorAll(".option"));
+  opts.forEach((btn, j) => {
+    btn.disabled = true;
+    if (q.options[j].ok) btn.classList.add("correct");
+    if (j === i && !q.options[j].ok) btn.classList.add("wrong");
+  });
+  const ok = q.options[i].ok;
+  if (ok) score++;
+  scoreEl.textContent = "Point: " + score;
+  feedbackEl.hidden = false;
+  feedbackEl.className = "feedback " + (ok ? "good" : "bad");
+  feedbackText.textContent = (ok ? "✅ Rigtigt. " : "❌ Ikke helt. ") + q.explain;
+  nextBtn.hidden = false;
+  nextBtn.textContent = idx === order.length - 1 ? "Se modellerne →" : "Næste runde →";
+}
+
+nextBtn.addEventListener("click", () => {
+  if (idx === order.length - 1) finish();
+  else { idx++; renderRound(); }
+});
+
+function finish() {
+  document.getElementById("scenario").hidden = true;
+  rewardEl.hidden = false;
+  finalScore.textContent = "Din score: " + score + " / " + order.length;
+  barFill.style.width = "100%";
+  roundInfo.textContent = "Færdig";
+  rewardEl.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+document.getElementById("reset").addEventListener("click", start);
+start();
+</script>
+</body>
+</html>

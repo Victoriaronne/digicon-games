@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Systemlandskab – de 10 systemer og eksamensspørgsmålene</title>
+<style>
+  :root { --bg:#F0F3F3; --card:#FFFFFF; --gold:#C2A779; --gold-soft:#E1D4BD;
+          --green:#9BB0AF; --green-soft:#DFE6E5; --rose:#C5A0A0; --rose-soft:#F0E1E1;
+          --lilac:#AFA7BE; --lilac-soft:#E5E3EA; --text:#272C2C; --muted:#556160;
+          --good:#3E5C59; --bad:#7A4A4A; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.4rem; text-align:center; margin-bottom:4px; }
+  .kicker { font-size:.62rem; font-weight:bold; letter-spacing:.16em; text-transform:uppercase;
+            color:var(--muted); margin-bottom:6px; text-align:center; }
+  p.intro { font-size:.84rem; text-align:center; max-width:40em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:600px; }
+  .modebar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; margin-bottom:10px; }
+  label { font-size:.76rem; color:var(--muted); }
+  select { font-family:Arial, Helvetica, sans-serif; font-size:.82rem; padding:8px 10px;
+           border:1px solid var(--green); border-radius:8px; background:#fff; color:var(--text); }
+  .hud { display:flex; justify-content:space-between; align-items:center; font-size:.76rem; color:var(--muted); margin-bottom:5px; }
+  .bar { height:6px; background:#DDE4E4; border-radius:999px; overflow:hidden; margin-bottom:12px; }
+  .bar-fill { height:100%; width:0%; background:var(--green); transition:width .25s ease; }
+  .card { background:var(--card); border:1px solid var(--green); border-radius:14px; padding:16px; margin-bottom:12px; }
+  .tag { display:inline-block; font-size:.62rem; font-weight:bold; letter-spacing:.09em; text-transform:uppercase;
+         padding:4px 8px; border-radius:999px; background:var(--green-soft); color:var(--muted); margin-bottom:8px; }
+  h2 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; margin-bottom:8px; line-height:1.28; }
+  .situation { font-size:.85rem; line-height:1.5; margin-bottom:10px; }
+  #options { display:flex; flex-direction:column; gap:8px; }
+  .option { width:100%; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:.82rem; line-height:1.35;
+            padding:11px 12px; border-radius:10px; border:2px solid #DCE4E4; background:#F8FAFA; color:var(--text); cursor:pointer; }
+  .option:hover:not(:disabled) { border-color:var(--green); }
+  .option:disabled { cursor:default; opacity:1; }
+  .option.correct { border-color:#6F8E8B; background:var(--green-soft); }
+  .option.wrong { border-color:var(--bad); background:var(--rose-soft); }
+  .feedback { margin-top:12px; padding:11px 12px; border-radius:10px; font-size:.8rem; line-height:1.45; }
+  .feedback.good { background:var(--green-soft); }
+  .feedback.bad { background:var(--rose-soft); }
+  .btn { display:inline-block; background:var(--green); color:#fff; border:none; padding:10px 18px; border-radius:999px;
+         font-family:Arial, Helvetica, sans-serif; font-size:.84rem; font-weight:bold; cursor:pointer; margin-top:10px; }
+  .btn:hover { filter:brightness(.96); }
+  .center { text-align:center; }
+  .reward { background:var(--card); border:2px solid var(--green); border-radius:16px; padding:16px; margin-bottom:12px; }
+  .reward h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; text-align:center; margin-bottom:4px; }
+  .reward .sub { text-align:center; font-size:.75rem; color:var(--muted); line-height:1.4; margin-bottom:11px; }
+  .sysgrid { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .sys { background:#F8FAFA; border:1px solid #D5DEDE; border-radius:9px; padding:8px; }
+  .sys b { display:block; font-size:.72rem; margin-bottom:1px; }
+  .sys .full { display:block; font-size:.58rem; color:var(--muted); margin-bottom:3px; }
+  .sys span { display:block; font-size:.62rem; line-height:1.36; color:var(--muted); }
+  .sys .who { color:var(--text); margin-top:2px; font-size:.6rem; }
+  .final-score { margin-top:10px; text-align:center; font-size:.8rem; font-weight:bold; }
+  .note { margin-top:9px; font-size:.68rem; color:var(--muted); line-height:1.48; border-top:1px dotted var(--green); padding-top:8px; }
+  .note b { color:var(--text); }
+  @media (max-width:480px) { body { padding:12px; } .sysgrid { grid-template-columns:1fr; } .card, .reward { padding:13px; } }
+</style>
+</head>
+<body>
+<div class="kicker">Systemlandskaber · De 10 systemer</div>
+<h1>Systemlandskab</h1>
+<p class="intro">Træn de 10 systemer bag en digital virksomhed – DAM, ERP, CRM, PIM, OMS, CMS, ESP, CDP, HR og CEP – med spørgsmål og svar fra eksamensmaterialet.</p>
+<div class="wrap">
+  <div class="modebar">
+    <label for="modeSelect">Runde:</label>
+    <select id="modeSelect">
+      <option value="quick">Hurtig – 1 spørgsmål pr. system (10)</option>
+      <option value="exam">Eksamen – alle 30 spørgsmål</option>
+      <option value="dam">Kun DAM</option>
+      <option value="erp">Kun ERP</option>
+      <option value="crm">Kun CRM</option>
+      <option value="pim">Kun PIM</option>
+      <option value="oms">Kun OMS</option>
+      <option value="cms">Kun CMS</option>
+      <option value="esp">Kun ESP</option>
+      <option value="cdp">Kun CDP</option>
+      <option value="hr">Kun HR</option>
+      <option value="cep">Kun CEP</option>
+    </select>
+  </div>
+  <div class="hud"><span id="roundInfo">Runde 1 / 10</span><span id="score">Point: 0</span></div>
+  <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+
+  <div class="card" id="scenario">
+    <span class="tag" id="catTag"></span>
+    <h2 id="title"></h2>
+    <p class="situation" id="situation"></p>
+    <div id="options"></div>
+    <div id="feedback" class="feedback" hidden>
+      <p id="feedbackText"></p>
+      <button id="next" class="btn" type="button" hidden>Næste runde →</button>
+    </div>
+  </div>
+
+  <div id="reward" class="reward" hidden>
+    <h3>Systemlandskabet – de 10 systemer</h3>
+    <p class="sub">Hver system har sin opgave – og de taler sammen via API'er.</p>
+    <div class="sysgrid">
+      <div class="sys"><b>DAM</b><span class="full">Digital Asset Management</span><span>Centralt digitalt bibliotek: billeder, video, logoer og dokumenter med faste navne- og tag-regler.</span><span class="who">Brugere: marketing, design</span></div>
+      <div class="sys"><b>ERP</b><span class="full">Enterprise Resource Planning</span><span>Interne ressourcer og processer: økonomi, indkøb og lager. Fordele: automation og overblik. Ulemper: dyrt, komplekst, kræver oplæring.</span><span class="who">Brugere: økonomi, ledelse</span></div>
+      <div class="sys"><b>CRM</b><span class="full">Customer Relationship Management</span><span>Kundedata og kundehistorik. Målret tilbud, følg leads op, giv personlig service. Segmentér fx efter alder, geografi, købshistorik.</span><span class="who">Brugere: salg, kundeservice</span></div>
+      <div class="sys"><b>PIM</b><span class="full">Product Information Management</span><span>Al produktdata ét sted: tekst, lyd, billede og video. Leverandører: Kontainer, Akeneo, Inriver, Pimcore, Agility.</span><span class="who">Brugere: e-commerce, indkøb</span></div>
+      <div class="sys"><b>OMS</b><span class="full">Order Management System</span><span>Ordrer, lager og levering. Relevant ved mange ordrer og flere kanaler – ikke nødvendigvis for små virksomheder med få ordrer.</span><span class="who">Brugere: kundeservice, lager</span></div>
+      <div class="sys"><b>CMS</b><span class="full">Content Management System</span><span>Byg og administrér hjemmesider – brugervenligt, sjældent kode, flere administratorer. Begrænset ved store projekter.</span><span class="who">Brugere: marketing, webredaktør</span></div>
+      <div class="sys"><b>ESP</b><span class="full">E-mail Service Platform</span><span>Sender, styrer og måler mails. Henter data fra shop/CRM og sender åbne/klik/køb tilbage. GDPR, spam og Apple Mail-fejlkilder.</span><span class="who">Brugere: marketing</span></div>
+      <div class="sys"><b>CDP</b><span class="full">Customer Data Platform</span><span>Samler data fra mange kilder til ét helhedsbillede af kunden på tværs af kanaler. Sletning/nej til sporing slår straks igennem.</span><span class="who">Brugere: marketing, data</span></div>
+      <div class="sys"><b>HR</b><span class="full">Human Resources</span><span>Tre typer: HR operative, HRM og HCM. Fordele: effektivisering og overblik. Udfordringer: integration, fleksibilitet, GDPR og kultur.</span><span class="who">Brugere: HR</span></div>
+      <div class="sys"><b>CEP</b><span class="full">Customer Engagement Platform</span><span>Kommunikation og engagement: segmenter, kampagner og automatiserede flows på tværs af kanaler. Pas på notification fatigue.</span><span class="who">Brugere: marketing</span></div>
+    </div>
+    <div class="note"><b>Integrationsnøglen:</b> Systemerne taler sammen via API'er. Eksempel: DAM → CMS (billeder opdateres live), ESP ↔ CRM/shop (kundedata og åbningsdata), CDP → CEP (samlet kundebillede bruges til målrettet kommunikation).</div>
+    <p class="final-score" id="finalScore"></p>
+    <div class="center"><button type="button" class="btn" id="reset">Start forfra</button></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  /* DAM */
+  { sys:"dam", cat:"DAM", title:"Hvorfor er et DAM-system smart?", q:"Hvad gør et DAM-system smart for en virksomhed?",
+    options:[
+      { text:"Det er et centralt digitalt bibliotek, der samler, organiserer og gør billeder, video, logoer og dokumenter lette at finde ét sted", ok:true },
+      { text:"Det automatiserer ordrer og lagerstyring", ok:false },
+      { text:"Det sender nyhedsbreve og automatiske mails", ok:false }
+    ], explain:"DAM (Digital Asset Management) er virksomhedens centrale digitale bibliotek. Alle assets samles ét sted og organiseres, så medarbejdere hurtigt kan finde den rigtige version." },
+  { sys:"dam", cat:"DAM", title:"Sådan bliver filer fundet", q:"Hvordan sikrer man, at medarbejdere kan finde det, de leder efter i et DAM-system?",
+    options:[
+      { text:"Faste regler for navngivning og tags med søgeord (metadata)", ok:true },
+      { text:"Lade hver medarbejder navngive filer, som de selv har lyst", ok:false },
+      { text:"Gemme alt i én stor mappe uden tags", ok:false }
+    ], explain:"Ensartede navneregler og metadata/tags gør filerne søgbare. Uden faste regler bliver biblioteket kaotisk, og folk kan ikke finde billederne." },
+  { sys:"dam", cat:"DAM", title:"DAM koblet til CMS", q:"Hvorfor er det en god idé at koble DAM på virksomhedens hjemmeside (CMS)?",
+    options:[
+      { text:"Så webshoppen kan hente produktbilleder direkte fra DAM – og ændringer i DAM slår igennem på hjemmesiden med det samme", ok:true },
+      { text:"Så hjemmesiden kan sende nyhedsbreve uden om ESP'et", ok:false },
+      { text:"Så kunderne kan se kundehistorik og ordrer i CRM'et", ok:false }
+    ], explain:"Når DAM og CMS taler sammen, henter webshoppen billeder direkte fra DAM. Opdaterer man et billede i DAM, bliver det straks opdateret på sitet – ingen manuel overførsel." },
+
+  /* ERP */
+  { sys:"erp", cat:"ERP", title:"Formålet med ERP", q:"Hvad er formålet med et ERP-system?",
+    options:[
+      { text:"At samle virksomhedens centrale forretningsprocesser og data i ét system – effektivisere arbejdsgange, reducere fejl og skabe overblik på tværs af afdelinger", ok:true },
+      { text:"At sende målrettede nyhedsbreve til kunderne", ok:false },
+      { text:"At samle al produktinformation til webshoppen", ok:false }
+    ], explain:"ERP (Enterprise Resource Planning) samler centrale processer og data – typisk økonomi, indkøb og lager – så virksomheden får overblik og færre fejl på tværs af afdelinger." },
+  { sys:"erp", cat:"ERP", title:"Fordele og ulemper", q:"Hvilke fordele og ulemper er der ved at implementere et ERP-system?",
+    options:[
+      { text:"Fordele: automatisering, bedre datakvalitet, effektivisering og overblik. Ulemper: høje implementeringsomkostninger, kompleksitet og behov for medarbejderoplæring", ok:true },
+      { text:"Fordele: det er gratis og kræver ingen oplæring. Ulemper: det giver ingen overblik", ok:false },
+      { text:"Fordele: det erstatter alle andre systemer. Ulemper: det kan ikke håndtere økonomi", ok:false }
+    ], explain:"ERP giver effektivitet og overblik, men kræver investering, tid og oplæring. Kompleksiteten er en af de største ulemper." },
+  { sys:"erp", cat:"ERP", title:"ERP vs. CRM", q:"Hvad er forskellen på et ERP-system og et CRM-system?",
+    options:[
+      { text:"ERP fokuserer på interne ressourcer og processer (økonomi, lager, indkøb); CRM fokuserer på kunderelationer, salgsprocesser og kundekommunikation", ok:true },
+      { text:"ERP håndterer kunder; CRM håndterer lager og regnskab", ok:false },
+      { text:"ERP og CRM er præcis det samme system", ok:false }
+    ], explain:"ERP ser indad på ressourcer og processer; CRM ser på kunderelationer og salg. Systemerne kan integreres og dele data – og nogle ERP-platforme tilbyder også CRM-funktioner." },
+
+  /* CRM */
+  { sys:"crm", cat:"CRM", title:"Hvad er CRM?", q:"Hvad er et CRM-system, og hvad er dets primære formål?",
+    options:[
+      { text:"Et system til at samle og håndtere kundeinformation – formålet er bedre kunderelationer og mere effektive salgs- og serviceprocesser", ok:true },
+      { text:"Et system til at samle virksomhedens regnskab og lager", ok:false },
+      { text:"Et system til at sende e-mails til tusindvis af modtagere", ok:false }
+    ], explain:"CRM (Customer Relationship Management) samler kundedata og historik. Formålet er at styrke relationen og gøre salg og kundeservice mere effektiv." },
+  { sys:"crm", cat:"CRM", title:"CRM i salget", q:"Hvordan kan CRM bruges til at øge salg og kundetilfredshed?",
+    options:[
+      { text:"Give overblik over kunderne, så virksomheden kan målrette tilbud, følge op på leads og give mere personlig service", ok:true },
+      { text:"Ved at sende det samme tilbud til alle kunder uden at kende dem", ok:false },
+      { text:"Ved at erstatte kundeservicen med en automatisk chatbot", ok:false }
+    ], explain:"CRM giver overblik over den enkelte kunde og historikken. Det bruges til målrettede tilbud, opfølgning på leads og personlig service." },
+  { sys:"crm", cat:"CRM", title:"Segmentering i CRM", q:"Hvordan kan en virksomhed segmentere sine kunder ved hjælp af CRM?",
+    options:[
+      { text:"Opdele efter fx alder, geografisk område, købshistorik, interesser eller kundeværdi", ok:true },
+      { text:"Kun efter hvor meget kunden har betalt i år", ok:false },
+      { text:"Kun efter kundens navn – alfabetisk", ok:false }
+    ], explain:"CRM gør det muligt at segmentere på mange data – alder, geografi, købshistorik, interesser og kundeværdi – og dermed målrette markedsføring og tilbud." },
+
+  /* PIM */
+  { sys:"pim", cat:"PIM", title:"Hvordan fungerer PIM?", q:"Hvordan fungerer et PIM-system?",
+    options:[
+      { text:"Det er en platform, hvor virksomheden kan samle, organisere og vedligeholde al produktdata ét sted – et elektronisk katalog over alle varer med tekst, lyd, billede og video", ok:true },
+      { text:"Det er et system til medarbejderdata, løn og ferie", ok:false },
+      { text:"Det er et system, der kun håndterer kundeordrer og levering", ok:false }
+    ], explain:"PIM (Product Information Management) er det elektroniske katalog over alle varer. Det håndterer alle typer produktinformation: tekst, lyd, billede og video." },
+  { sys:"pim", cat:"PIM", title:"PIM og eksterne brugere", q:"Hvordan håndterer PIM relationen til eksterne brugere?",
+    options:[
+      { text:"Via kontrollerede selvbetjeningsportaler, automatiserede feeds og skræddersyede adgangsrettigheder til leverandører, forhandlere, distributører og kunder", ok:true },
+      { text:"Ved at alle eksterne brugere får adgang til hele systemet uden begrænsninger", ok:false },
+      { text:"Ved kun at dele produktdata på papir", ok:false }
+    ], explain:"PIM deler produktdata med både interne og eksterne brugere via kontrollerede portaler, feeds og adgangsrettigheder – så leverandører og forhandlere får den rette information." },
+  { sys:"pim", cat:"PIM", title:"PIM-leverandører", q:"Hvilke leverandører udbyder PIM-systemer?",
+    options:[
+      { text:"Kontainer, Akeneo, Inriver PIM, Pimcore og Agility PIM", ok:true },
+      { text:"Mailchimp, Brevo, Klaviyo og HubSpot", ok:false },
+      { text:"WooCommerce, Shopify og WordPress", ok:false }
+    ], explain:"Top 5 PIM-leverandører i 2026 er Kontainer, Akeneo, Inriver PIM, Pimcore og Agility PIM. Mailchimp/Klaviyo er ESP'er, og WooCommerce/WordPress er CMS/e-commerce." },
+
+  /* OMS */
+  { sys:"oms", cat:"OMS", title:"Hvad bruges OMS til?", q:"Hvad bruges et OMS-system til?",
+    options:[
+      { text:"At håndtere og administrere ordrer fra kunder – især i e-commerce, men også i fysiske butikker", ok:true },
+      { text:"At administrere virksomhedens hjemmeside og indhold", ok:false },
+      { text:"At sende nyhedsbreve og automatiske mails", ok:false }
+    ], explain:"OMS (Order Management System) håndterer ordrer fra kunder. Det bruges især af virksomheder, der sælger online, men også i fysiske butikker." },
+  { sys:"oms", cat:"OMS", title:"Hvornår er OMS ikke nødvendigt?", q:"Hvornår ville det ikke give mening at bruge et OMS-system?",
+    options:[
+      { text:"For små virksomheder med få ordrer og simple salgsprocesser – implementering og vedligeholdelse kan være dyr og kræve tekniske ressourcer", ok:true },
+      { text:"For store webshops med mange ordrer og flere salgskanaler", ok:false },
+      { text:"For virksomheder med komplekse lager- og leveringsprocesser", ok:false }
+    ], explain:"OMS er ikke altid relevant. For små virksomheder kan systemet være en unødvendig økonomisk investering, fordi implementering, vedligeholdelse og integration er dyr og kompleks." },
+  { sys:"oms", cat:"OMS", title:"Hvem bruger OMS?", q:"Hvem bruger typisk et OMS-system?",
+    options:[
+      { text:"Mellemstore og store virksomheder inden for e-commerce, retail og detailhandel – især med mange ordrer, flere salgskanaler og komplekse lager- og leveringsprocesser", ok:true },
+      { text:"Kun helt små lokale håndværksvirksomheder med få ordrer om måneden", ok:false },
+      { text:"Kun offentlige institutioner", ok:false }
+    ], explain:"OMS er typisk for mellemstore og store virksomheder med mange ordrer og flere kanaler. Det samler og automatiserer ordreprocessen, giver bedre overblik og færre manuelle fejl." },
+
+  /* CMS */
+  { sys:"cms", cat:"CMS", title:"Hvad er et CMS?", q:"Hvad er et CMS-system?",
+    options:[
+      { text:"Et Content Management System, som bruges til at bygge og administrere hjemmesider – brugervenligt og kræver sjældent kodeerfaring, men har begrænsede muligheder ved større projekter", ok:true },
+      { text:"Et system til at håndtere ordrer og lager", ok:false },
+      { text:"Et system til at samle kundedata fra alle kanaler", ok:false }
+    ], explain:"CMS (Content Management System) bruges til at bygge og administrere websites. Det er brugervenligt og kræver sjældent kodeerfaring, men kan være begrænset i store udviklingsprojekter." },
+  { sys:"cms", cat:"CMS", title:"Fordele ved CMS", q:"Hvilke fordele kan der være ved at bruge et CMS-system?",
+    options:[
+      { text:"Simpelt og brugervenligt, kræver ikke kodeerfaring, flere administratorer på samme side, hurtigere og billigere samt let at opdatere tekst og billeder", ok:true },
+      { text:"Det giver automatisk flere kunder og bedre konvertering", ok:false },
+      { text:"Det erstatter både ERP og CRM", ok:false }
+    ], explain:"CMS gør det nemt og billigt at opdatere indhold uden udviklere. Flere kan administrere siden, og man kan hurtigt ændre tekst og billeder." },
+  { sys:"cms", cat:"CMS", title:"Valg af CMS", q:"Hvordan vælger man det rigtige CMS-system?",
+    options:[
+      { text:"Ud fra projektet, budget, behov hos kunde og slutbrugere samt samarbejdet med virksomheden – hvem opretholder efter udvikling, og hvilke tekniske egenskaber har virksomhedens eget team?", ok:true },
+      { text:"Altid det billigste, uanset behov og vedligeholdelse", ok:false },
+      { text:"Altid det nyeste og mest avancerede, uanset om teamet kan bruge det", ok:false }
+    ], explain:"CMS vælges individuelt. Budget, behov og virksomhedens tekniske formåen – og hvem der vedligeholder siden bagefter – er afgørende." },
+
+  /* ESP */
+  { sys:"esp", cat:"ESP", title:"ESP og andre systemer", q:"Hvad bruger en virksomhed en ESP til, og hvordan arbejder den sammen med andre systemer?",
+    options:[
+      { text:"Den sender, styrer og måler e-mails – fx nyhedsbreve og automatiske mails – henter kundedata fra webshoppen eller CRM og sender data tilbage om åbne, klik og køb", ok:true },
+      { text:"Den gemmer alle kundedata og er virksomhedens CRM", ok:false },
+      { text:"Den håndterer produktdata og billeder til webshoppen", ok:false }
+    ], explain:"ESP (E-mail Service Platform) udfører kommunikationen: den sender, styrer og måler e-mails. Den henter kundedata fra shop/CRM og sender åbnings-, klik- og købsdata tilbage. Den er ikke stedet, hvor kundedata gemmes." },
+  { sys:"esp", cat:"ESP", title:"ESP-begrænsninger", q:"Hvilke begrænsninger skal man være opmærksom på ved en ESP?",
+    options:[
+      { text:"Krav om samtykke og let afmelding (GDPR), spamfiltre i Gmail/Outlook, Apple Mail der åbner mails automatisk så åbningsraten bliver for høj, og at den kun dækker e-mail", ok:true },
+      { text:"At den kun kan sende til én modtager ad gangen", ok:false },
+      { text:"At den aldrig kan kobles til CRM eller webshop", ok:false }
+    ], explain:"Man skal overholde GDPR, være opmærksom på spamfiltre, huske at Apple Mail automatisk »åbner« mails (så åbningsraten er upålidelig), og at ESP'en kun håndterer e-mail – SMS og push kræver mere." },
+  { sys:"esp", cat:"ESP", title:"Valg af ESP", q:"Hvordan vælger en virksomhed den rigtige ESP?",
+    options:[
+      { text:"Ud fra størrelse, behov og budget – fx Mailchimp/Brevo til små, Klaviyo til webshop med automatiske salgsmails og HubSpot/Salesforce til store virksomheder med CRM", ok:true },
+      { text:"Altid den dyreste, fordi pris afgør kvaliteten", ok:false },
+      { text:"Kun efter, hvor mange emojis man kan sende", ok:false }
+    ], explain:"Valget afhænger af størrelse, behov og budget: Mailchimp/Brevo er gratis/ billige for små; Klaviyo er stærk til automatiske salgsmails i webshops; HubSpot/Salesforce hænger sammen med CRM og koster mere end 20.000 kr./md. Tjek også integration og hvor kundedata ligger." },
+
+  /* CDP */
+  { sys:"cdp", cat:"CDP", title:"CDP vs. CRM", q:"Hvordan adskiller en CDP sig fra et CRM?",
+    options:[
+      { text:"CRM håndterer kundeprofiler og salgsstatus; CDP samler data fra mange kilder og giver et helhedsbillede af kunden på tværs af alle kanaler – online og offline", ok:true },
+      { text:"CDP erstatter CRM og indeholder kun regnskabstal", ok:false },
+      { text:"De er præcis det samme", ok:false }
+    ], explain:"CRM er kundeprofiler, salgsstatus og relationer. CDP samler data fra mange kilder til én samlet kundeprofil på tværs af kanaler." },
+  { sys:"cdp", cat:"CDP", title:"Data i CDP", q:"Hvilken slags data kan en CDP indeholde?",
+    options:[
+      { text:"Data fra sociale medier, e-mails, købshistorik, henvendelser til kundesupport og andre kontaktpunkter", ok:true },
+      { text:"Kun regnskabstal og lagerstatus", ok:false },
+      { text:"Kun produktbilleder og video", ok:false }
+    ], explain:"CDP samler data fra alle kontaktpunkter: sociale medier, e-mails, køb, support og mere – og bygger et helhedsbillede af kunden." },
+  { sys:"cdp", cat:"CDP", title:"CDP og databeskyttelse", q:"Hvilken rolle spiller CDP for databeskyttelse?",
+    options:[
+      { text:"Fordi data samles ét sted, styrkes sikkerheden og kundernes tillid – og siger en bruger nej til sporing eller slettes data, opdateres det straks overalt", ok:true },
+      { text:"CDP gør det lovligt at dele kundedata uden samtykke", ok:false },
+      { text:"CDP kan ikke håndtere sletning af data", ok:false }
+    ], explain:"Et samlet databillede gør det lettere at beskytte data og overholde kundens ønsker. Nej til sporing eller sletning kan slå igennem overalt med det samme." },
+
+  /* HR */
+  { sys:"hr", cat:"HR", title:"Tre typer HR-systemer", q:"Hvad er de tre hovedtyper af HR-systemer?",
+    options:[
+      { text:"HR operative systemer (grundlæggende admin), HRM (traditionel HR-administration) og HCM (bredere strategisk fokus på udvikling, kompetencer og talent)", ok:true },
+      { text:"DAM, CMS og ESP", ok:false },
+      { text:"SQL, NoSQL og JSON", ok:false }
+    ], explain:"HR operative systemer håndterer grundlæggende admin som personaldata, fravær, elektronisk signering og selvbetjening. HRM håndterer medarbejderdata, løn, fravær og personaleprocesser. HCM har strategisk fokus på udvikling, kompetencer, præstationer og talent management." },
+  { sys:"hr", cat:"HR", title:"HR-fordele", q:"Hvilke fordele giver et HR-system for en virksomhed?",
+    options:[
+      { text:"Bedre overblik over medarbejderdata, effektivisering af rekruttering og onboarding, lettere løn og fravær, bedre rapportering og analyser samt mere tid til trivsel og udvikling", ok:true },
+      { text:"Det fjerner behovet for ledelse og kommunikation", ok:false },
+      { text:"Det gør lønsystemet og rekruttering dyrere", ok:false }
+    ], explain:"HR-systemer samler og automatiserer HR-processer, så arbejdet bliver mere effektivt, færre fejl opstår, og der frigives tid til medarbejdernes trivsel og udvikling." },
+  { sys:"hr", cat:"HR", title:"HR-udfordringer", q:"Hvilke udfordringer og begrænsninger kan opstå ved brug af HR-systemer?",
+    options:[
+      { text:"Manglende integration, manglende fleksibilitet, gammel teknologi, GDPR og datasikkerhed samt organisatoriske udfordringer", ok:true },
+      { text:"At systemet altid er gratis at implementere", ok:false },
+      { text:"At HR-systemer ikke må indeholde personoplysninger", ok:false }
+    ], explain:"HR-systemer kæmper med integration til andre systemer, fleksibilitet, legacy-teknologi og GDPR, fordi de indeholder følsomme personoplysninger. Og et system kan ikke alene løse dårlig kultur eller kommunikation." },
+
+  /* CEP */
+  { sys:"cep", cat:"CEP", title:"CEP vs. CRM", q:"Hvad er forskellen på et CRM- og et CEP-system?",
+    options:[
+      { text:"CRM fokuserer på lagring og styring af kundeforhold (hvem er kunden, og hvad har de gjort?); CEP fokuserer på kommunikation og engagement (hvad sender vi til hvem, hvornår og på hvilken kanal?)", ok:true },
+      { text:"CRM sender kampagner; CEP gemmer ordrer og lager", ok:false },
+      { text:"CEP er et andet ord for PIM", ok:false }
+    ], explain:"CRM er kundens historik og relationen. CEP (Customer Engagement Platform) styrer dialogen og engagementet på tværs af kanaler – hvem får hvilket budskab hvornår." },
+  { sys:"cep", cat:"CEP", title:"Notification fatigue", q:"Hvad kan være skyld i »notification fatigue«?",
+    options:[
+      { text:"At virksomheden sender indhold for hyppigt og/eller overbruger flere kommunikationskanaler, og at for bred segmentering gør indholdet irrelevant for store dele af brugerne", ok:true },
+      { text:"At virksomheden sender for sjældent og kun til relevante modtagere", ok:false },
+      { text:"At kunderne ikke har nogen kanaler", ok:false }
+    ], explain:"Notification fatigue opstår, når modtagerne oversvømmes af for mange og for irrelevante beskeder på tværs af kanaler. Hyppig kommunikation og bred segmentering er de typiske årsager." },
+  { sys:"cep", cat:"CEP", title:"CEP i marketingteamet", q:"Hvem bruger CEP internt – og til hvad?",
+    options:[
+      { text:"Marketingteamet: segmentere kunder og lave målgrupper, sætte kampagner og automatiserede flows op (e-mail, SMS, push, nyhedsbreve), A/B-teste indhold og timing samt følge op på performance", ok:true },
+      { text:"Kun økonomiafdelingen til at lave regnskab", ok:false },
+      { text:"Kun HR til at administrere løn og ferie", ok:false }
+    ], explain:"CEP bruges især af marketing og kommunikation til segmentering, kampagner, automatiserede flows, A/B-tests og opfølgning på performance som åbningsrater, konvertering og churn." }
+];
+
+const SYSTEM_ORDER = ["dam","erp","crm","pim","oms","cms","esp","cdp","hr","cep"];
+let order = [], idx = 0, score = 0, answered = false;
+
+const modeSelect = document.getElementById("modeSelect");
+const roundInfo = document.getElementById("roundInfo");
+const scoreEl = document.getElementById("score");
+const barFill = document.getElementById("barFill");
+const catTag = document.getElementById("catTag");
+const titleEl = document.getElementById("title");
+const situationEl = document.getElementById("situation");
+const optionsEl = document.getElementById("options");
+const feedbackEl = document.getElementById("feedback");
+const feedbackText = document.getElementById("feedbackText");
+const nextBtn = document.getElementById("next");
+const rewardEl = document.getElementById("reward");
+const finalScore = document.getElementById("finalScore");
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function pickQuestions() {
+  const mode = modeSelect.value;
+  if (mode === "quick") return SYSTEM_ORDER.map(s => QUESTIONS.find(q => q.sys === s));
+  if (mode === "exam") return QUESTIONS.slice();
+  return QUESTIONS.filter(q => q.sys === mode);
+}
+
+function start() {
+  order = shuffle(pickQuestions());
+  idx = 0; score = 0; answered = false;
+  rewardEl.hidden = true;
+  document.getElementById("scenario").hidden = false;
+  renderRound();
+}
+
+function renderRound() {
+  const q = order[idx];
+  answered = false;
+  roundInfo.textContent = "Runde " + (idx + 1) + " / " + order.length;
+  scoreEl.textContent = "Point: " + score;
+  barFill.style.width = (idx / order.length * 100) + "%";
+  catTag.textContent = q.cat;
+  titleEl.textContent = q.title;
+  situationEl.textContent = q.q;
+  feedbackEl.hidden = true;
+  nextBtn.hidden = true;
+  feedbackEl.className = "feedback";
+  optionsEl.innerHTML = "";
+  q.options.forEach((o, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+    btn.textContent = o.text;
+    btn.dataset.ok = o.ok ? "1" : "0";
+    btn.addEventListener("click", () => choose(i));
+    optionsEl.appendChild(btn);
+  });
+}
+
+function choose(i) {
+  if (answered) return;
+  answered = true;
+  const q = order[idx];
+  const opts = Array.from(optionsEl.querySelectorAll(".option"));
+  opts.forEach((btn, j) => {
+    btn.disabled = true;
+    if (q.options[j].ok) btn.classList.add("correct");
+    if (j === i && !q.options[j].ok) btn.classList.add("wrong");
+  });
+  const ok = q.options[i].ok;
+  if (ok) score++;
+  scoreEl.textContent = "Point: " + score;
+  feedbackEl.hidden = false;
+  feedbackEl.className = "feedback " + (ok ? "good" : "bad");
+  feedbackText.textContent = (ok ? "✅ Rigtigt. " : "❌ Ikke helt. ") + q.explain;
+  nextBtn.hidden = false;
+  nextBtn.textContent = idx === order.length - 1 ? "Se systemoversigten →" : "Næste runde →";
+}
+
+nextBtn.addEventListener("click", () => {
+  if (idx === order.length - 1) finish();
+  else { idx++; renderRound(); }
+});
+
+function finish() {
+  document.getElementById("scenario").hidden = true;
+  rewardEl.hidden = false;
+  finalScore.textContent = "Din score: " + score + " / " + order.length;
+  barFill.style.width = "100%";
+  roundInfo.textContent = "Færdig";
+  rewardEl.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+modeSelect.addEventListener("change", start);
+document.getElementById("reset").addEventListener("click", start);
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flowcharts – symboler og proces</title>
+<style>
+  :root { --bg:#F3F2F5; --card:#FFFFFF; --gold:#C2A779; --gold-soft:#E1D4BD;
+          --green:#9BB0AF; --green-soft:#DFE6E5; --rose:#C5A0A0; --rose-soft:#F0E1E1;
+          --lilac:#AFA7BE; --lilac-soft:#E5E3EA; --text:#2C2A30; --muted:#605C69;
+          --good:#3E5C59; --bad:#7A4A4A; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.4rem; text-align:center; margin-bottom:4px; }
+  .kicker { font-size:.62rem; font-weight:bold; letter-spacing:.16em; text-transform:uppercase;
+            color:var(--muted); margin-bottom:6px; text-align:center; }
+  p.intro { font-size:.84rem; text-align:center; max-width:38em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:560px; }
+  .modebar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; margin-bottom:10px; }
+  label { font-size:.76rem; color:var(--muted); }
+  select { font-family:Arial, Helvetica, sans-serif; font-size:.82rem; padding:8px 10px;
+           border:1px solid var(--lilac); border-radius:8px; background:#fff; color:var(--text); }
+  .hud { display:flex; justify-content:space-between; align-items:center;
+         font-size:.76rem; color:var(--muted); margin-bottom:5px; }
+  .bar { height:6px; background:#E5E3EA; border-radius:999px; overflow:hidden; margin-bottom:12px; }
+  .bar-fill { height:100%; width:0%; background:var(--lilac); transition:width .25s ease; }
+  .card { background:var(--card); border:1px solid var(--lilac); border-radius:14px; padding:16px; margin-bottom:12px; }
+  .tag { display:inline-block; font-size:.62rem; font-weight:bold; letter-spacing:.09em;
+         text-transform:uppercase; padding:4px 8px; border-radius:999px;
+         background:var(--lilac-soft); color:var(--muted); margin-bottom:8px; }
+  h2 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; margin-bottom:9px; line-height:1.3; text-align:center; }
+  .prompt { font-size:.86rem; line-height:1.45; margin-bottom:12px; text-align:center; }
+  .shape-big { display:flex; justify-content:center; margin:6px 0 14px; }
+  .shape-big svg { width:200px; height:100px; }
+  #options { display:flex; flex-direction:column; gap:8px; }
+  .option { width:100%; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:.8rem;
+            line-height:1.35; padding:11px 12px; border-radius:10px; border:2px solid #E5E3EA;
+            background:#FAF9FB; color:var(--text); cursor:pointer; }
+  .option:hover:not(:disabled) { border-color:var(--lilac); }
+  .option:disabled { cursor:default; opacity:1; }
+  .option.correct { border-color:#6F8E8B; background:var(--green-soft); }
+  .option.wrong { border-color:var(--bad); background:var(--rose-soft); }
+  .option.shape-opt { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px; }
+  .option.shape-opt svg { width:120px; height:60px; }
+  .feedback { margin-top:12px; padding:11px 12px; border-radius:10px; font-size:.79rem; line-height:1.45; }
+  .feedback.good { background:var(--green-soft); }
+  .feedback.bad { background:var(--rose-soft); }
+  .status { min-height:1.4em; font-size:.8rem; line-height:1.4; margin-bottom:9px; text-align:center; }
+  .status.good { color:var(--good); font-weight:bold; }
+  .status.bad { color:var(--bad); }
+  .flow-list { display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+  .flow-step { display:flex; align-items:center; gap:9px; background:#FAF9FB; border:2px dashed #D8D4DF;
+               border-radius:10px; padding:7px 9px; min-height:50px; }
+  .flow-step.filled { border-style:solid; border-color:var(--lilac); background:#fff; }
+  .flow-step .num { flex:0 0 22px; width:22px; height:22px; border-radius:50%; background:var(--lilac-soft);
+                    color:var(--muted); display:flex; align-items:center; justify-content:center; font-size:.66rem; font-weight:bold; }
+  .flow-step.filled .num { background:var(--lilac); color:#fff; }
+  .flow-step .mini-svg { flex:0 0 58px; display:flex; justify-content:center; }
+  .flow-step .mini-svg svg { width:58px; height:30px; }
+  .flow-step .txt { flex:1; }
+  .flow-step .txt b { display:block; font-size:.76rem; }
+  .flow-step .txt span { display:block; font-size:.63rem; color:var(--muted); margin-top:1px; }
+  .flow-step .placeholder { font-size:.68rem; color:#8B8594; font-style:italic; }
+  .pool-title { font-size:.68rem; font-weight:bold; letter-spacing:.08em; text-transform:uppercase;
+                color:var(--muted); margin-bottom:7px; }
+  .pool { display:flex; flex-direction:column; gap:7px; }
+  .step-card { width:100%; text-align:left; background:var(--card); border:2px solid #DCD8E2;
+               border-radius:10px; padding:8px 10px; font-family:Arial, Helvetica, sans-serif;
+               color:var(--text); cursor:pointer; display:flex; align-items:center; gap:9px; }
+  .step-card:hover, .step-card:focus-visible { border-color:var(--lilac); }
+  .step-card.selected { border-color:var(--text); background:#FAF9FB; }
+  .step-card .mini-svg { flex:0 0 54px; display:flex; justify-content:center; }
+  .step-card .mini-svg svg { width:54px; height:28px; }
+  .step-card .txt b { display:block; font-size:.76rem; }
+  .step-card .txt span { display:block; font-size:.62rem; color:var(--muted); margin-top:1px; }
+  .step-card.shake { animation:shake .32s ease; border-color:var(--bad); background:var(--rose-soft); }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+  .reward { background:var(--card); border:2px solid var(--lilac); border-radius:16px; padding:16px; margin-bottom:12px; }
+  .reward h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; text-align:center; margin-bottom:4px; }
+  .reward .sub { text-align:center; font-size:.75rem; color:var(--muted); line-height:1.4; margin-bottom:11px; }
+  .symgrid { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:10px; }
+  .sym { background:#FAF9FB; border:1px solid #D8D4DF; border-radius:9px; padding:8px; text-align:center; }
+  .sym svg { width:98px; height:49px; display:block; margin:0 auto 4px; }
+  .sym b { display:block; font-size:.7rem; margin-bottom:1px; }
+  .sym span { display:block; font-size:.62rem; color:var(--muted); line-height:1.33; }
+  .note { margin-top:9px; font-size:.68rem; color:var(--muted); line-height:1.48; border-top:1px dotted var(--lilac); padding-top:8px; }
+  .note b { color:var(--text); }
+  .btn { display:inline-block; background:var(--lilac); color:#fff; border:none; padding:10px 18px;
+         border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:.84rem; font-weight:bold;
+         cursor:pointer; margin-top:10px; }
+  .btn:hover { filter:brightness(.96); }
+  .center { text-align:center; }
+  @media (max-width:460px) {
+    body { padding:12px; }
+    .symgrid { grid-template-columns:1fr; }
+    .card, .reward { padding:12px; }
+    .shape-big svg { width:170px; height:85px; }
+  }
+</style>
+</head>
+<body>
+<div class="kicker">Deliver · Procesdiagram</div>
+<h1>Flowcharts</h1>
+<p class="intro">Træn symbolerne, så du kan huske hvad hver figur betyder – og byg derefter et flowchart over et billetkøb i Tivoli.</p>
+<div class="wrap">
+  <div class="modebar">
+    <label for="modeSelect">Mode:</label>
+    <select id="modeSelect">
+      <option value="symbols">Symboltræning</option>
+      <option value="build">Byg Tivoli-flowet</option>
+    </select>
+  </div>
+
+  <div id="symbolGame">
+    <div class="hud">
+      <span id="symRound">Runde 1 / 12</span>
+      <span id="symScore">Point: 0</span>
+    </div>
+    <div class="bar"><div class="bar-fill" id="symBar"></div></div>
+    <div class="card">
+      <span class="tag" id="symTag">Symbol</span>
+      <h2 id="symPrompt"></h2>
+      <div class="shape-big" id="symShape"></div>
+      <div id="symOptions"></div>
+      <div id="symFeedback" class="feedback" hidden>
+        <p id="symFeedbackText"></p>
+        <button id="symNext" class="btn" type="button" hidden>Næste →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="buildGame" hidden>
+    <div class="hud">
+      <span id="buildInfo">Trin 0 / 6</span>
+      <span id="buildMistakes">Fejl: 0</span>
+    </div>
+    <div class="bar"><div class="bar-fill" id="buildBar"></div></div>
+    <div class="status" id="buildStatus" role="status" aria-live="polite">Tap kortene i den rigtige rækkefølge – start med Start.</div>
+    <div class="flow-list" id="flowList"></div>
+    <div class="pool-title">Vælg næste trin</div>
+    <div class="pool" id="buildPool"></div>
+  </div>
+
+  <div id="reward" class="reward" hidden>
+    <h3 id="rewardTitle"></h3>
+    <p class="sub" id="rewardSub"></p>
+    <div id="rewardBody"></div>
+    <div class="note" id="rewardNote"></div>
+  </div>
+
+  <div class="center"><button type="button" class="btn" id="reset">Start forfra</button></div>
+  <div class="note">Teori: Flowcharts og symbolerne fra Digital Integration – start/stop, proces, beslutning, input/output, foruddefineret proces og pil.</div>
+</div>
+
+<script>
+const SYMBOLS = [
+  { id:"startstop", name:"Start / stop", meaning:"Hvor processen begynder og slutter" },
+  { id:"process", name:"Proces", meaning:"En handling" },
+  { id:"decision", name:"Beslutning", meaning:"Et ja/nej-spørgsmål, der deler flowet" },
+  { id:"io", name:"Input / output", meaning:"Data ind eller ud" },
+  { id:"predefined", name:"Foruddefineret proces", meaning:"Henviser til et andet flowchart" },
+  { id:"arrow", name:"Pil", meaning:"Rækkefølgen" }
+];
+
+function shapeSVG(type) {
+  let inner = "";
+  if (type === "startstop") {
+    inner = '<ellipse cx="60" cy="30" rx="46" ry="20" fill="#FFFFFF" stroke="#2C2A30" stroke-width="2.4"/>';
+  } else if (type === "process") {
+    inner = '<rect x="12" y="8" width="96" height="44" rx="3" fill="#FFFFFF" stroke="#2C2A30" stroke-width="2.4"/>';
+  } else if (type === "decision") {
+    inner = '<polygon points="60,4 116,30 60,56 4,30" fill="#FFFFFF" stroke="#2C2A30" stroke-width="2.4"/>';
+  } else if (type === "io") {
+    inner = '<polygon points="26,8 118,8 94,52 2,52" fill="#FFFFFF" stroke="#2C2A30" stroke-width="2.4"/>';
+  } else if (type === "predefined") {
+    inner = '<rect x="12" y="8" width="96" height="44" rx="2" fill="#FFFFFF" stroke="#2C2A30" stroke-width="2.4"/>' +
+            '<line x1="28" y1="8" x2="28" y2="52" stroke="#2C2A30" stroke-width="2.4"/>' +
+            '<line x1="92" y1="8" x2="92" y2="52" stroke="#2C2A30" stroke-width="2.4"/>';
+  } else if (type === "arrow") {
+    inner = '<line x1="16" y1="30" x2="94" y2="30" stroke="#2C2A30" stroke-width="3"/>' +
+            '<polygon points="92,21 114,30 92,39" fill="#2C2A30"/>';
+  }
+  return '<svg viewBox="0 0 120 60" role="img" aria-label="Flowchart-symbol">' + inner + '</svg>';
+}
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function getSymbol(id) { return SYMBOLS.find(s => s.id === id); }
+
+/* ---------- Symboltræning ---------- */
+let symOrder = [], symIdx = 0, symScore = 0, symAnswered = false, symOptions = [];
+
+const symRound = document.getElementById("symRound");
+const symScoreEl = document.getElementById("symScore");
+const symBar = document.getElementById("symBar");
+const symTag = document.getElementById("symTag");
+const symPrompt = document.getElementById("symPrompt");
+const symShape = document.getElementById("symShape");
+const symOptionsEl = document.getElementById("symOptions");
+const symFeedback = document.getElementById("symFeedback");
+const symFeedbackText = document.getElementById("symFeedbackText");
+const symNext = document.getElementById("symNext");
+
+function buildSymQuestions() {
+  const qs = [];
+  SYMBOLS.forEach(s => {
+    qs.push({ type:"shape", symbol:s.id });
+    qs.push({ type:"meaning", symbol:s.id });
+  });
+  return shuffle(qs);
+}
+
+function startSymbols() {
+  symOrder = buildSymQuestions();
+  symIdx = 0; symScore = 0; symAnswered = false;
+  document.getElementById("symbolGame").hidden = false;
+  document.getElementById("buildGame").hidden = true;
+  document.getElementById("reward").hidden = true;
+  renderSymbolRound();
+}
+
+function renderSymbolRound() {
+  const q = symOrder[symIdx];
+  const s = getSymbol(q.symbol);
+  symAnswered = false;
+  symFeedback.hidden = true;
+  symNext.hidden = true;
+  symFeedback.className = "feedback";
+  symRound.textContent = "Runde " + (symIdx + 1) + " / " + symOrder.length;
+  symScoreEl.textContent = "Point: " + symScore;
+  symBar.style.width = (symIdx / symOrder.length * 100) + "%";
+  symOptionsEl.innerHTML = "";
+  symOptions = [];
+  if (q.type === "shape") {
+    symTag.textContent = "Hvad betyder symbolet?";
+    symPrompt.textContent = "Se på figuren – hvad betyder den i et flowchart?";
+    symShape.innerHTML = shapeSVG(q.symbol);
+    symShape.hidden = false;
+    const wrongs = shuffle(SYMBOLS.filter(x => x.id !== q.symbol)).slice(0, 3);
+    const opts = shuffle([s].concat(wrongs));
+    opts.forEach(o => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option";
+      btn.textContent = o.meaning;
+      btn.dataset.correct = (o.id === q.symbol) ? "1" : "0";
+      btn.addEventListener("click", () => answerSymbol(o.id === q.symbol, btn));
+      symOptionsEl.appendChild(btn);
+      symOptions.push(btn);
+    });
+  } else {
+    symTag.textContent = "Find figuren";
+    symPrompt.textContent = "Hvilket symbol betyder: »" + s.meaning + "«?";
+    symShape.innerHTML = "";
+    symShape.hidden = true;
+    const wrongs = shuffle(SYMBOLS.filter(x => x.id !== q.symbol)).slice(0, 3);
+    const opts = shuffle([s].concat(wrongs));
+    opts.forEach(o => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option shape-opt";
+      btn.setAttribute("aria-label", "Flowchart-symbol");
+      btn.innerHTML = shapeSVG(o.id);
+      btn.dataset.correct = (o.id === q.symbol) ? "1" : "0";
+      btn.addEventListener("click", () => answerSymbol(o.id === q.symbol, btn));
+      symOptionsEl.appendChild(btn);
+      symOptions.push(btn);
+    });
+  }
+}
+
+function answerSymbol(ok, btn) {
+  if (symAnswered) return;
+  symAnswered = true;
+  const q = symOrder[symIdx];
+  const s = getSymbol(q.symbol);
+  symOptions.forEach(b => {
+    b.disabled = true;
+    if (b.dataset.correct === "1") b.classList.add("correct");
+  });
+  if (ok) {
+    symScore++;
+  } else {
+    btn.classList.add("wrong");
+  }
+  symScoreEl.textContent = "Point: " + symScore;
+  symFeedback.hidden = false;
+  symFeedback.className = "feedback " + (ok ? "good" : "bad");
+  symFeedbackText.textContent = (ok ? "✅ Rigtigt. " : "❌ Ikke helt. ") + s.name + ": " + s.meaning + ".";
+  symNext.hidden = false;
+  symNext.textContent = symIdx === symOrder.length - 1 ? "Se symboloversigten →" : "Næste →";
+}
+
+symNext.addEventListener("click", () => {
+  if (symIdx === symOrder.length - 1) {
+    finishSymbols();
+  } else {
+    symIdx++;
+    renderSymbolRound();
+  }
+});
+
+function finishSymbols() {
+  document.getElementById("symbolGame").hidden = true;
+  symBar.style.width = "100%";
+  const reward = document.getElementById("reward");
+  document.getElementById("rewardTitle").textContent = "Flowchart-symboler – oversigten";
+  document.getElementById("rewardSub").textContent = "Din score: " + symScore + " / " + symOrder.length + ". Gentag symboltræningen, til du kan dem alle uden at tænke over det.";
+  document.getElementById("rewardBody").innerHTML =
+    '<div class="symgrid">' +
+    SYMBOLS.map(s => '<div class="sym">' + shapeSVG(s.id) + '<b>' + s.name + '</b><span>' + s.meaning + '</span></div>').join("") +
+    '</div>' +
+    '<div class="note"><b>Tre tegninger, der let blandes sammen:</b> Et <b>sitemap</b> viser sidernes hierarki, en <b>wireframe</b> viser indholdet på én skærm, og et <b>flowchart</b> viser en proces fra start til slut med valg undervejs.</div>' +
+    '<div class="note"><b>Husk:</b> Del store processer op i mindre flowcharts, og brug dem som fælles sprog mellem design, udvikling og forretning.</div>';
+  document.getElementById("rewardNote").textContent = "Et flowchart har altid en start og en slutning – og mindst ét ja/nej-spørgsmål, hvis processen kan tage forskellige veje.";
+  reward.hidden = false;
+  reward.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+/* ---------- Byg Tivoli-flowet ---------- */
+const FLOW = [
+  { id:"start", shape:"startstop", title:"Start", detail:"Flowet begynder" },
+  { id:"choose", shape:"process", title:"Vælg billet og antal", detail:"Kunden vælger vare" },
+  { id:"pay", shape:"predefined", title:"Betal via betalingsudbyder", detail:"Kalder et andet flowchart" },
+  { id:"decision", shape:"decision", title:"Er betalingen godkendt?", detail:"Ja/nej-spørgsmål" },
+  { id:"mail", shape:"io", title:"Send billet på mail", detail:"Data ud til kunden" },
+  { id:"end", shape:"startstop", title:"Slut", detail:"Flowet slutter" }
+];
+
+let buildPlaced = 0;
+let buildMistakes = 0;
+let buildSelected = null;
+
+const buildInfo = document.getElementById("buildInfo");
+const buildMistakesEl = document.getElementById("buildMistakes");
+const buildBar = document.getElementById("buildBar");
+const buildStatus = document.getElementById("buildStatus");
+const flowList = document.getElementById("flowList");
+const buildPool = document.getElementById("buildPool");
+
+function startBuild() {
+  buildPlaced = 0;
+  buildMistakes = 0;
+  buildSelected = null;
+  document.getElementById("symbolGame").hidden = true;
+  document.getElementById("buildGame").hidden = false;
+  document.getElementById("reward").hidden = true;
+  renderBuild();
+}
+
+function renderBuild() {
+  buildInfo.textContent = "Trin " + buildPlaced + " / " + FLOW.length;
+  buildMistakesEl.textContent = "Fejl: " + buildMistakes;
+  buildBar.style.width = (buildPlaced / FLOW.length * 100) + "%";
+  flowList.innerHTML = "";
+  FLOW.forEach((step, i) => {
+    const filled = i < buildPlaced;
+    const row = document.createElement("div");
+    row.className = "flow-step" + (filled ? " filled" : "");
+    row.innerHTML = '<span class="num">' + (i + 1) + '</span>' +
+      (filled
+        ? '<span class="mini-svg">' + shapeSVG(step.shape) + '</span><span class="txt"><b>' + step.title + '</b><span>' + step.detail + '</span></span>'
+        : '<span class="placeholder">Tap det næste kort i rækkefølgen …</span>');
+    flowList.appendChild(row);
+  });
+  buildPool.innerHTML = "";
+  const remaining = FLOW.slice(buildPlaced).map(s => s.id);
+  // pool contains all not-yet-placed steps, shuffled, including the correct next one
+  const shufflePool = shuffle(remaining.map(id => FLOW.find(s => s.id === id)));
+  shufflePool.forEach(step => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "step-card";
+    btn.dataset.step = step.id;
+    btn.innerHTML = '<span class="mini-svg">' + shapeSVG(step.shape) + '</span><span class="txt"><b>' + step.title + '</b><span>' + step.detail + '</span></span>';
+    btn.addEventListener("click", () => chooseBuild(step, btn));
+    buildPool.appendChild(btn);
+  });
+  if (buildPlaced === FLOW.length) {
+    buildStatus.textContent = "✅ Færdig! Her er hele flowet.";
+    buildStatus.className = "status good";
+    finishBuild();
+  } else {
+    buildStatus.className = "status";
+    buildStatus.textContent = buildPlaced === 0
+      ? "Tap kortene i den rigtige rækkefølge – start med Start."
+      : "Rigtigt! Vælg det næste trin i flowet.";
+  }
+}
+
+function chooseBuild(step, btn) {
+  if (buildPlaced >= FLOW.length) return;
+  const expected = FLOW[buildPlaced];
+  if (step.id === expected.id) {
+    buildPlaced++;
+    renderBuild();
+  } else {
+    buildMistakes++;
+    buildMistakesEl.textContent = "Fejl: " + buildMistakes;
+    btn.classList.remove("shake");
+    void btn.offsetWidth;
+    btn.classList.add("shake");
+    buildStatus.className = "status bad";
+    buildStatus.textContent = "❌ Ikke det næste trin. Spørg: Hvad sker der lige nu i processen?";
+  }
+}
+
+function finishBuild() {
+  document.getElementById("buildGame").hidden = true;
+  const reward = document.getElementById("reward");
+  document.getElementById("rewardTitle").textContent = "Flowchart – Tivoli-billetkøb";
+  document.getElementById("rewardSub").textContent = "Processen fra start til slut. Fejl undervejs: " + buildMistakes + ".";
+  document.getElementById("rewardBody").innerHTML =
+    '<div class="flow-list">' +
+    FLOW.map((step, i) =>
+      '<div class="flow-step filled"><span class="num">' + (i + 1) + '</span><span class="mini-svg">' +
+      shapeSVG(step.shape) + '</span><span class="txt"><b>' + step.title + '</b><span>' + step.detail + '</span></span></div>'
+    ).join("") +
+    '</div>' +
+    '<div class="note"><b>Beslutningen:</b> »Er betalingen godkendt?« er en rombe med to veje. <b>Ja</b> → send billet på mail → slut. <b>Nej</b> → vis fejlmeddelelse og prøv igen. Det er netop det valg, der er vigtigt for kunden.</div>';
+  document.getElementById("rewardNote").textContent = "Symbolerne i flowet: oval = start/slut, rektangel = proces, rektangel med streger = foruddefineret proces, rombe = beslutning, parallelogram = input/output.";
+  reward.hidden = false;
+  reward.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+/* ---------- Fælles ---------- */
+const modeSelect = document.getElementById("modeSelect");
+function applyMode() {
+  if (modeSelect.value === "symbols") startSymbols();
+  else startBuild();
+}
+modeSelect.addEventListener("change", applyMode);
+document.getElementById("reset").addEventListener("click", applyMode);
+applyMode();
+</script>
+</body>
+</html>
