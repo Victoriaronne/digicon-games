@@ -8,6 +8,7 @@ Alle spil er selvstændige HTML-filer uden build step og virker på telefon (tap
 
 | Spil | Folder | Model / teori | Genre |
 |---|---|---|---|
+| Model Builder | model-builder/ | Opbygningen af 19 modeller: BMC (alle 9 felter), VPC, Double Diamond, SMUK, 4 Basics, SWOT, Dick & Basu, Golden Circle, Værditrappen, Imagetrekanten, SEO-pyramiden, Pirate Funnel, Service Blueprint, user story map, ECO, PESO, PESTEL, interessentmatrix, Scrum | Byg & tegn modellen |
 | Loyalitetsmatris | loyalty-matrix/ | Dick & Basu, positioneringskort, SWOT | Memory |
 | Jobs to be done | jobs-flow/ | JTBD (funktionelle, emotionelle, sociale jobs) | Sortering |
 | Touchpoints | touchpoint-phases/ | Touchpoint-tjek (Før · Under · Efter) | Placering |
