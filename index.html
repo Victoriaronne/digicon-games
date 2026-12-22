@@ -1,9 +1,10 @@
+successfully downloaded text file (SHA: 43a9688979c1e0eee4a7e1b629424e70248465ec)
 successfully downloaded text file (SHA: 753d3110e0b3f769fc56e7fb541f8ba769730712)
 <!DOCTYPE html>
 <html lang="da">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Digicon Games – modeller, teorier og systemlandskaber</title>
 <style>
   :root {
@@ -383,5 +384,17 @@ successfully downloaded text file (SHA: 753d3110e0b3f769fc56e7fb541f8ba769730712
   Bygget fra studiematerialet · <a href="https://github.com/Victoriaronne/digicon-games">github.com/Victoriaronne/digicon-games</a> · Hostet på GitHub Pages
 </footer>
 </div>
-</body>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/service-worker.js')
+        .then(registration => {
+          console.log("SW registered: ", registration);
+        })
+        .catch(registrationError => {
+          console.log("SW registration failed: ", registrationError);
+        });
+    });
+  }
+</script></body>
 </html>
