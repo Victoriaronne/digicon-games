@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loyalitetsmatris – hukommelsesspil</title>
+<style>
+  :root { --bg:#F6F2EB; --card:#FFFFFF; --accent:#C2A779; --text:#312A1E; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Georgia, serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center;
+         padding:16px; }
+  h1 { font-size:1.3rem; text-align:center; margin-bottom:4px; }
+  p.intro { font-size:.85rem; text-align:center; max-width:34em; margin-bottom:12px; line-height:1.4; }
+  #board { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px;
+           width:100%; max-width:420px; }
+  .card { aspect-ratio:3/4; perspective:600px; cursor:pointer; }
+  .inner { position:relative; width:100%; height:100%; transition:transform .4s;
+           transform-style:preserve-3d; }
+  .card.flipped .inner, .card.matched .inner { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; backface-visibility:hidden; border-radius:10px;
+          display:flex; flex-direction:column; align-items:center; justify-content:center;
+          padding:6px; text-align:center; }
+  .back { background:var(--card); border:2px solid var(--accent); }
+  .front { background:var(--card); border:2px solid var(--text); transform:rotateY(180deg); }
+  .front .emoji { font-size:2rem; }
+  .front .name { font-weight:bold; font-size:.8rem; margin-top:4px; }
+  .front .sub { font-size:.62rem; color:#666; margin-top:2px; }
+  .card.matched .front { background:#E1D4BD; }
+  #status { margin:12px 0; font-size:.9rem; min-height:1.4em; text-align:center; }
+  button { background:var(--accent); color:#fff; border:none; padding:10px 22px;
+           border-radius:999px; font-size:.9rem; cursor:pointer; margin-top:6px; }
+  .legend { margin-top:14px; font-size:.7rem; max-width:34em; line-height:1.5;
+            border-top:1px dotted var(--accent); padding-top:8px; }
+  @media (max-width:360px) { #board { gap:6px; } .front .emoji { font-size:1.6rem; } }
+</style>
+</head>
+<body>
+<h1>Loyalitetsmatris – hukommelse</h1>
+<p class="intro">Find de fire loyalitetstyper fra Dick & Basu (1994): adfærd &times; holdning. Vend to kort ad gangen og match parrene.</p>
+<div id="status">Par fundet: 0 / 4</div>
+<div id="board"></div>
+<button id="reset">Bland og start forfra</button>
+<div class="legend">
+Modellen: Dick & Basus loyalitetsmatrix. Hyppig adfærd + stærk holdning = <b>sand loyalitet</b>; hyppig + svag = <b>falsk</b>; sjælden + stærk = <b>latent</b>; sjælden + svag = <b>ingen loyalitet</b>.
+</div>
+<script>
+const TYPES = [
+  {emoji:"❤️", name:"Sand loyalitet", sub:"hyppig adfærd + stærk holdning"},
+  {emoji:"💰", name:"Falsk loyalitet", sub:"hyppig adfærd + svag holdning"},
+  {emoji:"🖤", name:"Latent loyalitet", sub:"sjælden adfærd + stærk holdning"},
+  {emoji:"⚪", name:"Ingen loyalitet", sub:"sjælden adfærd + svag holdning"}
+];
+let first = null, lock = false, matched = 0;
+const board = document.getElementById("board");
+const status = document.getElementById("status");
+
+function deal() {
+  board.innerHTML = ""; matched = 0; first = null;
+  const deck = TYPES.concat(TYPES).sort(() => Math.random() - .5);
+  deck.forEach((t, i) => {
+    const c = document.createElement("div");
+    c.className = "card"; c.dataset.i = TYPES.indexOf(t);
+    c.innerHTML = '<div class="inner"><div class="face back">◆</div>' +
+      '<div class="face front"><span class="emoji">' + t.emoji +
+      '</span><span class="name">' + t.name + '</span><span class="sub">' + t.sub +
+      '</span></div></div>';
+    c.addEventListener("click", () => flip(c));
+    board.appendChild(c);
+  });
+  status.textContent = "Par fundet: 0 / 4";
+}
+function flip(c) {
+  if (lock || c === first || c.classList.contains("matched")) return;
+  c.classList.add("flipped");
+  if (!first) { first = c; return; }
+  if (first.dataset.i === c.dataset.i) {
+    first.classList.remove("flipped"); first.classList.add("matched");
+    c.classList.remove("flipped"); c.classList.add("matched");
+    matched++; status.textContent = "Par fundet: " + matched + " / 4";
+    if (matched === 4) status.textContent = "✅ Færdig! Du har matchet alle fire loyalitetstyper.";
+    first = null;
+  } else {
+    lock = true;
+    const a = first; first = null;
+    setTimeout(() => { a.classList.remove("flipped"); c.classList.remove("flipped"); lock = false; }, 900);
+  }
+}
+document.getElementById("reset").addEventListener("click", deal);
+deal();
+</script>
+</body>
+</html>

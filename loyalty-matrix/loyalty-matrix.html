@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loyalitetsmatris – hukommelsesspil</title>
+<style>
+  :root { --bg:#F6F2EB; --card:#FFFFFF; --accent:#C2A779; --text:#312A1E; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Georgia, serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center;
+         padding:16px; }
+  h1 { font-size:1.3rem; text-align:center; margin-bottom:4px; }
+  p.intro { font-size:.85rem; text-align:center; max-width:34em; margin-bottom:12px; line-height:1.4; }
+  #board { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px;
+           width:100%; max-width:420px; }
+  .card { aspect-ratio:3/4; perspective:600px; cursor:pointer; }
+  .inner { position:relative; width:100%; height:100%; transition:transform .4s;
+           transform-style:preserve-3d; }
+  .card.flipped .inner, .card.matched .inner { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; backface-visibility:hidden; border-radius:10px;
+          display:flex; flex-direction:column; align-items:center; justify-content:center;
+          padding:6px; text-align:center; }
+  .back { background:var(--card); border:2px solid var(--accent); font-size:1.4rem; }
+  .front { background:var(--card); border:2px solid var(--text); transform:rotateY(180deg); }
+  .front .emoji { font-size:2rem; }
+  .front .name { font-weight:bold; font-size:.8rem; margin-top:4px; }
+  .front .sub { font-size:.62rem; color:#666; margin-top:2px; }
+  .card.matched .front { background:#E1D4BD; }
+  #status { margin:12px 0; font-size:.9rem; min-height:1.4em; text-align:center; }
+  button { background:var(--accent); color:#fff; border:none; padding:10px 22px;
+           border-radius:999px; font-size:.9rem; cursor:pointer; margin-top:6px; }
+  .legend { margin-top:14px; font-size:.7rem; max-width:34em; line-height:1.5;
+            border-top:1px dotted var(--accent); padding-top:8px; }
+  #reward { margin-top:20px; padding:12px; background:#E1D4BD; border-radius:8px;
+            text-align:center; display:none; width:100%; max-width:420px; }
+  #reward h3 { margin-bottom:6px; }
+  .matrix { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-top:8px; }
+  .cell { background:#fff; border:1px solid var(--text); border-radius:8px;
+          padding:8px; font-size:.72rem; text-align:center; }
+  .cell b { display:block; font-size:.78rem; }
+  .axis { font-size:.68rem; color:#4E4330; margin-top:4px; }
+  @media (max-width:360px) { #board { gap:6px; } .front .emoji { font-size:1.6rem; } }
+</style>
+</head>
+<body>
+<h1>Loyalitetsmatris – hukommelsesspil</h1>
+<p class="intro">Find de fire loyalitetstyper fra Dick & Basu (1994): adfærd x holdning. Match parrene.</p>
+<div id="menu">
+  <div class="menu-item">Matrice: <select id="matrixSelect"></select></div>
+  <button id="reset">Bland og start forfra</button>
+</div>
+<div id="status">Par fundet: 0 / 4</div>
+<div id="board"></div>
+<div id="reward">
+  <h3 id="rewardTitle"></h3>
+  <div class="axis" id="axes"></div>
+  <div class="matrix" id="matrixGrid"></div>
+</div>
+<div class="legend">
+Modellen: Dick & Basus loyalitetsmatrix (adfærd × holdning), positioneringskortet (loyalitet x digital relation) og SWOT (intern/ekstern × positiv/negativ).
+</div>
+<script>
+const MATRICES = [
+  { id:"dickBasu", title:"Dick & Basu – loyalitetsmatrix",
+    x:"Holdning: svag → stærk", y:"Adfærd: sjælden → hyppig",
+    cells:["Sand loyalitet|hyppig adfærd + stærk holdning",
+           "Falsk loyalitet|hyppig adfærd + svag holdning",
+           "Latent loyalitet|sjælden adfærd + stærk holdning",
+           "Ingen loyalitet|sjælden adfærd + svag holdning"] },
+  { id:"positionering", title:"Positioneringskort – loyalitet",
+    x:"Digital relation: svag → stærk", y:"Loyalitet: transaktionel → emotionel",
+    cells:["Transaktionel + svag|fx kort uden relation","Transaktionel + stærk|fx app-fordele","Emotionel + svag|fx stærk følelse, ingen kanal","Emotionel + stærk|fx fællesskab og minder"] },
+  { id:"swot", title:"SWOT",
+    x:"Negativ → positiv", y:"Ekstern → intern",
+    cells:["Trusler|eksterne negative","Muligheder|eksterne positive","Svagheder|interne negative","Styrker|interne positive"] }
+];
+let first = null, lock = false, matched = 0;
+const board = document.getElementById("board");
+const status = document.getElementById("status");
+const select = document.getElementById("matrixSelect");
+MATRICES.forEach((m, i) => {
+  const o = document.createElement("option");
+  o.value = i; o.textContent = m.title;
+  select.appendChild(o);
+});
+function deal(random) {
+  if (random) select.value = Math.floor(Math.random() * MATRICES.length);
+  current = MATRICES[select.value];
+  board.innerHTML = ""; matched = 0; first = null;
+  const deck = current.cells.concat(current.cells).sort(() => Math.random() - .5);
+  deck.forEach(cell => {
+    const [name, desc] = cell.split("|");
+    const c = document.createElement("div");
+    c.className = "card"; c.dataset.name = name;
+    c.innerHTML = '<div class="inner"><div class="face back">◆</div><div class="face front"><span class="name">' + name +
+      '</span><span class="sub">' + desc + '</span></div></div>';
+    c.addEventListener("click", () => flip(c));
+    board.appendChild(c);
+  });
+  status.textContent = "Par fundet: 0 / 4 · " + current.title;
+  document.getElementById("reward").style.display = "none";
+}
+function flip(c) {
+  if (lock || c === first || c.classList.contains("matched")) return;
+  c.classList.add("flipped");
+  if (!first) { first = c; return; }
+  if (first.dataset.name === c.dataset.name) {
+    first.classList.remove("flipped"); first.classList.add("matched");
+    c.classList.remove("flipped"); c.classList.add("matched");
+    matched++; status.textContent = "Par fundet: " + matched + " / 4 · " + current.title;
+    if (matched === 4) showReward();
+    first = null;
+  } else {
+    lock = true;
+    const a = first; first = null;
+    setTimeout(() => { a.classList.remove("flipped"); c.classList.remove("flipped"); lock = false; }, 900);
+  }
+}
+function showReward() {
+  document.getElementById("rewardTitle").textContent = current.title;
+  document.getElementById("axes").textContent = "X: " + current.x + " · Y: " + current.y;
+  const grid = document.getElementById("matrixGrid");
+  grid.innerHTML = "";
+  current.cells.forEach(cell => {
+    const [name, desc] = cell.split("|");
+    const d = document.createElement("div");
+    d.className = "cell";
+    d.innerHTML = "<b>" + name + "</b> " + desc;
+    grid.appendChild(d);
+  });
+  document.getElementById("reward").style.display = "block";
+  status.textContent = "✅ Færdig! Her er modellen.";
+}
+document.getElementById("reset").addEventListener("click", () => deal(true));
+deal(true);
+</script>
+</body>
+</html>

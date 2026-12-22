@@ -1,2 +1,1 @@
-# digicon-games
-Digital concept development games, with a focus on learning specific models and theory
+# digicon-games\n\nDigital concept development games built from /shared/digicon/AI OG DESIGNPROCESSER/. One self-contained index.html per game, no build step.
