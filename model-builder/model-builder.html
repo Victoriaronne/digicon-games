@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model Builder – tegn modellerne selv</title>
+<style>
+  :root { --bg:#F6F2EB; --card:#FFFFFF; --gold:#C2A779; --gold-soft:#E1D4BD;
+          --green:#9BB0AF; --green-soft:#DFE6E5; --rose:#C5A0A0; --rose-soft:#F0E1E1;
+          --lilac:#AFA7BE; --lilac-soft:#E5E3EA; --text:#312A1E; --muted:#6B5C43;
+          --good:#3E5C59; --bad:#7A4A4A; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.4rem; text-align:center; margin-bottom:4px; }
+  .kicker { font-size:.62rem; font-weight:bold; letter-spacing:.16em; text-transform:uppercase;
+            color:var(--muted); margin-bottom:6px; text-align:center; }
+  p.intro { font-size:.84rem; text-align:center; max-width:40em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:640px; }
+  .modebar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; margin-bottom:10px; }
+  label { font-size:.76rem; color:var(--muted); }
+  select { font-family:Arial, Helvetica, sans-serif; font-size:.82rem; padding:8px 10px;
+           border:1px solid var(--gold); border-radius:8px; background:#fff; color:var(--text); max-width:100%; }
+  .hud { display:flex; justify-content:space-between; align-items:center; font-size:.76rem; color:var(--muted); margin-bottom:5px; }
+  .bar { height:6px; background:#E7DFD2; border-radius:999px; overflow:hidden; margin-bottom:12px; }
+  .bar-fill { height:100%; width:0%; background:var(--gold); transition:width .25s ease; }
+  .card { background:var(--card); border:1px solid var(--gold); border-radius:14px; padding:16px; margin-bottom:12px; }
+  .tag { display:inline-block; font-size:.62rem; font-weight:bold; letter-spacing:.09em; text-transform:uppercase;
+         padding:4px 8px; border-radius:999px; background:var(--gold-soft); color:var(--muted); margin-bottom:8px; }
+  h2 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; margin-bottom:8px; line-height:1.28; }
+  .axes { font-size:.72rem; color:var(--muted); line-height:1.45; margin-bottom:10px; }
+  #status { min-height:1.3em; font-size:.8rem; text-align:center; margin-bottom:10px; }
+  .gridwrap { overflow-x:auto; padding-bottom:4px; }
+  .mgrid { display:grid; gap:6px; }
+  .slot { min-height:54px; border:2px dashed var(--gold); border-radius:9px; background:#FBF8F2;
+          display:flex; align-items:center; justify-content:center; cursor:pointer; padding:4px; }
+  .slot:hover { border-color:var(--text); }
+  .slot.filled { border-style:solid; border-color:#6F8E8B; background:var(--green-soft); cursor:default; }
+  .slot .fl { font-size:.62rem; line-height:1.3; text-align:center; font-weight:bold; color:var(--text); }
+  .slot.shake { animation:shake .32s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+  .sepline { display:flex; align-items:center; justify-content:center; min-height:22px;
+             font-size:.6rem; font-weight:bold; letter-spacing:.06em; color:var(--muted); }
+  .gcwrap { position:relative; height:216px; }
+  .gcwrap .slot { position:absolute; left:50%; transform:translateX(-50%); border-radius:50%;
+                  align-items:flex-start; padding-top:6px; }
+  .gcwrap .slot .fl { padding-top:2px; }
+  #pool { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; min-height:44px; }
+  .piece { font-family:Arial, Helvetica, sans-serif; font-size:.76rem; line-height:1.3;
+           background:#FBF8F2; color:var(--text); border:2px solid var(--gold); border-radius:10px;
+           padding:9px 12px; cursor:pointer; }
+  .piece:hover { border-color:var(--text); }
+  .piece.selected { border-color:var(--text); background:#fff; box-shadow:0 0 0 2px var(--gold-soft); }
+  .btn { display:inline-block; background:var(--gold); color:#fff; border:none; padding:10px 18px; border-radius:999px;
+         font-family:Arial, Helvetica, sans-serif; font-size:.84rem; font-weight:bold; cursor:pointer; margin-top:10px; }
+  .btn:hover { filter:brightness(.96); }
+  .center { text-align:center; }
+  .reward { background:var(--card); border:2px solid var(--gold); border-radius:16px; padding:16px; margin-bottom:12px; }
+  .reward h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; text-align:center; margin-bottom:4px; }
+  .reward .sub { text-align:center; font-size:.75rem; color:var(--muted); line-height:1.4; margin-bottom:11px; }
+  .reward .purpose { font-size:.8rem; line-height:1.5; margin-bottom:10px; }
+  .fields { display:flex; flex-direction:column; gap:5px; }
+  .fields .f { background:#FBF8F2; border:1px solid #D8CBB7; border-radius:9px; padding:8px; font-size:.72rem; line-height:1.4; }
+  .fields .f b { display:block; font-size:.74rem; margin-bottom:1px; }
+  .model-score { margin-top:10px; text-align:center; font-size:.8rem; font-weight:bold; }
+  .final-score { margin-top:8px; text-align:center; font-size:.82rem; font-weight:bold; }
+  @media (max-width:480px) { body { padding:12px; } .card, .reward { padding:13px; } }
+</style>
+</head>
+<body>
+<div class="kicker">Modeller & Teorier · Byg & tegn</div>
+<h1>Model Builder</h1>
+<p class="intro">Her bruger du ikke modellerne – du tegner dem. Tap en brik og derefter det felt i skelettet, hvor den hører hjemme. Kan du huske, hvor felterne sidder i Business Model Canvas, SWOT, Værditrappen og alle de andre modeller?</p>
+<div class="wrap">
+  <div class="modebar">
+    <label for="modeSelect">Model:</label>
+    <select id="modeSelect"></select>
+  </div>
+  <div class="hud"><span id="roundInfo">Model 1 / 19</span><span id="score">Point: 0</span></div>
+  <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+
+  <div class="card" id="scenario">
+    <span class="tag" id="catTag"></span>
+    <h2 id="title"></h2>
+    <p class="axes" id="axesHint"></p>
+    <div class="gridwrap"><div class="mgrid" id="mgrid"></div></div>
+    <div id="status">Vælg en brik fra bunken.</div>
+    <div id="pool"></div>
+  </div>
+
+  <div id="reward" class="reward" hidden>
+    <h3 id="rewardTitle"></h3>
+    <p class="sub" id="rewardScore"></p>
+    <p class="purpose" id="rewardPurpose"></p>
+    <div class="fields" id="rewardFields"></div>
+    <p class="final-score" id="finalScore"></p>
+    <div class="center">
+      <button type="button" class="btn" id="nextModel" hidden>Næste model →</button>
+      <button type="button" class="btn" id="reset">Bland og start forfra</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*MODEL-DATA-START*/
+const MODELS = [
+  {
+    id:'bmc', name:'Business Model Canvas', cat:'Strategi · Canvas',
+    areas:[
+      ['kp','ka','vp','cr','cs'],
+      ['kp','kr','vp','ch','cs'],
+      ['cost','cost','rev','rev','rev']
+    ], minw:470,
+    fields:{
+      kp:{name:'Nøglepartnere',desc:'Hvem hjælper os? Leverandører, partnere og alliancer.'},
+      ka:{name:'Nøgleaktiviteter',desc:'Hvad skal vi gøre for at levere værditilbuddet?'},
+      kr:{name:'Nøgleressourcer',desc:'Hvad skal vi eje og beherske? Mennesker, teknik og penge.'},
+      vp:{name:'Værditilbud',desc:'Hjertet i canvasen: hvilket løfte giver vi kunden?'},
+      cr:{name:'Kunderelationer',desc:'Hvordan får, beholder og dyrker vi kunderne?'},
+      ch:{name:'Kanaler',desc:'Hvordan når vi ud til kunderne – og hvordan køber de?'},
+      cs:{name:'Kundesegmenter',desc:'Hvem er kunderne? Kundesiden ligger i højre halvdel.'},
+      cost:{name:'Omkostningsstruktur',desc:'Hvad koster det at drive forretningsmodellen?'},
+      rev:{name:'Indtægtskilder',desc:'Hvordan tjener vi penge på værditilbuddet?'}
+    },
+    purpose:'Osterwalders canvas: 9 felter, der beskriver en hel forretningsmodel. Kunden ligger i højre side, infrastrukturen i venstre, værditilbuddet i midten – og omkostninger og indtægter deles i bunden.'
+  },
+  {
+    id:'vpc', name:'Value Proposition Canvas', cat:'Strategi · Canvas',
+    areas:[['gains','gcreators'],['jobs','prs'],['pains','prelievers']],
+    axes:'Venstre kolonne: Kundeprofilen (cirklen). Højre kolonne: Værdikortet (firkanten).',
+    fields:{
+      gains:{name:'Gains',desc:'Hvad skaber glæde og forventet gevinst for kunden?'},
+      jobs:{name:'Jobs',desc:'Hvad vil kunden opnå – funktionelt, emotionelt og socialt?'},
+      pains:{name:'Pains',desc:'Hvad frustrerer, blokerer eller er risikabelt for kunden?'},
+      gcreators:{name:'Gain creators',desc:'Hvordan skaber tilbuddet gevinst for kunden?'},
+      prs:{name:'Produkter & services',desc:'Hvad tilbyder vi faktisk?'},
+      prelievers:{name:'Pain relievers',desc:'Hvordan fjerner tilbuddet kundens smerte?'}
+    },
+    purpose:'VPC er BMC\'s forstørrelsesglas: cirklen beskriver kunden, firkanten dit tilbud. Fit opstår, når pain relievers og gain creators rammer kundens pains og gains.'
+  },
+  {
+    id:'dd', name:'Double Diamond', cat:'Proces',
+    areas:[['d1','d2','d3','d4']],
+    fields:{
+      d1:{name:'Discover',desc:'Åbn op: undersøg og forstå problemet (divergens).'},
+      d2:{name:'Define',desc:'Luk ned: vælg og definer det rigtige problem (konvergens).'},
+      d3:{name:'Develop',desc:'Åbn op: udvikl og test løsninger (divergens).'},
+      d4:{name:'Deliver',desc:'Luk ned: aflevér, test og lancér (konvergens).'}
+    },
+    purpose:'Designprocessen åbner og lukker to gange: først problemet, derefter løsningen. Hver diamant divergerer (eksperimentér bredt) og konvergerer (vælg og fokuser).'
+  },
+  {
+    id:'smuk', name:'SMUK', cat:'Segmentering',
+    areas:[['s','m'],['u','k']],
+    fields:{
+      s:{name:'Størrelse & vækst',desc:'Hvor stor er målgruppen – og vokser den?'},
+      m:{name:'Muligheder for bearbejdning',desc:'Kan vi nå gruppen med vores kanaler?'},
+      u:{name:'Udgifter ved bearbejdning',desc:'Hvad koster det at nå gruppen?'},
+      k:{name:'Konkurrence',desc:'Hvem kæmper om de samme kunder?'}
+    },
+    purpose:'Vurdér hver målgruppe fra 1 til 5 på de fire kriterier – den med den højeste samlede sum vinder. SMUK bruges sammen med STP: Segmentering, Targeting, Positionering.'
+  },
+  {
+    id:'fourbasics', name:'4 Basics', cat:'CRO · Webshop',
+    areas:[['it','traf'],['sal','ser']],
+    fields:{
+      it:{name:'IT',desc:'Teknik og brugeroplevelse: hastighed, mobil og checkout.'},
+      traf:{name:'Trafik',desc:'De rigtige besøgende: kanaler, søgning og annoncer.'},
+      sal:{name:'Salg',desc:'Tilbuddet: værditilbud, pris og call-to-action.'},
+      ser:{name:'Service',desc:'Trygheden: levering, retur og svar på spørgsmål.'}
+    },
+    purpose:'De fire grundelementer i en webshop: vurder hvert område med + og −, og læg planen, der flytter minusser til plusser.'
+  },
+  {
+    id:'swot', name:'SWOT', cat:'Situationsanalyse',
+    areas:[['s','w'],['o','t']],
+    axes:'Rækker: Intern (øverst) · Ekstern (nederst). Kolonner: Hjælper (venstre) · Skader (højre).',
+    fields:{
+      s:{name:'Styrker',desc:'Internt og hjælper: hvad er vi gode til?'},
+      w:{name:'Svagheder',desc:'Internt og skader: hvad klarer vi dårligt?'},
+      o:{name:'Muligheder',desc:'Eksternt og hjælper: hvad kan vi udnytte?'},
+      t:{name:'Trusler',desc:'Eksternt og skader: hvad kan ramme os?'}
+    },
+    purpose:'SWOT adskiller interne (S/W) fra eksterne (O/T) forhold, der enten hjælper eller skader. Modellen er rygraden i situationsanalysen.'
+  },
+  {
+    id:'dickbasu', name:'Loyalitetsmatrix (Dick & Basu)', cat:'Loyalitet',
+    areas:[['faelsk','aegte'],['ingen','latent']],
+    axes:'Rækker: Høj relativ adfærd (øverst) · Lav relativ adfærd (nederst). Kolonner: Lav relativ holdning (venstre) · Høj relativ holdning (højre).',
+    fields:{
+      aegte:{name:'Ægte loyalitet',desc:'Høj adfærd + høj holdning: de kommer igen og vil gerne.'},
+      faelsk:{name:'Falsk loyalitet',desc:'Høj adfærd, lav holdning – fx fordi der ikke findes alternativer.'},
+      latent:{name:'Latent loyalitet',desc:'Høj holdning, lav adfærd – fx pga. pris eller afstand.'},
+      ingen:{name:'Ingen loyalitet',desc:'Lav adfærd + lav holdning: de er væk.'}
+    },
+    purpose:'Dick & Basu: loyalitet er både adfærd (hvad kunden gør) og holdning (hvad kunden føler). Kun ægte loyalitet er varig – falsk loyalitet forsvinder, så snart konkurrenten dukker op.'
+  },
+  {
+    id:'goldencircle', name:'Golden Circle', cat:'Branding', circle:true,
+    fields:{
+      why:{name:'Why',desc:'Formålet: hvorfor gør vi det? Inden i cirklen.'},
+      how:{name:'How',desc:'Det særlige ved måden, vi gør det på. Midtercirklen.'},
+      what:{name:'What',desc:'Produkter og resultater. Den yderste cirkel.'}
+    },
+    purpose:'Sinek: start inderst. Folk køber ikke, hvad du laver – de køber, hvorfor du gør det. Penge er et resultat, ikke et why.'
+  },
+  {
+    id:'vaerditrappen', name:'Værditrappen', cat:'Branding',
+    areas:[['.','.','id'],['.','fo','.'],['fu','.','.']],
+    fields:{
+      fu:{name:'Funktionelle fordele (USP)',desc:'Nederst: produktets egenskaber og funktioner.'},
+      fo:{name:'Følelser',desc:'Midten: hvordan brandet får kunden til at føle sig.'},
+      id:{name:'Identitet & værdier (ESP)',desc:'Øverst: hvem kunden selv vil være med brandet.'}
+    },
+    purpose:'Værditrappen (Astrid Haug): jo højere du taler om brandet, jo stærkere bånd får du til kunden. USP handler om produktet – ESP om identiteten.'
+  },
+  {
+    id:'imagetrekanten', name:'Imagetrekanten', cat:'Branding',
+    areas:[['.','id','.'],['pr','.','im']],
+    fields:{
+      id:{name:'Identitet',desc:'Hvem virksomheden faktisk er.'},
+      pr:{name:'Profil',desc:'Hvad virksomheden kommunikerer ud til omverdenen.'},
+      im:{name:'Image',desc:'Hvordan omverdenen faktisk opfatter virksomheden.'}
+    },
+    purpose:'Tre hjørner, der helst skal ligne hinanden. Gabene afslører problemer: troværdighedsgab (profil ≠ identitet), kommunikationsgab (profil ≠ image) og imagegab (image ≠ identitet).'
+  },
+  {
+    id:'seopyramide', name:'SEO-pyramiden', cat:'Kommunikation',
+    areas:[['.','.','au','.','.'],['.','in','in','in','.'],['te','te','te','te','te']],
+    fields:{
+      te:{name:'Teknisk SEO',desc:'I bunden: kan Google finde, læse og hurtigt hente siderne?'},
+      in:{name:'Indhold',desc:'I midten: svarer siderne på det, folk søger efter?'},
+      au:{name:'Autoritet',desc:'På toppen: linker troværdige sider til dig?'}
+    },
+    purpose:'Pyramiden bygges nedefra: uden teknisk SEO og godt indhold nytter autoritet intet. GEO (AI-svar) bygger videre på samme princip.'
+  },
+  {
+    id:'pirate', name:'Pirate Funnel (AAARRR)', cat:'Growth',
+    areas:[['aw','ac','at','rt','rv','rf']], minw:520,
+    fields:{
+      aw:{name:'Awareness',desc:'Kender de overhovedet til os?'},
+      ac:{name:'Acquisition',desc:'Besøger de vores site eller shop?'},
+      at:{name:'Activation',desc:'Får de deres WOW-øjeblik?'},
+      rt:{name:'Retention',desc:'Kommer de igen?'},
+      rv:{name:'Revenue',desc:'Betaler de – og hvor meget?'},
+      rf:{name:'Referral',desc:'Anbefaler de os videre?'}
+    },
+    purpose:'Pirate Funnel: find det trin, hvor flest falder fra – og ret optimeringen derhen. WOW-øjeblikket ligger ved Activation.'
+  },
+  {
+    id:'blueprint', name:'Service Blueprint', cat:'Servicedesign',
+    areas:[['ev'],['cu'],['sep1'],['fs'],['sep2'],['bs'],['sep3'],['sp']],
+    rowHeights:"84px 64px 22px 84px 22px 84px 22px 84px",
+    fixed:{
+      sep1:{label:'— Interaktionslinjen —'},
+      sep2:{label:'— Synlighedslinjen —'},
+      sep3:{label:'— Linjen for intern interaktion —'}
+    },
+    fields:{
+      ev:{name:'Fysiske beviser',desc:'Øverst: hvad kunden kan se og mærke.'},
+      cu:{name:'Kundens handlinger',desc:'Hvad kunden selv gør undervejs.'},
+      fs:{name:'Frontstage',desc:'Medarbejderens synlige handlinger over for kunden.'},
+      bs:{name:'Backstage',desc:'Det, der sker bag kulissen, uden at kunden ser det.'},
+      sp:{name:'Supportprocesser',desc:'Systemer, leverandører og aftaler, der gør det muligt.'}
+    },
+    purpose:'Service blueprint læses oppefra og ned: fra det, kunden ser, til alt det, der sker bagved. Linjerne adskiller det synlige fra det usynlige – og pilene går aldrig baglæns. Kortlæg as-is før to-be.'
+  },
+  {
+    id:'storymap', name:'User story map', cat:'Agil udvikling',
+    areas:[
+      ['.','.','.','th','.','.','.'],
+      ['.','.','ep','ep','ep','.','.'],
+      ['.','us','us','us','us','us','.'],
+      ['ta','ta','ta','ta','ta','ta','ta']
+    ], minw:430,
+    fields:{
+      th:{name:'Theme',desc:'Det store mål for brugeren.'},
+      ep:{name:'Epic',desc:'Et trin i rejsen – en større gruppe funktioner.'},
+      us:{name:'User story',desc:'En lille funktion, der giver værdi: »Som [bruger] vil jeg [mål], så [grund].«'},
+      ta:{name:'Task',desc:'Udviklerens konkrete opgave.'}
+    },
+    purpose:'User story mapping: fra det store mål til byggeklodser. Bryd ét vigtigt punkt helt ned – og tjek stories med INVEST (Independent, Negotiable, Valuable, Estimable, Small, Testable).'
+  },
+  {
+    id:'eco', name:'ECO-modellen', cat:'Strategi · Kunderejsen',
+    areas:[['om','ini','re','ko','op']], minw:520,
+    fields:{
+      om:{name:'Out of market',desc:'Kender ikke brandet endnu.'},
+      ini:{name:'Initial',desc:'Første kontakt og opmærksomhed.'},
+      re:{name:'Research',desc:'Overvejer og sammenligner muligheder.'},
+      ko:{name:'Køb',desc:'Gennemfører købet.'},
+      op:{name:'Oplevelse & loyalitet',desc:'Bruger produktet – og kommer (måske) igen.'}
+    },
+    purpose:'ECO-modellen er kunderejsens fem faser: uden for markedet → første kontakt → research → køb → oplevelse og loyalitet. Push- og pull-kræfter flytter kunden gennem faserne – og loyalitetsfasen er ofte den mest oversete.'
+  },
+  {
+    id:'peso', name:'PESO', cat:'Kommunikation',
+    areas:[['pa','ea','sh','ow']],
+    fields:{
+      pa:{name:'Paid',desc:'Betalt rækkevidde: annoncer og sponsoreret indhold.'},
+      ea:{name:'Earned',desc:'Omtale fra tredjeparter, du ikke betaler – højest troværdighed.'},
+      sh:{name:'Shared',desc:'Indhold, som publikummet selv deler og kommenterer på.'},
+      ow:{name:'Owned',desc:'Dine egne kanaler: website, blog og nyhedsbrev.'}
+    },
+    purpose:'PESO er mediemixen: en god strategi kombinerer alle fire – earned har den højeste troværdighed, owned er basen, paid giver hurtig synlighed.'
+  },
+  {
+    id:'pestel', name:'PESTEL', cat:'Situationsanalyse',
+    areas:[['po','ok','so','te','mi','ju']], minw:520,
+    fields:{
+      po:{name:'Politisk',desc:'Love, regler og politiske strømninger.'},
+      ok:{name:'Økonomisk',desc:'Konjunkturer, indkomst og priser.'},
+      so:{name:'Social',desc:'Demografi, kultur og trends.'},
+      te:{name:'Teknologisk',desc:'Ny teknologi og digitalisering.'},
+      mi:{name:'Miljømæssigt',desc:'Bæredygtighed og klima.'},
+      ju:{name:'Juridisk',desc:'GDPR, aftaler og compliance.'}
+    },
+    purpose:'PESTEL analysér makro-omverdenen bogstav for bogstav: de kræfter udefra, som virksomheden ikke selv kan styre. Bruges i situationsanalysen før strategien.'
+  },
+  {
+    id:'interessent', name:'Interessentmatrix', cat:'Strategi',
+    areas:[['tilfreds','taet'],['minimum','informer']],
+    axes:'Rækker: Høj magt (øverst) · Lav magt (nederst). Kolonner: Lav interesse (venstre) · Høj interesse (højre).',
+    fields:{
+      taet:{name:'Håndtér tæt',desc:'Høj magt + høj interesse: inddrag dem aktivt.'},
+      tilfreds:{name:'Hold tilfreds',desc:'Høj magt, lav interesse: gør dem glade – men lad dem ikke stjæle tiden.'},
+      informer:{name:'Hold informeret',desc:'Lav magt, høj interesse: orientér dem løbende.'},
+      minimum:{name:'Overvåg med minimum',desc:'Lav magt + lav interesse: følg med, uden store ressourcer.'}
+    },
+    purpose:'Mendelows interessentmatrix: placer interessenterne efter magt og interesse – så ved du, hvem du skal kommunikere med, hvor meget og hvornår.'
+  },
+  {
+    id:'scrum', name:'Scrum-forløbet', cat:'Agil udvikling',
+    areas:[['bl','sp','da','sr','re']], minw:520,
+    fields:{
+      bl:{name:'Backlog',desc:'Alt, der skal bygges – prioriteret af Product Owner.'},
+      sp:{name:'Sprint planning',desc:'Teamet vælger, hvad sprinten skal levere.'},
+      da:{name:'Daily stand-up',desc:'Kort dagligt statusmøde: hvad laver jeg, hvad kommer der?'},
+      sr:{name:'Sprint review',desc:'Resultatet vises frem til interessenterne.'},
+      re:{name:'Retrospective',desc:'Hvad gik godt – og hvad skal være bedre næste gang?'}
+    },
+    purpose:'Scrum: sprints på 2–4 uger. Product Owner prioriterer backloggen, Scrum Master faciliterer processen – og teamet bygger selv. Efter review og retrospective starter en ny sprint.'
+  }
+];
+/*MODEL-DATA-END*/
+
+const CIRCLE_ORDER = ['why','how','what']; // innerst først
+const CIRCLE_SIZES = [66, 132, 200];
+
+let runList = [], idx = 0, totalScore = 0, placedTotal = 0, totalSlots = 0;
+let selected = null, wrongCount = {}, modelScore = 0, modelSlots = 0;
+
+const modeSelect = document.getElementById("modeSelect");
+const roundInfo = document.getElementById("roundInfo");
+const scoreEl = document.getElementById("score");
+const barFill = document.getElementById("barFill");
+const catTag = document.getElementById("catTag");
+const titleEl = document.getElementById("title");
+const axesHint = document.getElementById("axesHint");
+const mgrid = document.getElementById("mgrid");
+const statusEl = document.getElementById("status");
+const pool = document.getElementById("pool");
+const rewardEl = document.getElementById("reward");
+const rewardTitle = document.getElementById("rewardTitle");
+const rewardScore = document.getElementById("rewardScore");
+const rewardPurpose = document.getElementById("rewardPurpose");
+const rewardFields = document.getElementById("rewardFields");
+const finalScore = document.getElementById("finalScore");
+const nextModelBtn = document.getElementById("nextModel");
+const scenarioEl = document.getElementById("scenario");
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function buildSelect() {
+  const opts = [
+    { v:'alle', t:'Alle ' + MODELS.length + ' modeller (BMC først)' },
+    { v:'tilfaeldig', t:'Alle modeller i tilfældig rækkefølge' }
+  ];
+  MODELS.forEach(m => opts.push({ v:m.id, t:m.name }));
+  modeSelect.innerHTML = opts.map(o => '<option value="' + o.v + '">' + o.t + '</option>').join("");
+}
+
+function pickRun() {
+  const mode = modeSelect.value;
+  if (mode === 'alle') return [MODELS[0]].concat(shuffle(MODELS.slice(1)));
+  if (mode === 'tilfaeldig') return shuffle(MODELS.slice());
+  const m = MODELS.find(x => x.id === mode);
+  return m ? [m] : [MODELS[0]];
+}
+
+function start() {
+  runList = pickRun();
+  idx = 0; totalScore = 0; placedTotal = 0;
+  totalSlots = runList.reduce((sum, m) => sum + Object.keys(m.fields).length, 0);
+  rewardEl.hidden = true;
+  scenarioEl.hidden = false;
+  renderModel();
+}
+
+function renderModel() {
+  const m = runList[idx];
+  selected = null;
+  wrongCount = {};
+  modelScore = 0;
+  modelSlots = Object.keys(m.fields).length;
+  catTag.textContent = m.cat;
+  titleEl.textContent = m.name;
+  axesHint.textContent = m.axes || "";
+  axesHint.hidden = !m.axes;
+  statusEl.textContent = "Vælg en brik fra bunken.";
+  updateHud();
+  mgrid.innerHTML = "";
+  if (m.circle) {
+    renderCircles(m);
+  } else {
+    renderGrid(m);
+  }
+  renderPool(m);
+}
+
+function gridBounds(m) {
+  const b = {};
+  m.areas.forEach((row, r) => {
+    row.forEach((cell, c) => {
+      if (cell === ".") return;
+      if (!b[cell]) b[cell] = { r1:r, c1:c, r2:r, c2:c };
+      else {
+        b[cell].r1 = Math.min(b[cell].r1, r);
+        b[cell].r2 = Math.max(b[cell].r2, r);
+        b[cell].c1 = Math.min(b[cell].c1, c);
+        b[cell].c2 = Math.max(b[cell].c2, c);
+      }
+    });
+  });
+  return b;
+}
+
+function makeSlot(m, fieldId, style, cls) {
+  const slot = document.createElement("div");
+  slot.className = "slot" + (cls ? " " + cls : "");
+  slot.dataset.field = fieldId;
+  if (style) slot.style.cssText = style;
+  slot.addEventListener("click", () => tapSlot(slot));
+  return slot;
+}
+
+function renderGrid(m) {
+  const rows = m.areas.length;
+  const cols = m.cols || Math.max.apply(null, m.areas.map(r => r.length));
+  mgrid.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
+  mgrid.style.gridTemplateRows = m.rowHeights || ("repeat(" + rows + ", minmax(54px, auto))");
+  mgrid.style.minWidth = m.minw ? m.minw + "px" : "";
+  const bounds = gridBounds(m);
+  const seen = {};
+  m.areas.forEach((row, r) => {
+    row.forEach((cell, c) => {
+      if (cell === "." || seen[cell]) return;
+      seen[cell] = true;
+      const b = bounds[cell];
+      const style = "grid-area:" + (b.r1 + 1) + " / " + (b.c1 + 1) + " / " + (b.r2 + 2) + " / " + (b.c2 + 2) + ";";
+      if (m.fixed && m.fixed[cell]) {
+        const sep = document.createElement("div");
+        sep.className = "sepline";
+        sep.style.cssText = style;
+        sep.textContent = m.fixed[cell].label;
+        mgrid.appendChild(sep);
+      } else {
+        mgrid.appendChild(makeSlot(m, cell, style));
+      }
+    });
+  });
+}
+
+function renderCircles(m) {
+  mgrid.style.gridTemplateColumns = "";
+  mgrid.style.gridTemplateRows = "";
+  mgrid.style.minWidth = "";
+  const wrap = document.createElement("div");
+  wrap.className = "gcwrap";
+  CIRCLE_ORDER.forEach((fid, i) => {
+    const size = CIRCLE_SIZES[i];
+    const style = "width:" + size + "px;height:" + size + "px;top:" + ((216 - size) / 2) + "px;z-index:" + (3 - i) + ";";
+    const slot = makeSlot(m, fid, style, "gc" + i);
+    if (i === 0) { slot.style.alignItems = "center"; slot.style.paddingTop = "0"; }
+    wrap.appendChild(slot);
+  });
+  mgrid.appendChild(wrap);
+}
+
+function renderPool(m) {
+  pool.innerHTML = "";
+  shuffle(Object.keys(m.fields)).forEach(fid => {
+    const piece = document.createElement("button");
+    piece.type = "button";
+    piece.className = "piece";
+    piece.dataset.field = fid;
+    piece.textContent = m.fields[fid].name;
+    piece.addEventListener("click", () => tapPiece(piece));
+    pool.appendChild(piece);
+  });
+}
+
+function updateHud() {
+  roundInfo.textContent = "Model " + (idx + 1) + " / " + runList.length;
+  scoreEl.textContent = "Point: " + totalScore;
+  barFill.style.width = (totalSlots ? placedTotal / totalSlots * 100 : 0) + "%";
+}
+
+function tapPiece(piece) {
+  if (piece.classList.contains("selected")) {
+    piece.classList.remove("selected");
+    selected = null;
+    statusEl.textContent = "Vælg en brik fra bunken.";
+    return;
+  }
+  pool.querySelectorAll(".piece").forEach(p => p.classList.remove("selected"));
+  piece.classList.add("selected");
+  selected = piece;
+  statusEl.textContent = "Tap det felt i modellen, hvor »" + piece.textContent + "« hører hjemme.";
+}
+
+function tapSlot(slot) {
+  if (slot.classList.contains("filled")) return;
+  const m = runList[idx];
+  if (!selected) {
+    statusEl.textContent = "Vælg først en brik fra bunken.";
+    return;
+  }
+  const fid = selected.dataset.field;
+  if (slot.dataset.field === fid) {
+    slot.classList.add("filled");
+    slot.classList.remove("shake");
+    const fl = document.createElement("span");
+    fl.className = "fl";
+    fl.textContent = m.fields[fid].name;
+    slot.appendChild(fl);
+    if (!wrongCount[fid]) { totalScore++; modelScore++; }
+    placedTotal++;
+    selected.remove();
+    selected = null;
+    const left = pool.querySelectorAll(".piece").length;
+    if (left === 0) finishModel();
+    else statusEl.textContent = "Rigtigt! " + (modelSlots - left) + " / " + modelSlots + " placeret.";
+    updateHud();
+  } else {
+    wrongCount[fid] = (wrongCount[fid] || 0) + 1;
+    slot.classList.remove("shake");
+    void slot.offsetWidth;
+    slot.classList.add("shake");
+    statusEl.textContent = "❌ Ikke helt – brikken hører hjemme et andet sted. Prøv igen.";
+  }
+}
+
+function finishModel() {
+  const m = runList[idx];
+  scenarioEl.hidden = true;
+  rewardTitle.textContent = m.name + " – færdig!";
+  rewardScore.textContent = "Første forsøg: " + modelScore + " / " + modelSlots;
+  rewardPurpose.textContent = m.purpose;
+  rewardFields.innerHTML = "";
+  Object.keys(m.fields).forEach(fid => {
+    const f = document.createElement("div");
+    f.className = "f";
+    const fdef = m.fields[fid];
+    f.innerHTML = "<b>" + fdef.name + "</b>" + fdef.desc;
+    rewardFields.appendChild(f);
+  });
+  const more = idx < runList.length - 1;
+  nextModelBtn.hidden = !more;
+  if (more) {
+    finalScore.textContent = "";
+  } else {
+    finalScore.textContent = totalSlots
+      ? "I alt: " + totalScore + " / " + totalSlots + " rigtige ved første forsøg"
+      : "";
+  }
+  rewardEl.hidden = false;
+  rewardEl.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+nextModelBtn.addEventListener("click", () => {
+  idx++;
+  rewardEl.hidden = true;
+  scenarioEl.hidden = false;
+  renderModel();
+});
+
+modeSelect.addEventListener("change", start);
+document.getElementById("reset").addEventListener("click", start);
+buildSelect();
+start();
+</script>
+</body>
+</html>
