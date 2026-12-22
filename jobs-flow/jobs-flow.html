@@ -5,20 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jobs to be done – sorter jobbene</title>
 <style>
-  :root { --bg:#F0F3F3; --card:#FFFFFF; --accent:#9BB0AF; --text:#272C2C; }
+  :root { --bg:#F0F3F3; --card:#FFFFFF; --accent:#9BB0AF; --text:#272C2C; --muted:#556160; }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { font-family:Arial, sans-serif; background:var(--bg); color:var(--text);
          min-height:100vh; display:flex; flex-direction:column; align-items:center;
          padding:16px; }
   h1 { font-size:1.25rem; text-align:center; margin-bottom:6px; }
   p.intro { font-size:.85rem; text-align:center; max-width:34em; margin-bottom:12px; line-height:1.4; }
-  #status { min-height:1.4em; font-size:.85rem; text-align:center; margin-bottom:10px; }
+  #status { min-height:1.4em; font-size:.85rem; text-align:center; margin-bottom:10px; max-width:34em; }
   .pool { width:100%; max-width:420px; background:var(--card); border-radius:10px;
           padding:10px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center;
-          border:1px solid var(--accent); }
+          border:1px solid var(--accent); min-height:60px; }
   .job { background:#DFE6E5; border:2px solid transparent; border-radius:8px;
          padding:10px; font-size:.8rem; max-width:100%; cursor:pointer; text-align:center; }
   .job.selected { border-color:var(--text); background:#fff; }
+  .job.placed { cursor:default; background:#CED8D8; }
   .cols { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;
           width:100%; max-width:420px; margin-top:12px; }
   .col { background:var(--card); border:1px solid var(--accent); border-radius:10px;
@@ -26,22 +27,24 @@
   .col h2 { font-size:.75rem; text-align:center; margin-bottom:6px; letter-spacing:.04em; }
   .col .drop { min-height:110px; border:2px dashed var(--accent); border-radius:8px;
                display:flex; flex-direction:column; gap:6px; padding:6px;
-               align-items:stretch; }
-  .col .drop .job { cursor:default; }
-  button { background:var(--accent); color:#fff; border:none; padding:10px 16px;
-           border-radius:4x4; font-size:.9rem; cursor:pointer; margin-top:12px; }
+               align-items:stretch; cursor:pointer; }
+  .col .drop .job { cursor:default; font-size:.72rem; }
+  button { background:var(--accent); color:#fff; border:none; padding:10px 18px;
+           border-radius:999px; font-size:.9rem; cursor:pointer; margin-top:12px; }
   .note { margin-top:14px; font-size:.68rem; max-width:34em; line-height:1.5;
           border-top:1px dotted var(--accent); padding-top:8px; text-align:center; }
   #reward { margin-top:20px; padding:12px; background:#E1D4BD; border-radius:8px;
             text-align:center; display:none; width:100%; max-width:420px; }
-  #reward h3 { margin-bottom:6px; }
+  #reward h3 { margin-bottom:8px; font-size:.95rem; }
   .cats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
-  .cat { background:#DFE6E5; padding:8px; border-radius:4px; font-weight:bold; text-align:center; }
+  .cat { background:#DFE6E5; padding:8px; border-radius:4px; font-weight:bold; text-align:center; color:var(--text); }
+  .cat span { display:block; font-weight:normal; font-size:.65rem; margin-top:3px; line-height:1.3; }
+  .formula { font-size:.75rem; margin-top:8px; line-height:1.4; }
 </style>
 </head>
 <body>
 <h1>Jobs to be done</h1>
-<p class="intro">Tryk p&aring; et job, og tryk derefter p&aring; den kategori, det h&oslash;rer til: funktionelt, emotionelt eller sociale.</p>
+<p class="intro">Tryk på et job, og tryk derefter på den kategori, det hører til: funktionelt, emotionelt eller sociale.</p>
 <div id="status">Vælg et kort nedenfor.</div>
 <div class="pool" id="pool"></div>
 <div class="cols">
@@ -49,52 +52,81 @@
   <div class="col"><h2>EMOTIONELLE JOBS</h2><div class="drop" id="c-emotionel"></div></div>
   <div class="col"><h2>SOCIALE JOBS</h2><div class="drop" id="c-social"></div></div>
 </div>
-<button id="reset">Start forfra</button>
+<button id="reset" type="button">Bland og start forfra</button>
 <div id="reward">
-  <h3>F&aelig;rdig! Her er JT-modellen:</h3>
-  <div class="cats"><div class="cat">Funktionelle</div><div class="cat">Emotionelle</div><div class="cat">Sociale</div></div>
-  <p style="font-size:.75rem; margin-top:6px;">Christensens Jobs to be done: Når [situation], vil jeg [job], så jeg [outcome].</p>
+  <h3>Færdig! Her er JTBD-modellen</h3>
+  <div class="cats">
+    <div class="cat">Funktionelle<span>Praktisk resultat</span></div>
+    <div class="cat">Emotionelle<span>Følelser og tryghed</span></div>
+    <div class="cat">Sociale<span>Fællesskab og identitet</span></div>
+  </div>
+  <p class="formula">Når [situation], vil jeg [job], så jeg [outcome].</p>
 </div>
-<div class="note">Teori: Christensens Jobs to be done. Job opdeles i funktionelle, emotionelle og sociale.</div>
+<div class="note">Teori: Christensens Jobs to be done. Et job opdeles i funktionelle, emotionelle og sociale jobs.</div>
 <script>
 const JOBS = [
-  {cat:"funktionel", text:"Når jeg tager familien til Tivoli, vil jeg købe billetter og kort hurtigt, så dagen ikke spildes på kø."},
-  {cat:"funktionel", text:"Når jeg besøger haven, vil jeg få et overblik over program og forlystelser, så vi kan planlægge dagen."},
-  {cat:"emotionel", text:"Når jeg er i Tivoli med mine børn, vil jeg se dem hygge sig, så jeg føler glæde og ro."},
-  {cat:"emotionel", text:"Når dagen er slut, vil jeg holde fast i minder fra besøget, så magien lever videre derhjemme."},
-  {cat:"social", text:"Når vi har været i Tivoli, vil jeg dele billeder og snakke om dagen med familie og venner."},
-  {cat:"social", text:"Når sæsonen skifter, vil jeg tage initiativ til det næste besøg sammen med dem omkring mig."}
+  { cat:"funktionel", text:"Når jeg tager familien til Tivoli, vil jeg købe billetter og kort hurtigt, så dagen ikke spildes på kø." },
+  { cat:"funktionel", text:"Når jeg besøger haven, vil jeg få et overblik over program og forlystelser, så vi kan planlægge dagen." },
+  { cat:"emotionel", text:"Når jeg er i Tivoli med mine børn, vil jeg se dem hygge sig, så jeg føler glæde og ro." },
+  { cat:"emotionel", text:"Når dagen er slut, vil jeg holde fast i minder fra besøget, så magien lever videre derhjemme." },
+  { cat:"social", text:"Når vi har været i Tivoli, vil jeg dele billeder og snakke om dagen med familie og venner." },
+  { cat:"social", text:"Når sæsonen skifter, vil jeg tage initiativ til det næste besøg sammen med dem omkring mig." }
 ];
 let selected = null, placed = 0;
 const pool = document.getElementById("pool");
 const status = document.getElementById("status");
 const reward = document.getElementById("reward");
+
 function deal() {
-  pool.innerHTML = ""; placed = 0; selected = null;
-  ["funktionel","emotionel","social"].forEach(c => document.getElementById("c-" + c).innerHTML = "");
-  JOBS.slice().sort(() => Math.random() - .5).forEach(j => {
+  pool.innerHTML = "";
+  placed = 0;
+  selected = null;
+  ["funktionel", "emotionel", "social"].forEach(c => {
+    document.getElementById("c-" + c).innerHTML = "";
+  });
+  JOBS.slice().sort(() => Math.random() - 0.5).forEach(j => {
     const el = document.createElement("div");
-    el.className = "job"; el.textContent = j.text; el.dataset.cat = j.cat;
-    el.addEventListener("click", () => { document.querySelectorAll(".job.selected").forEach(x => x.classList.remove("selected")); el.classList.add("selected"); selected = el; status.textContent = "Tryk på den rigtige kategori."; });
+    el.className = "job";
+    el.textContent = j.text;
+    el.dataset.cat = j.cat;
+    el.addEventListener("click", () => {
+      if (el.classList.contains("placed") || el.parentElement !== pool) return;
+      document.querySelectorAll(".job.selected").forEach(x => x.classList.remove("selected"));
+      el.classList.add("selected");
+      selected = el;
+      status.textContent = "Tryk på den rigtige kategori.";
+    });
     pool.appendChild(el);
   });
   status.textContent = "Vælg et kort nedenfor.";
   reward.style.display = "none";
 }
-["funktionel","emotionel","social"].forEach(cat => {
+
+["funktionel", "emotionel", "social"].forEach(cat => {
   document.getElementById("c-" + cat).addEventListener("click", () => {
     if (!selected) return;
     if (selected.dataset.cat === cat) {
       const c = document.getElementById("c-" + cat);
-      selected.classList.remove("selected"); selected.remove();
-      c.appendChild(selected); placed++; selected = null;
-      status.textContent = placed === JOBS.length ? "✅ Færdig! Alle jobs er placeret." : "Rigtigt! Par placeret: " + placed + " / " + JOBS.length + ". Vælg et nyt kort.";
-      if (placed === JOBS.length) reward.style.display = "block";
+      const card = selected;
+      card.classList.remove("selected");
+      card.classList.add("placed");
+      card.remove();
+      c.appendChild(card);
+      placed++;
+      selected = null;
+      status.textContent = placed === JOBS.length
+        ? "✅ Færdig! Alle jobs er placeret."
+        : "Rigtigt! Placeret: " + placed + " / " + JOBS.length + ". Vælg et nyt kort.";
+      if (placed === JOBS.length) {
+        reward.style.display = "block";
+        reward.scrollIntoView({ behavior:"smooth", block:"nearest" });
+      }
     } else {
       status.textContent = "❌ Ikke helt. Prøv en anden kategori.";
     }
   });
 });
+
 document.getElementById("reset").addEventListener("click", deal);
 deal();
 </script>

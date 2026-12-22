@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMC Builder – Business Model Canvas</title>
+<style>
+  :root {
+    --bg:#F6F2EB; --card:#FFFFFF; --text:#312A1E; --muted:#6B5C43;
+    --gold:#C2A779; --gold-soft:#E1D4BD; --line:#D8CBB7;
+    --bad:#9A6A6A; --bad-soft:#F3E2E2; --good:#5D7F7B; --good-soft:#DFE6E5;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  .kicker { font-size:.62rem; font-weight:bold; letter-spacing:.16em; text-transform:uppercase;
+            color:var(--muted); margin-bottom:6px; text-align:center; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.5rem; text-align:center; margin-bottom:4px; }
+  p.intro { font-size:.84rem; text-align:center; max-width:40em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:940px; }
+  .hud { display:flex; justify-content:space-between; gap:8px; font-size:.76rem; color:var(--muted);
+         margin-bottom:8px; flex-wrap:wrap; }
+  .hud b { color:var(--text); }
+  .clue { background:var(--card); border:2px solid var(--gold); border-radius:14px; padding:14px;
+          margin-bottom:12px; }
+  .clue .tag { display:inline-block; font-size:.6rem; font-weight:bold; letter-spacing:.1em;
+               text-transform:uppercase; padding:4px 8px; border-radius:999px;
+               background:var(--gold-soft); color:var(--muted); margin-bottom:8px; }
+  .clue h2 { font-family:Georgia, "Times New Roman", serif; font-size:1.02rem; line-height:1.35; margin-bottom:6px; }
+  .clue .source { font-size:.66rem; color:var(--muted); line-height:1.4; }
+  .feedback { border-radius:10px; padding:11px 12px; font-size:.79rem; line-height:1.45; margin-bottom:10px; }
+  .feedback.good { background:var(--good-soft); color:#2F3B3A; }
+  .feedback.bad { background:var(--bad-soft); color:#4F3333; }
+  .feedback .btn { margin-top:9px; }
+  .btn { display:inline-block; background:var(--gold); color:#fff; border:none; padding:10px 18px;
+         border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:.84rem; font-weight:bold;
+         cursor:pointer; }
+  .btn:hover { filter:brightness(.96); }
+  .btn:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+  .canvas-title { font-size:.68rem; font-weight:bold; letter-spacing:.08em; text-transform:uppercase;
+                  color:var(--muted); margin-bottom:6px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .canvas {
+    display:grid;
+    grid-template-columns:1.08fr 1fr 1.14fr 1fr 1.08fr;
+    grid-template-areas:
+      "partners activities value relations segments"
+      "partners resources value channels segments"
+      "costs costs costs revenues revenues";
+    gap:7px; margin-bottom:12px;
+  }
+  .field { position:relative; display:flex; flex-direction:column; align-items:flex-start; text-align:left;
+           min-height:116px; width:100%; background:var(--card); border:2px solid var(--line);
+           border-radius:10px; padding:9px 8px; font-family:Arial, Helvetica, sans-serif;
+           color:var(--text); cursor:pointer; transition:border-color .15s, transform .12s, background .15s; }
+  .field:hover:not(:disabled) { border-color:var(--gold); background:#FBF8F2; }
+  .field:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+  .field:disabled { cursor:default; opacity:1; }
+  .field.filled { border-style:solid; border-color:var(--gold); background:#FBF8F2; }
+  .field.hole { border-color:var(--bad); background:#FBF1F1; box-shadow:0 0 0 2px rgba(154,106,106,.16); }
+  .field.shake { animation:shake .32s ease; border-color:var(--bad); background:var(--bad-soft); }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+  .fnum { position:absolute; top:7px; right:7px; width:18px; height:18px; border-radius:50%;
+          display:flex; align-items:center; justify-content:center; font-size:.58rem; font-weight:bold;
+          background:#EFE7DA; color:var(--muted); }
+  .fname { display:block; font-size:.62rem; font-weight:bold; letter-spacing:.045em; text-transform:uppercase;
+           line-height:1.25; color:var(--muted); padding-right:20px; margin-bottom:5px; }
+  .fcontent { display:block; font-size:.68rem; line-height:1.38; color:var(--text); width:100%; overflow-wrap:anywhere; }
+  .empty { color:#A99A83; font-style:italic; font-size:.66rem; }
+  .hulbadge { display:none; align-self:flex-start; margin-bottom:4px; font-size:.55rem; font-weight:bold;
+              letter-spacing:.08em; text-transform:uppercase; color:#fff; background:var(--bad);
+              border-radius:999px; padding:3px 6px; }
+  .field.hole .hulbadge { display:inline-block; }
+  .field ul { list-style:none; display:flex; flex-direction:column; gap:3px; margin-top:2px; }
+  .field li { position:relative; padding-left:9px; font-size:.63rem; line-height:1.35; }
+  .field li:before { content:"◆"; position:absolute; left:0; top:0; font-size:.42rem; color:var(--gold); }
+  .field.hole li:before { color:var(--bad); }
+  #partners { grid-area:partners; }
+  #activities { grid-area:activities; }
+  #resources { grid-area:resources; }
+  #value { grid-area:value; }
+  #relations { grid-area:relations; }
+  #channels { grid-area:channels; }
+  #segments { grid-area:segments; }
+  #costs { grid-area:costs; }
+  #revenues { grid-area:revenues; }
+  .reward { background:var(--card); border:2px solid var(--gold); border-radius:16px; padding:15px;
+            margin-bottom:12px; display:none; }
+  .reward.show { display:block; }
+  .reward h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.12rem; text-align:center; margin-bottom:4px; }
+  .reward .sub { text-align:center; font-size:.76rem; color:var(--muted); line-height:1.42; margin-bottom:10px; }
+  .legend { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin-bottom:10px; }
+  .legend span { font-size:.64rem; border-radius:999px; padding:4px 8px; border:1px solid var(--line); background:#FBF8F2; }
+  .legend .hul { border-color:var(--bad); background:#FBF1F1; color:#5A3939; }
+  .takeaway { background:#FBF8F2; border-left:4px solid var(--gold); border-radius:6px; padding:10px;
+              font-size:.74rem; line-height:1.45; margin-bottom:10px; }
+  .takeaway b { display:block; margin-bottom:2px; }
+  .final-score { text-align:center; font-size:.78rem; font-weight:bold; margin-bottom:9px; }
+  .reset-line { text-align:center; }
+  .note { margin-top:12px; font-size:.67rem; max-width:42em; line-height:1.5; text-align:center;
+          color:var(--muted); border-top:1px dotted var(--gold); padding-top:8px; }
+  @media (max-width:720px) {
+    body { padding:12px; }
+    .canvas {
+      grid-template-columns:1fr 1fr;
+      grid-template-areas:
+        "partners activities"
+        "partners resources"
+        "value value"
+        "relations channels"
+        "segments segments"
+        "costs costs"
+        "revenues revenues";
+    }
+    .field { min-height:92px; }
+    .field li { font-size:.67rem; }
+    .fcontent { font-size:.72rem; }
+  }
+  @media (max-width:380px) {
+    .clue, .reward { padding:12px; }
+    .field { padding:8px 7px; }
+    .fname { font-size:.58rem; }
+  }
+</style>
+</head>
+<body>
+<div class="kicker">Discover · Canvas-tap</div>
+<h1>BMC Builder</h1>
+<p class="intro">Byg Tivolis Business Model Canvas. Læs kortet øverst, og tap det felt i canvaset, hvor kortet hører hjemme. Modellen er Osterwalders 9-felts canvas – med et rødt hul, hvor konceptet skal ind.</p>
+<div class="wrap">
+  <div class="hud">
+    <span id="cardInfo">Kort 1 / 9</span>
+    <span id="placedInfo">Placeret: <b>0</b> / 9</span>
+    <span id="attemptInfo">Forsøg: <b>0</b></span>
+  </div>
+
+  <div id="clue" class="clue">
+    <span class="tag">Hvor hører kortet hjemme?</span>
+    <h2 id="clueText"></h2>
+    <div class="source">Kilde: Tivoli BMC, Bilag 3 (Osterwalder) · Tap et felt i canvaset nedenfor.</div>
+  </div>
+
+  <div class="canvas-title">
+    <span>Business Model Canvas: Tivoli i dag</span>
+    <span>Tap et felt for at placere kortet</span>
+  </div>
+
+  <div class="canvas" id="canvas">
+    <button type="button" class="field" id="partners" data-field="partners">
+      <span class="fnum">8</span><span class="fname">Nøglepartnere</span>
+      <span class="fcontent"><span class="empty">Tap her</span></span>
+    </button>
+    <button type="button" class="field" id="activities" data-field="activities">
+      <span class="fnum">7</span><span class="fname">Nøgleaktiviteter</span>
+      <span class="fcontent"><span class="empty">Tap her</span></span>
+    </button>
+    <button type="button" class="field" id="resources" data-field="resources">
+      <span class="fnum">6</span><span class="fname">Nøgleressourcer</span>
+      <span class="fcontent"><span class="empty">Tap her</span></span>
+    </button>
+    <button type="button" class="field" id="value" data-field="value">
+      <span class="fnum">2</span><span class="fname">Værditilbud</span>
+      <span class="fcontent"><span class="empty">Tap her</span></span>
+    </button>
+    <button type="button" class="field" id="relations" data-field="relations">
+      <span class="fnum">4</span><span class="fname">Kunderelationer</span>
+      <span class="fcontent"><span class="empty">Tap her</span></span>
+    </button>
+    <button type="button" class="field" id="channels" data-field="channels">
+      <span class="fnum">3</span><span class="fname">Kanaler</span>
+      <span class="fcontent"><span class="empty">Tap her</span></span>
+    </button>
+    <button type="button" class="field" id="segments" data-field="segments">
+      <span class="fnum">1</span><span class="fname">Kundesegmenter</span>
+      <span class="fcontent"><span class="empty">Tap her</span></span>
+    </button>
+    <button type="button" class="field" id="costs" data-field="costs">
+      <span class="fnum">9</span><span class="fname">Omkostningsstruktur</span>
+      <span class="fcontent"><span class="empty">Tap her</span></span>
+    </button>
+    <button type="button" class="field" id="revenues" data-field="revenues">
+      <span class="fnum">5</span><span class="fname">Indtægtsstrømme</span>
+      <span class="fcontent"><span class="empty">Tap her</span></span>
+    </button>
+  </div>
+
+  <div id="feedback" class="feedback" hidden>
+    <span id="feedbackText"></span>
+    <br>
+    <button type="button" class="btn" id="nextBtn" hidden>Næste kort →</button>
+  </div>
+
+  <div id="reward" class="reward" aria-live="polite">
+    <h3>Business Model Canvas – Tivoli i dag</h3>
+    <p class="sub">Ni felter i korrekt BMC-layout. Øverst: partnere → aktiviteter/ressourcer → værditilbud → relationer/kanaler → segmenter. Nederst: omkostningsstruktur | indtægtsstrømme.</p>
+    <div class="legend">
+      <span>◆ Dokumenteret</span>
+      <span class="hul">■ Hul / smertepunkt</span>
+      <span>? Skal verificeres</span>
+    </div>
+    <div class="takeaway">
+      <b>Hvad viser modellen?</b>
+      Tivolis kunderelationer er bygget omkring Tivolikort, Tivoli Lux og Erhvervsklub – og der er et hul efter besøget: næsten intet ud over gratis forlystelsesfotos i appen. Det hul er udgangspunktet for konceptet. BMC’en samler hele forretningen på ét billede: hvem Tivoli skaber værdi for, hvordan værdien skabes og leveres, og hvordan pengene kommer ind.
+    </div>
+    <p class="final-score" id="finalScore"></p>
+    <div class="reset-line"><button type="button" class="btn" id="reset">Bland og start forfra</button></div>
+  </div>
+
+  <div class="note">Teori: Business Model Canvas (Osterwalder) med de 9 felter i korrekt placering og Tivolis BMC (Bilag 3) fra /shared/digicon/AI OG DESIGNPROCESSER. Rød ramme = hullet, hvor konceptet skal ind.</div>
+</div>
+
+<script>
+const FIELDS = {
+  partners: {
+    label:"Nøglepartnere",
+    clue:"Lejere: restauranter og butikker i haven · Kunstnere og arrangører · Leverandører af forlystelser og drift",
+    short:"Lejere · Kunstnere · Leverandører",
+    explain:"Nøglepartnere er dem uden for forretningen, der hjælper den med at skabe værdi – fx lejere, kunstnere og leverandører.",
+    full:[
+      "Lejere: restauranter og butikker i haven",
+      "Kunstnere og arrangører (koncerter, Fredagsrock)",
+      "Danske Regioner: billetter til indlagte børn",
+      "Leverandører af forlystelser og drift",
+      "Erhvervsklubbens virksomheder"
+    ]
+  },
+  activities: {
+    label:"Nøgleaktiviteter",
+    clue:"Sæsonskift: sommer, Halloween og jul · Programlægning af koncerter · Drift og sikkerhed på forlystelser",
+    short:"Sæsonskift · Program · Drift og sikkerhed",
+    explain:"Nøgleaktiviteter er de vigtigste handlinger, Tivoli skal udføre hver dag og hver sæson – fx sæsonskift, programlægning og drift.",
+    full:[
+      "Sæsonskift: sommer, Halloween, jul",
+      "Programlægning af koncerter og events",
+      "Drift og sikkerhed på forlystelser",
+      "Vedligehold af haven"
+    ]
+  },
+  resources: {
+    label:"Nøgleressourcer",
+    clue:"Haven og brandet siden 1843 · Forlystelser, scener og restauranter · Gæstedata fra app og Tivolikort",
+    short:"Haven og brandet · Medarbejdere · Data",
+    explain:"Nøgleressourcer er de aktiver, forretningen kræver: haven, brandet, medarbejdere og gæstedata fra app og Tivolikort.",
+    full:[
+      "Haven og brandet siden 1843",
+      "Forlystelser, scener, restauranter (fx Hikari 2026)",
+      "Medarbejdere",
+      "Gæstedata fra app og Tivolikort"
+    ]
+  },
+  value: {
+    label:"Værditilbud",
+    clue:"Stemning, lys og ”en have, man hører til” · Minder og traditioner · ”Quality time” uden skærme",
+    short:"Stemning · Minder · Tre sæsoner · Quality time",
+    explain:"Værditilbuddet er det, gæsten får – hvorfor Tivoli er noget særligt. Det står i midten, fordi det binder hele modellen sammen.",
+    full:[
+      "Stemning, lys og ”en have, man hører til”",
+      "Minder og traditioner på tværs af generationer",
+      "Tre sæsoner = tre grunde til at komme igen",
+      "Forlystelser, koncerter og mad samlet ét sted",
+      "”Quality time” uden skærme (direktøren)"
+    ]
+  },
+  relations: {
+    label:"Kunderelationer",
+    clue:"Tivolikort · Tivoli Lux: rabatter og fordele i appen · Erhvervsklub · Gratis forlystelsesfotos i appen",
+    short:"Tivolikort · Tivoli Lux · Erhvervsklub",
+    explain:"Kunderelationer er, hvordan Tivoli skaber og holder relationen – Tivolikort, Lux og Erhvervsklub. Her ligger hullet efter besøget.",
+    full:[
+      "Tivolikort (abonnement, adgang)",
+      "Tivoli Lux: rabatter og fordele i appen",
+      "Erhvervsklub: invitationer og netværk",
+      "Gratis forlystelsesfotos i appen",
+      "HUL: næsten intet efter besøget, alt er transaktionelt"
+    ]
+  },
+  channels: {
+    label:"Kanaler",
+    clue:"Haven selv · Tivoli-appen · tivoli.dk og nyhedsbrev · Sociale medier · Billetsalg online og ved lugerne",
+    short:"Haven · App · tivoli.dk · Sociale medier",
+    explain:"Kanaler er, hvor og hvordan Tivoli når og betjener gæsten – haven, appen, tivoli.dk, sociale medier og billetsalg.",
+    full:[
+      "Haven selv",
+      "Tivoli-appen",
+      "tivoli.dk og nyhedsbrev",
+      "Sociale medier",
+      "Billetsalg online og ved lugerne",
+      "Word of mouth og Visit Copenhagen"
+    ]
+  },
+  segments: {
+    label:"Kundesegmenter",
+    clue:"Danske gæster ca. 66 % · Turister 34 % · Familier med børn · Unge voksne og par · Erhverv",
+    short:"Danske 66 % · Turister 34 % · Familier",
+    explain:"Kundesegmenter er dem, forretningen skaber værdi for. Tivoli har flere segmenter; casen valgte forældre til børn på 3-7 år.",
+    full:[
+      "Danske gæster: ca. 66 %",
+      "Turister: 34 % (2025)",
+      "Familier med børn",
+      "Unge voksne og par (fx Fredagsrock)",
+      "Lokale voksne: mad, koncerter, haven",
+      "Erhverv: Erhvervsklubben",
+      "Valgt: forældre til børn på 3-7 år, 1-2 besøg om året"
+    ]
+  },
+  costs: {
+    label:"Omkostningsstruktur",
+    clue:"Personale · Drift og vedligehold af forlystelser og have · Investeringer ca. 200 mio. kr. i 2025",
+    short:"Personale · Drift · Investeringer",
+    explain:"Omkostningsstrukturen er de største udgifter ved at drive modellen – personale, drift, investeringer, sæsonpynt og energi.",
+    full:[
+      "Personale",
+      "Drift og vedligehold af forlystelser og have",
+      "Investeringer: ca. 200 mio. kr. i 2025",
+      "Sæsonpynt og events",
+      "Energi og vejrrisiko"
+    ]
+  },
+  revenues: {
+    label:"Indtægtsstrømme",
+    clue:"Entré og turpas · Tivolikort · Mad og drikke · Koncerter og events · Nimb, Tivoli Hotel og Congress Center",
+    short:"Entré · Kort · Mad · Events",
+    explain:"Indtægtsstrømme er, hvordan forretningen tjener penge – entré, kort, mad, events og ejendommene Nimb, hotel og Congress Center.",
+    full:[
+      "Entré og turpas",
+      "Tivolikort (abonnement)",
+      "Mad og drikke",
+      "Spilleboder og butikker",
+      "Forlystelser for gæster uden turpas",
+      "Koncerter og events: næsten halvdelen af omsætningen",
+      "Nimb, Tivoli Hotel og Congress Center",
+      "Omsætning ca. 1.425 mio. kr. (forventet 2026)",
+      "Udlejning af Koncertsalen og Glassalen"
+    ]
+  }
+};
+
+const KEYS = Object.keys(FIELDS);
+let order = [];
+let cardIndex = 0;
+let placed = 0;
+let attempts = 0;
+let finished = false;
+let answered = false;
+
+const cardInfo = document.getElementById("cardInfo");
+const placedInfo = document.getElementById("placedInfo");
+const attemptInfo = document.getElementById("attemptInfo");
+const clueEl = document.getElementById("clue");
+const clueText = document.getElementById("clueText");
+const feedbackEl = document.getElementById("feedback");
+const feedbackText = document.getElementById("feedbackText");
+const nextBtn = document.getElementById("nextBtn");
+const rewardEl = document.getElementById("reward");
+const finalScore = document.getElementById("finalScore");
+const fieldEls = Array.from(document.querySelectorAll(".field"));
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function updateHud() {
+  cardInfo.textContent = "Kort " + Math.min(cardIndex + 1, KEYS.length) + " / " + KEYS.length;
+  placedInfo.innerHTML = "Placeret: <b>" + placed + "</b> / " + KEYS.length;
+  attemptInfo.innerHTML = "Forsøg: <b>" + attempts + "</b>";
+}
+
+function renderCard() {
+  const key = order[cardIndex];
+  clueText.textContent = FIELDS[key].clue;
+  answered = false;
+  feedbackEl.hidden = true;
+  feedbackEl.className = "feedback";
+  feedbackText.textContent = "";
+  nextBtn.hidden = true;
+  updateHud();
+}
+
+function resetFields() {
+  fieldEls.forEach(el => {
+    const key = el.dataset.field;
+    el.disabled = false;
+    el.classList.remove("filled", "hole", "shake");
+    el.querySelector(".fcontent").innerHTML = '<span class="empty">Tap her</span>';
+    const existingBadge = el.querySelector(".hulbadge");
+    if (existingBadge) existingBadge.remove();
+  });
+}
+
+function tryField(key, el) {
+  if (finished || answered) return;
+  const currentKey = order[cardIndex];
+  if (key === currentKey) {
+    answered = true;
+    placed++;
+    el.classList.add("filled");
+    el.disabled = true;
+    el.querySelector(".fcontent").textContent = FIELDS[key].short;
+    updateHud();
+    feedbackEl.hidden = false;
+    feedbackEl.className = "feedback good";
+    feedbackText.textContent = "Rigtigt! " + FIELDS[key].label + ": " + FIELDS[key].explain;
+    nextBtn.hidden = false;
+    nextBtn.textContent = placed === KEYS.length ? "Se BMC-modellen →" : "Næste kort →";
+  } else {
+    attempts++;
+    el.classList.remove("shake");
+    void el.offsetWidth;
+    el.classList.add("shake");
+    setTimeout(() => el.classList.remove("shake"), 340);
+    updateHud();
+    feedbackEl.hidden = false;
+    feedbackEl.className = "feedback bad";
+    feedbackText.textContent = "Ikke helt. " + FIELDS[key].label + ": " + FIELDS[key].explain;
+    nextBtn.hidden = true;
+  }
+}
+
+function finish() {
+  finished = true;
+  clueEl.hidden = true;
+  feedbackEl.hidden = true;
+  rewardEl.classList.add("show");
+  // Fill every field with the full BMC content and mark the hole.
+  fieldEls.forEach(el => {
+    const key = el.dataset.field;
+    el.disabled = true;
+    el.classList.add("filled");
+    if (!el.querySelector(".hulbadge")) {
+      const badge = document.createElement("span");
+      badge.className = "hulbadge";
+      badge.textContent = "Hul";
+      el.insertBefore(badge, el.querySelector(".fname"));
+    }
+    const content = el.querySelector(".fcontent");
+    content.innerHTML = "";
+    const ul = document.createElement("ul");
+    FIELDS[key].full.forEach(item => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      ul.appendChild(li);
+    });
+    content.appendChild(ul);
+    if (key === "relations") el.classList.add("hole");
+  });
+  finalScore.textContent = "Alle 9 felter placeret · " + attempts + " forkerte forsøg undervejs.";
+  updateHud();
+  rewardEl.scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+nextBtn.addEventListener("click", () => {
+  if (!answered) return;
+  if (placed === KEYS.length) {
+    finish();
+    return;
+  }
+  cardIndex++;
+  renderCard();
+});
+
+fieldEls.forEach(el => {
+  el.addEventListener("click", () => tryField(el.dataset.field, el));
+});
+
+function start() {
+  order = shuffle(KEYS);
+  cardIndex = 0;
+  placed = 0;
+  attempts = 0;
+  finished = false;
+  answered = false;
+  clueEl.hidden = false;
+  rewardEl.classList.remove("show");
+  resetFields();
+  renderCard();
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+document.getElementById("reset").addEventListener("click", start);
+start();
+</script>
+</body>
+</html>

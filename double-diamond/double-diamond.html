@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Double Diamond – byg processen</title>
+<style>
+  :root {
+    --bg:#F6F2EB; --card:#FFFFFF; --text:#312A1E; --muted:#6B5C43;
+    --gold:#C2A779; --gold-soft:#E1D4BD;
+    --rose:#C5A0A0; --rose-soft:#E3D1D1;
+    --green:#9BB0AF; --green-soft:#CED8D8;
+    --lilac:#AFA7BE; --lilac-soft:#D8D4DF;
+    --bad:#8A7070; --bad-soft:#F0E1E1; --good-soft:#DFE6E5;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.45rem; text-align:center; margin-bottom:4px; }
+  .kicker { font-size:.62rem; font-weight:bold; letter-spacing:.16em; text-transform:uppercase;
+            color:var(--muted); margin-bottom:6px; text-align:center; }
+  p.intro { font-size:.84rem; text-align:center; max-width:38em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:560px; }
+  .hud { display:flex; justify-content:space-between; align-items:center; gap:8px;
+         font-size:.76rem; color:var(--muted); margin-bottom:5px; flex-wrap:wrap; }
+  .hud b { color:var(--text); }
+  .bar { height:6px; background:#E7DFD2; border-radius:999px; overflow:hidden; margin-bottom:12px; }
+  .bar-fill { height:100%; width:0%; background:var(--gold); transition:width .25s ease; }
+  .map { background:var(--card); border:1px solid #D8CBB7; border-radius:14px; padding:10px 10px 8px;
+         margin-bottom:12px; }
+  .map svg { display:block; width:100%; height:auto; }
+  .map-label { text-align:center; font-size:.64rem; color:var(--muted); margin-top:2px; line-height:1.35; }
+  .phase-panel { background:var(--card); border:1px solid #D8CBB7; border-radius:14px;
+                 padding:14px; margin-bottom:12px; }
+  .phase-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px; }
+  .phase-head h2 { font-family:Georgia, "Times New Roman", serif; font-size:1.15rem; margin-bottom:3px; }
+  .phase-mode { display:inline-block; font-size:.62rem; font-weight:bold; letter-spacing:.08em;
+                text-transform:uppercase; padding:4px 8px; border-radius:999px;
+                background:var(--gold-soft); color:var(--muted); }
+  .phase-note { font-size:.72rem; color:var(--muted); line-height:1.4; margin-bottom:10px; }
+  .slots { display:flex; flex-direction:column; gap:7px; }
+  .slot { display:flex; align-items:center; gap:9px; min-height:44px; border:2px dashed #D8CBB7;
+          border-radius:10px; padding:8px 10px; font-size:.78rem; line-height:1.35; }
+  .slot .num { flex:0 0 22px; width:22px; height:22px; border-radius:50%; display:flex;
+               align-items:center; justify-content:center; font-size:.68rem; font-weight:bold;
+               background:#EFE7DA; color:var(--muted); }
+  .slot.filled { border-style:solid; border-color:var(--gold); background:#FBF8F2; }
+  .slot.filled .num { background:var(--gold); color:#fff; }
+  .slot .placeholder { color:#9A8B73; font-style:italic; }
+  .slot .step-title { display:block; font-weight:bold; }
+  .slot .step-detail { display:block; font-size:.68rem; color:var(--muted); margin-top:1px; }
+  .pool-title { font-size:.72rem; font-weight:bold; letter-spacing:.08em; text-transform:uppercase;
+                color:var(--muted); margin-bottom:7px; }
+  .pool { display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
+  .step-card { width:100%; text-align:left; background:var(--card); border:2px solid #DED2C0;
+               border-radius:10px; padding:10px 11px; font-family:Arial, Helvetica, sans-serif;
+               font-size:.79rem; line-height:1.35; color:var(--text); cursor:pointer; transition:border-color .15s, transform .12s; }
+  .step-card:hover, .step-card:focus-visible { border-color:var(--gold); }
+  .step-card:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+  .step-card .step-title { display:block; font-weight:bold; }
+  .step-card .step-detail { display:block; font-size:.68rem; color:var(--muted); margin-top:2px; }
+  .step-card.shake { animation:shake .32s ease; border-color:var(--bad); background:var(--bad-soft); }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+  .status { min-height:1.3em; font-size:.78rem; line-height:1.4; margin-bottom:10px; text-align:center; }
+  .status.good { color:#3E5C59; font-weight:bold; }
+  .status.bad { color:#7A4A4A; }
+  .pause-card { background:#FBF8F2; border:2px solid var(--gold); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .pause-card .tag { display:inline-block; font-size:.6rem; font-weight:bold; letter-spacing:.1em;
+                     text-transform:uppercase; padding:4px 8px; border-radius:999px;
+                     background:var(--gold-soft); color:var(--muted); margin-bottom:8px; }
+  .pause-card h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.02rem; line-height:1.3; margin-bottom:9px; }
+  .options { display:flex; flex-direction:column; gap:8px; }
+  .option { width:100%; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:.79rem;
+            line-height:1.35; padding:10px 11px; border-radius:10px; border:2px solid #DED2C0;
+            background:#fff; color:var(--text); cursor:pointer; }
+  .option:hover:not(:disabled) { border-color:var(--gold); }
+  .option:disabled { cursor:default; opacity:1; }
+  .option.correct { border-color:#6F8E8B; background:var(--good-soft); }
+  .option.wrong { border-color:var(--bad); background:var(--bad-soft); }
+  .pause-explain { margin-top:10px; font-size:.78rem; line-height:1.45; }
+  .btn { display:inline-block; background:var(--gold); color:#fff; border:none; padding:10px 18px;
+         border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:.84rem; font-weight:bold;
+         cursor:pointer; margin-top:10px; }
+  .btn:hover { filter:brightness(.96); }
+  .btn:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+  .reward { background:var(--card); border:2px solid var(--gold); border-radius:16px; padding:16px;
+            margin-bottom:14px; display:none; }
+  .reward.show { display:block; }
+  .reward h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.15rem; text-align:center; margin-bottom:4px; }
+  .reward .sub { text-align:center; font-size:.76rem; color:var(--muted); line-height:1.4; margin-bottom:12px; }
+  .phases { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
+  .phase-card { border-radius:10px; padding:9px; border:1px solid #D8CBB7; background:#FBF8F2; }
+  .phase-card h4 { font-family:Georgia, "Times New Roman", serif; font-size:.9rem; margin-bottom:2px; }
+  .phase-card .mode { font-size:.58rem; font-weight:bold; letter-spacing:.06em; text-transform:uppercase;
+                      color:var(--muted); margin-bottom:6px; display:block; }
+  .phase-card ol { list-style:none; display:flex; flex-direction:column; gap:4px; }
+  .phase-card li { font-size:.67rem; line-height:1.32; padding-left:11px; position:relative; }
+  .phase-card li:before { content:"◆"; position:absolute; left:0; top:0; font-size:.45rem; color:var(--gold); }
+  .ai-band { margin-top:12px; border-top:1px dotted var(--gold); padding-top:10px; }
+  .ai-band h4 { font-family:Georgia, "Times New Roman", serif; font-size:.95rem; margin-bottom:3px; }
+  .ai-band .ai-sub { font-size:.68rem; color:var(--muted); line-height:1.4; margin-bottom:8px; }
+  .ai-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:7px; }
+  .ai-card { background:#F0F3F3; border:1px solid var(--green); border-radius:9px; padding:8px; }
+  .ai-card b { display:block; font-size:.7rem; margin-bottom:2px; }
+  .ai-card span { display:block; font-size:.64rem; line-height:1.35; color:var(--muted); }
+  .case-note { margin-top:9px; background:#FBF8F2; border-left:4px solid var(--gold); border-radius:6px;
+               padding:9px; font-size:.7rem; line-height:1.42; }
+  .case-note b { display:block; margin-bottom:2px; }
+  .final-score { margin-top:10px; text-align:center; font-size:.78rem; font-weight:bold; }
+  .note { margin-top:12px; font-size:.67rem; max-width:38em; line-height:1.5; text-align:center;
+          color:var(--muted); border-top:1px dotted var(--gold); padding-top:8px; }
+  @media (max-width:380px) {
+    body { padding:12px; }
+    .phase-panel, .pause-card, .reward { padding:12px; }
+    .ai-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="kicker">Proces · Sekvenspuslespil</div>
+<h1>Double Diamond</h1>
+<p class="intro">Byg processen trin for trin. Tryk på kortene i den rækkefølge, de hører til i den aktive fase. Ved hver faseovergang venter en etisk pause, hvor du skal tage stilling til AI-laget.</p>
+<div class="wrap">
+  <div class="hud">
+    <span id="phaseInfo">Fase 1 / 4 · <b>Discover</b></span>
+    <span id="stepInfo">Trin 0 / 12</span>
+  </div>
+  <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+
+  <div class="map">
+    <svg viewBox="0 0 380 92" role="img" aria-label="Double Diamond med faserne Discover, Define, Develop og Deliver">
+      <polygon id="seg-discover" points="10,43 100,9 100,77" fill="#F6F2EB" stroke="#C2A779" stroke-width="2"/>
+      <polygon id="seg-define" points="100,9 190,43 100,77" fill="#F6F2EB" stroke="#C2A779" stroke-width="2"/>
+      <polygon id="seg-develop" points="190,43 280,9 280,77" fill="#F0F3F3" stroke="#9BB0AF" stroke-width="2"/>
+      <polygon id="seg-deliver" points="280,9 370,43 280,77" fill="#F0F3F3" stroke="#9BB0AF" stroke-width="2"/>
+      <text x="42" y="46" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#6B5C43">1</text>
+      <text x="142" y="46" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#6B5C43">2</text>
+      <text x="232" y="46" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#6B5C43">3</text>
+      <text x="332" y="46" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#6B5C43">4</text>
+      <text x="42" y="89" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#312A1E">Discover</text>
+      <text x="142" y="89" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#312A1E">Define</text>
+      <text x="232" y="89" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#312A1E">Develop</text>
+      <text x="332" y="89" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#312A1E">Deliver</text>
+    </svg>
+    <div class="map-label">To diamanter: først diverger og konverger på problemet, derefter diverger og konverger på løsningen.</div>
+  </div>
+
+  <div id="game">
+    <div class="phase-panel">
+      <div class="phase-head">
+        <div>
+          <h2 id="phaseTitle">Discover</h2>
+          <div class="phase-note" id="phaseNote"></div>
+        </div>
+        <span class="phase-mode" id="phaseMode">Diverge</span>
+      </div>
+      <div class="slots" id="slots"></div>
+    </div>
+
+    <div id="poolSection">
+      <div class="pool-title" id="poolTitle">Vælg næste skridt</div>
+      <div class="pool" id="pool"></div>
+    </div>
+
+    <div id="pauseSection" class="pause-card" hidden>
+      <div class="tag">Etisk pause · AI-laget</div>
+      <h3 id="pauseQuestion"></h3>
+      <div class="options" id="pauseOptions"></div>
+      <p class="pause-explain" id="pauseExplain" hidden></p>
+      <button type="button" class="btn" id="pauseNext" hidden>Fortsæt →</button>
+    </div>
+
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <div id="reward" class="reward" aria-live="polite">
+    <h3>Double Diamond – modellen</h3>
+    <p class="sub">Fire faser i to diamanter: åbn problemet, afgræns det, åbn løsningen og afprøv den. AI-laget løber gennem hele processen.</p>
+    <div class="phases" id="rewardPhases"></div>
+    <div class="ai-band">
+      <h4>AI-laget – gennem hele Double Diamond</h4>
+      <p class="ai-sub">AI er ikke en femte fase, men et lag der følger processen. Beslutninger, etik og valg af retning bliver hos mennesket.</p>
+      <div class="ai-grid">
+        <div class="ai-card"><b>Train før Discover</b><span>Stingray (Board of Innovation): smal start, hvor AI fodres med kontekst, data og viden – derefter bred divergens mod et valideret koncept.</span></div>
+        <div class="ai-card"><b>Bredere divergens</b><span>Bouschery, Blazevic &amp; Piller (2023): AI tegner en ekstra ydre kontur om hver diamant og udvider både problem- og løsningsrummet.</span></div>
+        <div class="ai-card"><b>Delegering</b><span>Kun os · Delegeret (AI laver, vi kontrollerer) · Automatiseret. Fordel opgaver efter AI-taksonomien: skabe, information og rådgivning.</span></div>
+        <div class="ai-card"><b>Etiske pauser</b><span>Ved hver faseovergang: Læs, hvad AI har skrevet. Tjek mod kilder. Spørg, om vi stadig forstår opgaven – og hvem der påvirkes.</span></div>
+      </div>
+      <div class="case-note"><b>Vores læring fra Tivoli-casen</b>AI åbnede Discover og Define på én gang og gav 48 bilag og 1.000 ingredienser uden en opskrift. Gruppen måtte lave en ekstra ”oprydnings”-diamant. Rigtige interviews og feltobservation var det, AI ikke kunne finde – mennesket skal stadig vælge, kontrollere og tage ansvar.</div>
+    </div>
+    <p class="final-score" id="finalScore"></p>
+    <button type="button" class="btn" id="reset">Bland og start forfra</button>
+  </div>
+
+  <div class="note">Teori: Double Diamond (Discover · Define · Develop · Deliver), divergens/konvergens, AI-laget (Stingray, Bouschery m.fl., delegering, etiske pauser) og Tivoli-casens AI-refleksion fra /shared/digicon/AI OG DESIGNPROCESSER.</div>
+</div>
+
+<script>
+const PHASES = [
+  {
+    id:"discover", name:"Discover", mode:"Diverge", color:"#C2A779", soft:"#E1D4BD",
+    note:"Åbn problemrummet: forstå gæsten, markedet og rejsen, før du vælger retning.",
+    steps:[
+      { title:"Deskresearch: tal, marked og konkurrenter", detail:"Kortlæg viden, huller og antagelser." },
+      { title:"Interviews og feltobservation", detail:"Tal med rigtige gæster og se haven." },
+      { title:"Touchpoint-tjek: Før · Under · Efter", detail:"Find hvor relationen briser." }
+    ],
+    pause:{
+      question:"AI har givet 30 kilder og en konkurrentanalyse, men flere påstande mangler kilde. Hvad gør I i den etiske pause efter Discover?",
+      options:[
+        { text:"Bruger alt, fordi AI har søgt bredt", ok:false },
+        { text:"Tjekker påstande mod kilder og markerer det usikre som ”verificér”", ok:true },
+        { text:"Sletter alt, AI har lavet, og starter forfra uden AI", ok:false }
+      ],
+      explain:"Efter Discover: AI-påstande tjekkes mod kilder. I Tivoli-casen blev konkurrentpunkter uden kilde markeret ”verificér”, og AI’s prisfokus i spørgeskemaet blev rettet."
+    }
+  },
+  {
+    id:"define", name:"Define", mode:"Konverge", color:"#C5A0A0", soft:"#E3D1D1",
+    note:"Luk problemrummet: saml indsigter til en skarp afgrænsning og et klart spørgsmål.",
+    steps:[
+      { title:"Indsigter, POV og HMW", detail:"Saml data til indsigter og ”Hvordan kan vi …?”" },
+      { title:"Vælg målgruppe og persona", detail:"Afgræns hvem konceptet er for." },
+      { title:"Problemformulering", detail:"Én skarp sætning at designe mod." }
+    ],
+    pause:{
+      question:"I Define har I både 11 ægte svar og 50 syntetiske svar fra en AI-agent. Hvad bruger I til persona og empathy map?",
+      options:[
+        { text:"De syntetiske svar, fordi de er flest", ok:false },
+        { text:"Kun de ægte svar; syntetiske svar holdes ude som hypoteser", ok:true },
+        { text:"En blanding uden at mærke, hvad der er ægte", ok:false }
+      ],
+      explain:"Efter Define: Syntetiske svar blev holdt ude af persona og empathy map. Ægte svar vinder over syntetiske – simulerede personer har ikke rigtige minder og følelser."
+    }
+  },
+  {
+    id:"develop", name:"Develop", mode:"Diverge", color:"#9BB0AF", soft:"#CED8D8",
+    note:"Åbn løsningsrummet: skab mange muligheder og vælg et koncept, der kan afprøves.",
+    steps:[
+      { title:"AI-idépipeline og Crazy 8s", detail:"Skab mange idéer og sorter dem." },
+      { title:"Value Proposition Canvas", detail:"Match kundens jobs, pains og gains." },
+      { title:"Vælg koncept og lav prototype", detail:"Gå fra idé til afprøvelig løsning." }
+    ],
+    pause:{
+      question:"En AI-genereret prototype ser færdig ud. Hvem påvirkes af konceptet, og hvad skal I som mennesker stadig tage ansvar for?",
+      options:[
+        { text:"Ingen – AI ejer beslutningen, når den har lavet prototypen", ok:false },
+        { text:"Vi vælger retning, vurderer etik og påvirkning og tester med rigtige gæster", ok:true },
+        { text:"Vi springer testen over, fordi prototypen er pæn", ok:false }
+      ],
+      explain:"Efter Develop: Hvem påvirkes af konceptet? Mennesket vælger retning, vurderer etik og påvirkning og tester med rigtige mennesker. AI kan give råmateriale, men ikke skabe følelser og minder."
+    }
+  },
+  {
+    id:"deliver", name:"Deliver", mode:"Konverge", color:"#AFA7BE", soft:"#D8D4DF",
+    note:"Luk løsningsrummet: afprøv, mål og præsentér – og gør løsningen klar til drift.",
+    steps:[
+      { title:"Prototype-test med gæster", detail:"Afprøv løsningen og saml feedback." },
+      { title:"Målemodel og service blueprint", detail:"Gør effekten målbar og driften konkret." },
+      { title:"Pitch og aflevering", detail:"Præsentér koncept, proces og AI-refleksion." }
+    ],
+    pause:{
+      question:"Hvad skal med i pitch og aflevering, når I har brugt AI i processen?",
+      options:[
+        { text:"Kun det færdige koncept – processen er mindre vigtig", ok:false },
+        { text:"Både løsning, proces og AI-refleksion – inklusive hvad I kontrollerede", ok:true },
+        { text:"AI-loggen kan skjules, hvis konceptet ser godt ud", ok:false }
+      ],
+      explain:"Efter Deliver: Afleveringen viser både løsningen og refleksionen. I Tivoli-casen bestod afleveringen af indsigtsrapport, AI-refleksion og pitch – med AI-log og de etiske pauser dokumenteret."
+    }
+  }
+];
+
+const ALL_STEPS = [];
+PHASES.forEach((phase, pi) => {
+  phase.steps.forEach((step, si) => {
+    ALL_STEPS.push({ ...step, phase: pi, phaseId: phase.id, stepIndex: si, uid: pi + "-" + si });
+  });
+});
+
+let phaseIndex = 0;
+let solved = new Set();
+let poolOrder = [];
+let pauseOpen = false;
+let pauseSolved = false;
+let mistakes = 0;
+let pauseMistakes = 0;
+let finished = false;
+let currentPauseOptions = [];
+
+const phaseInfo = document.getElementById("phaseInfo");
+const stepInfo = document.getElementById("stepInfo");
+const barFill = document.getElementById("barFill");
+const gameEl = document.getElementById("game");
+const phaseTitle = document.getElementById("phaseTitle");
+const phaseNote = document.getElementById("phaseNote");
+const phaseMode = document.getElementById("phaseMode");
+const slotsEl = document.getElementById("slots");
+const poolSection = document.getElementById("poolSection");
+const poolEl = document.getElementById("pool");
+const pauseSection = document.getElementById("pauseSection");
+const pauseQuestion = document.getElementById("pauseQuestion");
+const pauseOptions = document.getElementById("pauseOptions");
+const pauseExplain = document.getElementById("pauseExplain");
+const pauseNext = document.getElementById("pauseNext");
+const statusEl = document.getElementById("status");
+const rewardEl = document.getElementById("reward");
+const rewardPhases = document.getElementById("rewardPhases");
+const finalScore = document.getElementById("finalScore");
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function phaseSolvedCount(pi) {
+  return ALL_STEPS.filter(s => s.phase === pi && solved.has(s.uid)).length;
+}
+
+function currentPhase() { return PHASES[phaseIndex]; }
+
+function updateHud() {
+  const p = currentPhase();
+  phaseInfo.innerHTML = "Fase " + (phaseIndex + 1) + " / 4 · <b>" + p.name + "</b>";
+  stepInfo.textContent = "Trin " + solved.size + " / " + ALL_STEPS.length;
+  barFill.style.width = (solved.size / ALL_STEPS.length * 100) + "%";
+  barFill.style.background = p.color;
+  phaseTitle.textContent = p.name;
+  phaseNote.textContent = p.note;
+  phaseMode.textContent = p.mode;
+  phaseMode.style.background = p.soft;
+  PHASES.forEach((ph, i) => {
+    const el = document.getElementById("seg-" + ph.id);
+    if (!el) return;
+    const active = i === phaseIndex;
+    const done = i < phaseIndex;
+    el.setAttribute("fill", active || done ? ph.soft : "#F6F2EB");
+    el.setAttribute("stroke", ph.color);
+    el.setAttribute("stroke-width", active ? "3" : "2");
+  });
+}
+
+function renderSlots() {
+  const p = currentPhase();
+  const doneInPhase = phaseSolvedCount(phaseIndex);
+  slotsEl.innerHTML = "";
+  p.steps.forEach((_, si) => {
+    const step = ALL_STEPS.find(s => s.phase === phaseIndex && s.stepIndex === si);
+    const isDone = solved.has(step.uid);
+    const row = document.createElement("div");
+    row.className = "slot" + (isDone ? " filled" : "");
+    row.innerHTML = '<span class="num">' + (si + 1) + '</span>';
+    const text = document.createElement("span");
+    if (isDone) {
+      text.innerHTML = '<span class="step-title">' + step.title + '</span><span class="step-detail">' + step.detail + '</span>';
+    } else {
+      text.innerHTML = '<span class="placeholder">' + (si === doneInPhase ? "Næste skridt i " + p.name : "Vent på skridt " + (si + 1)) + '</span>';
+    }
+    row.appendChild(text);
+    slotsEl.appendChild(row);
+  });
+}
+
+function renderPool() {
+  poolEl.innerHTML = "";
+  const remaining = poolOrder.filter(s => !solved.has(s.uid));
+  remaining.forEach(step => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "step-card";
+    btn.innerHTML = '<span class="step-title">' + step.title + '</span><span class="step-detail">' + step.detail + '</span>';
+    btn.addEventListener("click", () => tryStep(step, btn));
+    poolEl.appendChild(btn);
+  });
+}
+
+function tryStep(step, btn) {
+  if (finished || pauseOpen) return;
+  const p = currentPhase();
+  const nextStep = ALL_STEPS.find(s => s.phase === phaseIndex && s.stepIndex === phaseSolvedCount(phaseIndex));
+  if (!nextStep) return;
+  if (step.uid === nextStep.uid) {
+    solved.add(step.uid);
+    updateHud();
+    renderSlots();
+    renderPool();
+    statusEl.className = "status good";
+    if (phaseSolvedCount(phaseIndex) === p.steps.length) {
+      statusEl.textContent = "Fasen " + p.name + " er bygget. Tag den etiske pause.";
+      openPause();
+    } else {
+      statusEl.textContent = "Rigtigt! Fortsæt med næste skridt i " + p.name + ".";
+    }
+  } else {
+    mistakes++;
+    btn.classList.remove("shake");
+    void btn.offsetWidth;
+    btn.classList.add("shake");
+    setTimeout(() => btn.classList.remove("shake"), 340);
+    statusEl.className = "status bad";
+    if (step.phase !== phaseIndex) {
+      statusEl.textContent = "Ikke endnu. Du er i " + p.name + " (" + p.mode.toLowerCase() + "). Det kort hører til en anden fase.";
+    } else {
+      statusEl.textContent = "Kortet hører til " + p.name + ", men et andet skridt kommer før. Tænk: hvad gør man først i fasen?";
+    }
+  }
+}
+
+function openPause() {
+  pauseOpen = true;
+  pauseSolved = false;
+  poolSection.hidden = true;
+  pauseSection.hidden = false;
+  const p = currentPhase();
+  const pause = p.pause;
+  pauseQuestion.textContent = pause.question;
+  pauseOptions.innerHTML = "";
+  currentPauseOptions = shuffle(pause.options);
+  currentPauseOptions.forEach(opt => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "option";
+    b.textContent = opt.text;
+    b.addEventListener("click", () => answerPause(opt, b));
+    pauseOptions.appendChild(b);
+  });
+  pauseExplain.hidden = true;
+  pauseExplain.textContent = "";
+  pauseNext.hidden = true;
+  pauseNext.textContent = phaseIndex === PHASES.length - 1 ? "Se Double Diamond-modellen →" : "Fortsæt til " + PHASES[phaseIndex + 1].name + " →";
+  pauseSection.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+function answerPause(opt, btn) {
+  if (pauseSolved) return;
+  if (opt.ok) {
+    pauseSolved = true;
+    btn.classList.add("correct");
+    pauseOptions.querySelectorAll(".option").forEach(b => { b.disabled = true; });
+    pauseExplain.hidden = false;
+    pauseExplain.textContent = "✅ " + currentPhase().pause.explain;
+    pauseNext.hidden = false;
+    statusEl.className = "status good";
+    statusEl.textContent = "Etisk pause gennemført.";
+  } else {
+    pauseMistakes++;
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    statusEl.className = "status bad";
+    statusEl.textContent = "Ikke helt. Prøv et andet svar i pausen.";
+  }
+}
+
+pauseNext.addEventListener("click", () => {
+  if (!pauseSolved) return;
+  if (phaseIndex === PHASES.length - 1) {
+    finish();
+    return;
+  }
+  phaseIndex++;
+  pauseOpen = false;
+  pauseSolved = false;
+  pauseSection.hidden = true;
+  poolSection.hidden = false;
+  statusEl.className = "status";
+  statusEl.textContent = "Ny fase: " + currentPhase().name + ". Vælg det første skridt.";
+  updateHud();
+  renderSlots();
+  renderPool();
+});
+
+function finish() {
+  finished = true;
+  gameEl.hidden = true;
+  rewardEl.classList.add("show");
+  rewardPhases.innerHTML = "";
+  PHASES.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "phase-card";
+    card.style.borderTop = "4px solid " + p.color;
+    let items = "";
+    p.steps.forEach(s => { items += "<li>" + s.title + "</li>"; });
+    card.innerHTML = '<h4>' + p.name + '</h4><span class="mode">' + p.mode + '</span><ol>' + items + '</ol>';
+    rewardPhases.appendChild(card);
+  });
+  finalScore.textContent = "Alle 12 trin og 4 etiske pauser gennemført · " + mistakes + " forkerte trin · " + pauseMistakes + " forkerte pausesvar.";
+  updateHud();
+  rewardEl.scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+function start() {
+  phaseIndex = 0;
+  solved = new Set();
+  poolOrder = shuffle(ALL_STEPS);
+  pauseOpen = false;
+  pauseSolved = false;
+  mistakes = 0;
+  pauseMistakes = 0;
+  finished = false;
+  gameEl.hidden = false;
+  rewardEl.classList.remove("show");
+  pauseSection.hidden = true;
+  poolSection.hidden = false;
+  statusEl.className = "status";
+  statusEl.textContent = "Tryk på det kort, der er næste skridt i Discover.";
+  updateHud();
+  renderSlots();
+  renderPool();
+}
+
+document.getElementById("reset").addEventListener("click", () => {
+  start();
+  window.scrollTo({ top:0, behavior:"smooth" });
+});
+
+start();
+</script>
+</body>
+</html>
