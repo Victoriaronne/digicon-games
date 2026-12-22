@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Systemkæden – hvilket system mangler?</title>
+<style>
+  :root { --bg:#F6F2EB; --card:#FFFFFF; --gold:#C2A779; --gold-soft:#E1D4BD;
+          --green:#9BB0AF; --green-soft:#DFE6E5; --rose:#C5A0A0; --rose-soft:#F0E1E1;
+          --lilac:#AFA7BE; --lilac-soft:#E5E3EA; --text:#312A1E; --muted:#6B5C43;
+          --good:#3E5C59; --bad:#7A4A4A; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.4rem; text-align:center; margin-bottom:4px; }
+  .kicker { font-size:.62rem; font-weight:bold; letter-spacing:.16em; text-transform:uppercase;
+            color:var(--muted); margin-bottom:6px; text-align:center; }
+  p.intro { font-size:.84rem; text-align:center; max-width:40em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:620px; }
+  .hud { display:flex; justify-content:space-between; align-items:center; font-size:.76rem; color:var(--muted); margin-bottom:5px; }
+  .bar { height:6px; background:#E7DFD2; border-radius:999px; overflow:hidden; margin-bottom:12px; }
+  .bar-fill { height:100%; width:0%; background:var(--gold); transition:width .25s ease; }
+  .card { background:var(--card); border:1px solid var(--gold); border-radius:14px; padding:16px; margin-bottom:12px; }
+  .tag { display:inline-block; font-size:.62rem; font-weight:bold; letter-spacing:.09em; text-transform:uppercase;
+         padding:4px 8px; border-radius:999px; background:var(--gold-soft); color:var(--muted); margin-bottom:8px; }
+  h2 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; margin-bottom:8px; line-height:1.28; }
+  .situation { font-size:.85rem; line-height:1.5; margin-bottom:12px; }
+  .sysgrid { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
+  .sysbtn { text-align:left; font-family:Arial, Helvetica, sans-serif; background:#FBF8F2; color:var(--text);
+            border:2px solid #E1D4BD; border-radius:10px; padding:9px 10px; cursor:pointer; line-height:1.25; }
+  .sysbtn b { display:block; font-size:.8rem; letter-spacing:.03em; }
+  .sysbtn span { display:block; font-size:.6rem; color:var(--muted); margin-top:2px; }
+  .sysbtn:hover:not(:disabled) { border-color:var(--gold); }
+  .sysbtn:disabled { cursor:default; opacity:1; }
+  .sysbtn.correct { border-color:#6F8E8B; background:var(--green-soft); }
+  .sysbtn.wrong { border-color:var(--bad); background:var(--rose-soft); opacity:.75; }
+  .sysbtn.shake { animation:shake .32s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+  .feedback { margin-top:12px; padding:11px 12px; border-radius:10px; font-size:.8rem; line-height:1.45; }
+  .feedback.good { background:var(--green-soft); }
+  .feedback.bad { background:var(--rose-soft); }
+  .btn { display:inline-block; background:var(--gold); color:#fff; border:none; padding:10px 18px; border-radius:999px;
+         font-family:Arial, Helvetica, sans-serif; font-size:.84rem; font-weight:bold; cursor:pointer; margin-top:10px; }
+  .btn:hover { filter:brightness(.96); }
+  .center { text-align:center; }
+  .reward { background:var(--card); border:2px solid var(--gold); border-radius:16px; padding:16px; margin-bottom:12px; }
+  .reward h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; text-align:center; margin-bottom:4px; }
+  .reward .sub { text-align:center; font-size:.75rem; color:var(--muted); line-height:1.4; margin-bottom:11px; }
+  .reward h4 { font-family:Georgia, "Times New Roman", serif; font-size:.9rem; margin:11px 0 5px; }
+  .chain { display:grid; gap:7px; margin-bottom:8px; }
+  .link { background:#FBF8F2; border:1px solid #D8CBB7; border-radius:9px; padding:8px; font-size:.66rem; line-height:1.4; }
+  .link b { display:block; font-size:.7rem; margin-bottom:1px; }
+  .sysgrid2 { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .mini { background:#FBF8F2; border:1px solid #D8CBB7; border-radius:9px; padding:8px; }
+  .mini b { display:block; font-size:.72rem; margin-bottom:2px; }
+  .mini span { display:block; font-size:.62rem; line-height:1.36; color:var(--muted); }
+  .final-score { margin-top:10px; text-align:center; font-size:.8rem; font-weight:bold; }
+  .note { margin-top:9px; font-size:.68rem; color:var(--muted); line-height:1.48; border-top:1px dotted var(--gold); padding-top:8px; }
+  .note b { color:var(--text); }
+  @media (max-width:480px) { body { padding:12px; } .sysgrid2 { grid-template-columns:1fr; } .card, .reward { padding:13px; } }
+</style>
+</head>
+<body>
+<div class="kicker">Systemlandskaber · Integration</div>
+<h1>Systemkæden</h1>
+<p class="intro">Du er systemarkitekt for en voksende webshop. Læs scenariet, og tap det system, der mangler. Du kan prøve igen, hvis du rammer ved siden af – men point gives kun ved første forsøg.</p>
+<div class="wrap">
+  <div class="hud"><span id="roundInfo">Runde 1 / 10</span><span id="score">Point: 0</span></div>
+  <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+
+  <div class="card" id="scenario">
+    <span class="tag" id="catTag"></span>
+    <h2 id="title"></h2>
+    <p class="situation" id="situation"></p>
+    <div class="sysgrid" id="sysOptions"></div>
+    <div id="feedback" class="feedback" hidden>
+      <p id="feedbackText"></p>
+      <button id="next" class="btn" type="button" hidden>Næste scenario →</button>
+    </div>
+  </div>
+
+  <div id="reward" class="reward" hidden>
+    <h3>Systemkæden – integration</h3>
+    <p class="sub">Systemerne taler sammen via API'er. Her er de vigtigste sammenhænge i en digital forretning.</p>
+    <div class="chain">
+      <div class="link"><b>DAM → CMS</b>Billeder og video hentes direkte fra DAM, så en opdatering i biblioteket straks slår igennem på hjemmesiden.</div>
+      <div class="link"><b>PIM → webshop/CMS</b>Produktdata – tekst, billede og video – samles i PIM og fordeles til webshoppen og eksterne forhandlere via feeds og portaler.</div>
+      <div class="link"><b>Webshop → OMS → ERP</b>Ordren går fra webshoppen til OMS, som samler ordrer, lager og levering på tværs af kanaler. ERP samler økonomi, indkøb og lager.</div>
+      <div class="link"><b>CRM ↔ ESP</b>ESP henter kundedata fra CRM eller shoppen og sender data tilbage om åbning, klik og køb. ESP udfører kommunikationen – den gemmer ikke kundedata.</div>
+      <div class="link"><b>CDP → CEP</b>CDP samler data fra mange kilder til ét kundebillede. CEP bruger det til segmentering, kampagner og automatiserede flows – og undgår notification fatigue.</div>
+    </div>
+    <h4>De 10 systemer – på én linje</h4>
+    <div class="sysgrid2">
+      <div class="mini"><b>DAM</b><span>Centralt digitalt bibliotek. Faste regler for navngivning og metadata.</span></div>
+      <div class="mini"><b>ERP</b><span>Interne ressourcer og processer: økonomi, indkøb, lager.</span></div>
+      <div class="mini"><b>CRM</b><span>Kundedata, relationer, salg og service. Segmentering og opfølgning.</span></div>
+      <div class="mini"><b>PIM</b><span>Al produktinformation ét sted til både intern og ekstern brug.</span></div>
+      <div class="mini"><b>OMS</b><span>Ordrer, lager og levering – især ved mange ordrer og flere kanaler.</span></div>
+      <div class="mini"><b>CMS</b><span>Byg og administrér hjemmesiden – enkelt og uden kode.</span></div>
+      <div class="mini"><b>ESP</b><span>Sender, styrer og måler e-mails. GDPR, spam og Apple Mail-fejlkilder.</span></div>
+      <div class="mini"><b>CDP</b><span>Samler data fra mange kilder til ét kundebillede på tværs af kanaler.</span></div>
+      <div class="mini"><b>HR</b><span>Medarbejdere, løn og ferie. HR operative, HRM og HCM.</span></div>
+      <div class="mini"><b>CEP</b><span>Kommunikation og engagement: segmenter, kampagner, flows og A/B-test.</span></div>
+    </div>
+    <p class="final-score" id="finalScore"></p>
+    <div class="center"><button type="button" class="btn" id="reset">Bland og start forfra</button></div>
+  </div>
+</div>
+
+<script>
+const SYSTEMS = [
+  { id:"dam", short:"Digital Asset Management" },
+  { id:"erp", short:"Enterprise Resource Planning" },
+  { id:"crm", short:"Customer Relationship Mgmt." },
+  { id:"pim", short:"Product Information Mgmt." },
+  { id:"oms", short:"Order Management System" },
+  { id:"cms", short:"Content Management System" },
+  { id:"esp", short:"E-mail Service Platform" },
+  { id:"cdp", short:"Customer Data Platform" },
+  { id:"hr", short:"Human Resources" },
+  { id:"cep", short:"Customer Engagement Platform" }
+];
+
+const SCENARIOS = [
+  {
+    cat:"Webshop · produktdata",
+    sys:"pim",
+    title:"Produktdata skal samles ét sted",
+    text:"En møbelwebshop har 4.000 varer med tekst, billeder og videoer. Leverandører og forhandlere skal løbende have opdaterede produktdata gennem feeds og kontrollerede portaler. Hvilket system mangler?",
+    explain:"PIM (Product Information Management) er det elektroniske katalog over alle varer. Det samler og vedligeholder produktdata ét sted og deler dem med eksterne brugere via portaler, feeds og adgangsrettigheder."
+  },
+  {
+    cat:"Marketing · billeder",
+    sys:"dam",
+    title:"Billeder og video skal kunne findes",
+    text:"Marketing og design bruger timer på at lede efter den nyeste version af logoet og kampagnebillederne. De vil have et centralt digitalt bibliotek med faste navneregler og tags – og billeder, der automatisk opdateres på hjemmesiden. Hvilket system mangler?",
+    explain:"DAM (Digital Asset Management) samler billeder, video, logoer og dokumenter ét sted med metadata. Når DAM er koblet til CMS, kan webshoppen hente billeder direkte – og ændringer slår straks igennem."
+  },
+  {
+    cat:"Drift · ordrer",
+    sys:"oms",
+    title:"Mange ordrer på tværs af kanaler",
+    text:"En voksende webshop sælger både online og i fysisk butik. Medarbejderne mister overblikket, når ordrer, lager og levering skal håndteres manuelt. De har brug for et system, der samler og automatiserer ordreprocessen. Hvilket system mangler?",
+    explain:"OMS (Order Management System) håndterer ordrer, lager og levering på tværs af salgskanaler. Det er især relevant for mellemstore og store virksomheder med mange ordrer – små virksomheder med få ordrer kan klare sig uden."
+  },
+  {
+    cat:"Web · hjemmeside",
+    sys:"cms",
+    title:"Webredaktøren vil selv opdatere",
+    text:"En lille virksomhed vil kunne opdatere tekster og billeder på sin hjemmeside uden at ringe til en udvikler. Flere medarbejdere skal kunne redigere, og løsningen skal være hurtig og billig at komme i gang med. Hvilket system mangler?",
+    explain:"CMS (Content Management System) bruges til at bygge og administrere hjemmesider. Det er brugervenligt, kræver sjældent kodeerfaring og kan have flere administratorer – men har begrænsede muligheder ved store projekter."
+  },
+  {
+    cat:"Marketing · e-mail",
+    sys:"esp",
+    title:"Forladt kurv og nyhedsbreve",
+    text:"Webshoppen vil sende nyhedsbreve og automatiske mails, når en kunde forlader kurven. De vil kunne se, hvem der klikker og køber bagefter – og hente kundedata fra CRM og webshoppen. Hvilket system mangler?",
+    explain:"ESP (E-mail Service Platform) sender, styrer og måler e-mails. Den henter kundedata fra shop/CRM og sender åbnings-, klik- og købsdata tilbage. Husk GDPR, spamfiltre og at Apple Mail automatisk »åbner« mails, så åbningsraten bliver upålidelig."
+  },
+  {
+    cat:"Data · kundebillede",
+    sys:"cdp",
+    title:"Ét samlet kundebillede",
+    text:"Marketing vil have ét samlet billede af hver kunde på tværs af sociale medier, e-mails, købshistorik og henvendelser til support. Hvis en kunde siger nej til sporing eller bliver slettet, skal det slå igennem overalt med det samme. Hvilket system mangler?",
+    explain:"CDP (Customer Data Platform) samler data fra mange kilder til én samlet kundeprofil på tværs af kanaler. Det giver et helhedsbillede og styrker databeskyttelsen, fordi nej til sporing og sletning kan opdateres ét sted."
+  },
+  {
+    cat:"Økonomi · interne processer",
+    sys:"erp",
+    title:"Økonomi, indkøb og lager",
+    text:"Virksomheden vil samle centrale interne processer og data – økonomi, indkøb og lager – i ét system for at reducere fejl og få overblik på tværs af afdelinger. Systemet skal ikke styre kunderelationer. Hvilket system mangler?",
+    explain:"ERP (Enterprise Resource Planning) samler virksomhedens interne ressourcer og processer. Fordele er automatisering, bedre datakvalitet og overblik; ulemper er høje implementeringsomkostninger, kompleksitet og behov for oplæring. CRM fokuserer på kunderelationer."
+  },
+  {
+    cat:"Salg · kunderelationer",
+    sys:"crm",
+    title:"Kundehistorik og opfølgning",
+    text:"Salgsteamet vil følge op på leads og se hele kundens historik, før de ringer. De vil også kunne segmentere kunder efter alder, geografi, købshistorik og kundeværdi og målrette tilbud. Hvilket system mangler?",
+    explain:"CRM (Customer Relationship Management) samler kundeinformation og historik. Det bruges til at målrette tilbud, følge op på leads, give personlig service og segmentere kunder."
+  },
+  {
+    cat:"Marketing · engagement",
+    sys:"cep",
+    title:"Kampagner på tværs af kanaler",
+    text:"Marketing vil koordinere kampagner og automatiserede flows på tværs af e-mail, SMS og pushbeskeder, lave A/B-tests og følge performance. De er også bekymrede for at sende for meget og skabe notification fatigue. Hvilket system mangler?",
+    explain:"CEP (Customer Engagement Platform) styrer kommunikation og engagement: segmentering, kampagner, automatiserede flows, A/B-tests og opfølgning på åbningsrater, konvertering og churn. Notification fatigue opstår ved for hyppig kommunikation og for bred segmentering."
+  },
+  {
+    cat:"HR · medarbejdere",
+    sys:"hr",
+    title:"Løn, ferie og onboarding",
+    text:"HR-afdelingen vil samle medarbejderdata, løn, fravær og rekruttering ét sted og få bedre overblik og rapportering. Samtidig skal følsomme personoplysninger beskyttes efter GDPR. Hvilket system mangler?",
+    explain:"HR-systemer findes i tre typer: HR operative (grundlæggende admin), HRM (traditionel HR-administration) og HCM (strategisk udvikling, kompetencer og talent). Udfordringer er bl.a. integration, fleksibilitet, gammel teknologi og GDPR."
+  }
+];
+
+let order = [], idx = 0, score = 0, roundDone = false, roundMistakes = 0;
+
+const roundInfo = document.getElementById("roundInfo");
+const scoreEl = document.getElementById("score");
+const barFill = document.getElementById("barFill");
+const catTag = document.getElementById("catTag");
+const titleEl = document.getElementById("title");
+const situationEl = document.getElementById("situation");
+const sysOptionsEl = document.getElementById("sysOptions");
+const feedbackEl = document.getElementById("feedback");
+const feedbackText = document.getElementById("feedbackText");
+const nextBtn = document.getElementById("next");
+const rewardEl = document.getElementById("reward");
+const finalScore = document.getElementById("finalScore");
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function start() {
+  order = shuffle(SCENARIOS.slice());
+  idx = 0; score = 0; roundDone = false; roundMistakes = 0;
+  rewardEl.hidden = true;
+  document.getElementById("scenario").hidden = false;
+  renderRound();
+}
+
+function renderRound() {
+  const s = order[idx];
+  roundDone = false;
+  roundMistakes = 0;
+  roundInfo.textContent = "Runde " + (idx + 1) + " / " + order.length;
+  scoreEl.textContent = "Point: " + score;
+  barFill.style.width = (idx / order.length * 100) + "%";
+  catTag.textContent = s.cat;
+  titleEl.textContent = s.title;
+  situationEl.textContent = s.text;
+  feedbackEl.hidden = true;
+  nextBtn.hidden = true;
+  feedbackEl.className = "feedback";
+  sysOptionsEl.innerHTML = "";
+  SYSTEMS.forEach(sys => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sysbtn";
+    btn.dataset.sys = sys.id;
+    btn.innerHTML = "<b>" + sys.id.toUpperCase() + "</b><span>" + sys.short + "</span>";
+    btn.addEventListener("click", () => choose(sys.id, btn));
+    sysOptionsEl.appendChild(btn);
+  });
+}
+
+function choose(id, btn) {
+  if (roundDone || btn.disabled) return;
+  const s = order[idx];
+  if (id === s.sys) {
+    roundDone = true;
+    btn.classList.add("correct");
+    Array.from(sysOptionsEl.querySelectorAll(".sysbtn")).forEach(b => { b.disabled = true; });
+    if (roundMistakes === 0) {
+      score++;
+      feedbackEl.className = "feedback good";
+      feedbackText.textContent = "✅ Rigtigt! " + s.explain;
+    } else {
+      feedbackEl.className = "feedback good";
+      feedbackText.textContent = "✅ " + id.toUpperCase() + " var det rigtige svar. " + s.explain;
+    }
+    scoreEl.textContent = "Point: " + score;
+    feedbackEl.hidden = false;
+    nextBtn.hidden = false;
+    nextBtn.textContent = idx === order.length - 1 ? "Se systemkæden →" : "Næste scenario →";
+  } else {
+    roundMistakes++;
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    btn.classList.remove("shake");
+    void btn.offsetWidth;
+    btn.classList.add("shake");
+    feedbackEl.hidden = false;
+    feedbackEl.className = "feedback bad";
+    feedbackText.textContent = "❌ Ikke helt. Tænk på, hvad systemet primært bruges til – prøv igen.";
+  }
+}
+
+nextBtn.addEventListener("click", () => {
+  if (idx === order.length - 1) finish();
+  else { idx++; renderRound(); }
+});
+
+function finish() {
+  document.getElementById("scenario").hidden = true;
+  rewardEl.hidden = false;
+  finalScore.textContent = "Din score: " + score + " / " + order.length + " (point kun ved første forsøg)";
+  barFill.style.width = "100%";
+  roundInfo.textContent = "Færdig";
+  rewardEl.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+document.getElementById("reset").addEventListener("click", start);
+start();
+</script>
+</body>
+</html>
