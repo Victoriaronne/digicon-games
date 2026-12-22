@@ -1,103 +1,75 @@
+successfully downloaded text file (SHA: 753d3110e0b3f769fc56e7fb541f8ba769730712)
 <!DOCTYPE html>
 <html lang="da">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Digicon Games – modeller, teorier og systemlandskaber</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" sizes="192x192" href="/images/favicon-192.png">
+<link rel="icon" sizes="512x512" href="/images/favicon-512.png">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 <style>
-  :root {
-    --bg:#F6F2EB; --card:#FFFFFF; --text:#312A1E; --muted:#6B5C43;
-    --gold:#C2A779; --gold-soft:#EFE6D7; --green:#9BB0AF; --green-soft:#E3EBEA;
-    --red:#C5A0A0; --red-soft:#F3E5E5; --lilac:#AFA7BE; --lilac-soft:#E9E7EE;
-    --ink-soft:#FBF8F2; --line:#D8CBB7;
-  }
+  :root { --bg:#F6F2EB; --card:#FFFFFF; --text:#312A1E; --muted:#6B5C43; --gold:#C2A779; --gold-soft:#EFE6D7; --green:#9BB0AF; --green-soft:#E3EBEA; --red:#C5A0A0; --red-soft:#F3E5E5; --lilac:#AFA7BE; --lilac-soft:#E9E7EE; --ink-soft:#FBF8F2; --line:#D8CBB7; }
   * { box-sizing:border-box; margin:0; padding:0; }
   html { scroll-behavior:smooth; }
-  body { font-family:Georgia, "Times New Roman", serif; background:var(--bg); color:var(--text);
-         min-height:100vh; padding:0 0 48px; line-height:1.45; }
+  body { font-family:Georgia, "Times New Roman", serif; background:var(--bg); color:var(--text); min-height:100vh; padding:0 0 48px; line-height:1.45; }
   .wrap { max-width:1040px; margin:0 auto; padding:0 16px; }
   a { color:inherit; }
   header.top { text-align:center; padding:34px 0 20px; }
-  .kicker { font-family:Arial, Helvetica, sans-serif; font-size:.68rem; font-weight:bold; letter-spacing:.18em;
-            text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+  .kicker { font-family:Arial, Helvetica, sans-serif; font-size:.68rem; font-weight:bold; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
   h1 { font-size:clamp(2rem, 6vw, 3.25rem); line-height:1.03; margin-bottom:10px; letter-spacing:-.01em; }
   .sub { color:var(--muted); font-size:.98rem; max-width:42em; margin:0 auto; line-height:1.55; }
   nav.jump { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:18px auto 0; font-family:Arial, Helvetica, sans-serif; }
-  nav.jump a { font-size:.72rem; font-weight:bold; letter-spacing:.07em; text-transform:uppercase;
-               text-decoration:none; padding:8px 13px; border-radius:999px; border:1.5px solid var(--gold);
-               background:rgba(255,255,255,.5); }
+  nav.jump a { font-size:.72rem; font-weight:bold; letter-spacing:.07em; text-transform:uppercase; text-decoration:none; padding:8px 13px; border-radius:999px; border:1.5px solid var(--gold); background:rgba(255,255,255,.5); }
   nav.jump a:hover, nav.jump a:focus-visible { background:var(--gold); color:#fff; outline:none; }
   section { margin-top:44px; scroll-margin-top:16px; }
   .section-head { border-top:2px solid var(--text); padding-top:18px; margin-bottom:18px; }
-  .section-head .eyebrow { font-family:Arial, Helvetica, sans-serif; font-size:.64rem; font-weight:bold;
-                           letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
+  .section-head .eyebrow { font-family:Arial, Helvetica, sans-serif; font-size:.64rem; font-weight:bold; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
   h2.section-title { font-size:clamp(1.7rem, 4vw, 2.35rem); line-height:1.08; margin-bottom:6px; }
   .section-head p { color:var(--muted); font-size:.9rem; max-width:48em; line-height:1.55; }
-  h3.block-title { font-family:Arial, Helvetica, sans-serif; font-size:.7rem; font-weight:bold; letter-spacing:.13em;
-                   text-transform:uppercase; color:var(--muted); margin:22px 0 9px; }
-  /* Oversigtskort */
+  h3.block-title { font-family:Arial, Helvetica, sans-serif; font-size:.7rem; font-weight:bold; letter-spacing:.13em; text-transform:uppercase; color:var(--muted); margin:22px 0 9px; }
   .overview { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
   .map-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 22px; }
-  .map-item { display:flex; justify-content:space-between; align-items:baseline; gap:10px;
-              border-bottom:1px dotted var(--line); padding:6px 0; font-size:.8rem; line-height:1.35; }
+  .map-item { display:flex; justify-content:space-between; align-items:baseline; gap:10x; border-bottom:1px dotted var(--line); padding:6px 0; font-size:.8rem; line-height:1.35; }
   .map-item:last-child { border-bottom:none; }
   .map-item .m-name { color:var(--text); }
-  .map-item a { flex:0 0 auto; font-family:Arial, Helvetica, sans-serif; font-size:.65rem; font-weight:bold;
-                text-decoration:none; border-bottom:1.5px solid var(--gold); white-space:nowrap; }
+  .map-item a { flex:0 0 auto; font-family:Arial, Helvetica, sans-serif; font-size:.65rem; font-weight:bold; text-decoration:none; border-bottom:1.5px solid var(--gold); white-space:nowrap; }
   .map-item a:hover { color:var(--muted); }
-  .map-note { font-family:Arial, Helvetica, sans-serif; font-size:.68rem; color:var(--muted); line-height:1.5;
-              margin-top:10px; border-top:1px dotted var(--line); padding-top:9px; }
-  /* Spil-kort */
+  .map-note { font-family:Arial, Helvetica, sans-serif; font-size:.68rem; color:var(--muted); line-height:1.5; margin-top:10px; border-top:1px dotted var(--line); padding-top:9px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:16px; }
-  .game { display:flex; flex-direction:column; background:var(--card); border:1.5px solid var(--gold);
-          border-radius:16px; padding:18px; color:var(--text); text-decoration:none;
-          transition:transform .16s ease, box-shadow .16s ease; }
+  .game { display:flex; flex-direction:column; background:var(--card); border:1.5px solid var(--gold); border-radius:16px; padding:18px; color:var(--text); text-decoration:none; transition:transform .16s ease, box-shadow .16s ease; }
   .game:hover, .game:focus-visible { transform:translateY(-3px); box-shadow:0 10px 22px rgba(49,42,30,.11); }
   .game:focus-visible { outline:3px solid var(--text); outline-offset:3px; }
   .game.green { border-color:var(--green); }
   .game.red { border-color:var(--red); }
   .game.lilac { border-color:var(--lilac); }
-  .game .tag { align-self:flex-start; font-family:Arial, Helvetica, sans-serif; font-size:.58rem; font-weight:bold;
-               letter-spacing:.1em; text-transform:uppercase; padding:4px 8px; border-radius:999px;
-               background:var(--gold-soft); color:var(--muted); margin-bottom:10px; }
+  .game .tag { align-self:flex-start; font-family:Arial, Helvetica, sans-serif; font-size:.58rem; font-weight:bold; letter-spacing:.1em; text-transform:uppercase; padding:4px 8px; border-radius:999px; background:var(--gold-soft); color:var(--muted); margin-bottom:10px; }
   .game.green .tag { background:var(--green-soft); }
   .game.red .tag { background:var(--red-soft); }
   .game.lilac .tag { background:var(--lilac-soft); }
   .game h4 { font-size:1.24rem; line-height:1.15; margin-bottom:6px; }
   .game p { font-family:Arial, Helvetica, sans-serif; font-size:.78rem; line-height:1.5; color:var(--muted); flex:1; }
   .chips { display:flex; flex-wrap:wrap; gap:4px; margin:11px 0 13px; }
-  .chips span { font-family:Arial, Helvetica, sans-serif; font-size:.58rem; font-weight:bold; line-height:1.25;
-                padding:3px 6px; border-radius:5px; background:var(--ink-soft); border:1px solid var(--line); color:var(--muted); }
-  .go { font-family:Arial, Helvetica, sans-serif; font-size:.7rem; font-weight:bold; letter-spacing:.07em;
-        text-transform:uppercase; }
+  .chips span { font-family:Arial, Helvetica, sans-serif; font-size:.58rem; font-weight:bold; line-height:1.25; padding:3px 6px; border-radius:5px; background:var(--ink-soft); border:1px solid var(--line); color:var(--muted); }
+  .go { font-family:Arial, Helvetica, sans-serif; font-size:.7rem; font-weight:bold; letter-spacing:.07em; text-transform:uppercase; }
   .go::after { content:" →"; }
-  /* Systems oversigt */
   .sys-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:10px; }
-  .sys-card { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--green);
-              border-radius:10px; padding:10px 12px; }
+  .sys-card { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--green); border-radius:10px; padding:10px 12px; }
   .sys-card b { display:block; font-family:Georgia, serif; font-size:1rem; }
-  .sys-card .full { display:block; font-family:Arial, Helvetica, sans-serif; font-size:.58rem; letter-spacing:.04em;
-                    text-transform:uppercase; color:var(--muted); margin:1px 0 5px; }
+  .sys-card .full { display:block; font-family:Arial, Helvetica, sans-serif; font-size:.58rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin:1px 0 5px; }
   .sys-card p { font-family:Arial, Helvetica, sans-serif; font-size:.7rem; line-height:1.45; color:var(--muted); }
   .sys-card .links { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; font-family:Arial, Helvetica, sans-serif; font-size:.62rem; font-weight:bold; }
   .sys-card .links a { text-decoration:none; border-bottom:1.5px solid var(--green); }
   .sys-card .links a:hover { color:var(--muted); }
-  .chainmap { display:flex; flex-wrap:wrap; align-items:center; gap:5px; font-family:Arial, Helvetica, sans-serif;
-              font-size:.66rem; font-weight:bold; margin:10px 0 2px; }
+  .chainmap { display:flex; flex-wrap:wrap; align-items:center; gap:5px; font-family:Arial, Helvetica, sans-serif; font-size:.66rem; font-weight:bold; margin:10px 0 2px; }
   .chainmap span { background:var(--ink-soft); border:1px solid var(--line); border-radius:999px; padding:4px 8px; }
   .chainmap i { font-style:normal; color:var(--muted); }
   .sys-note { font-family:Arial, Helvetica, sans-serif; font-size:.68rem; color:var(--muted); line-height:1.5; margin-top:8px; }
   footer { text-align:center; margin-top:44px; color:var(--muted); font-size:.78rem; line-height:1.6; }
   footer a { color:var(--text); }
-  @media (max-width:720px) {
-    .map-grid { grid-template-columns:1fr; }
-  }
-  @media (max-width:420px) {
-    body { padding-bottom:34px; }
-    header.top { padding-top:24px; }
-    .game { padding:15px; }
-    .overview { padding:12px; }
-  }
+  @media (max-width:720px) { .map-grid { grid-template-columns:1fr; } }
+  @media (max-width:420px) { body { padding-bottom:34px; } header.top { padding-top:24px; } .game { padding:15px; } .overview { padding:12px; } }
 </style>
 </head>
 <body>
@@ -107,29 +79,28 @@
   <h1>Digicon Games</h1>
   <p class="sub">21 små spil, der træner modeller, teorier og systemlandskaber fra pensum. Alle spil virker på telefon, er tap-baserede og kræver ingen installation.</p>
   <nav class="jump" aria-label="Sektioner">
-    <a href="#modeller">Modeller &amp; Teorier</a>
+    <a href="#modeller">Modeller & Teorier</a>
     <a href="#systemer">Systemlandskaber</a>
   </nav>
 </header>
 
-<!-- ================= SEKTION 1: MODELLER & TEORIER ================= -->
 <section id="modeller" aria-labelledby="modeller-title">
   <div class="section-head">
-    <div class="eyebrow">Sektion 1 · 18 spil</div>
-    <h2 class="section-title" id="modeller-title">Modeller &amp; Teorier</h2>
+    <div class="eyebrow">Sektion 1 · 21 spil</div>
+    <h2 class="section-title" id="modeller-title">Modeller & Teorier</h2>
     <p>Fra strategi, kunder og branding til CRO, proces og leverance. Oversigten nedenfor viser, hvilket spil der dækker hvilken model – og hvert spilkort viser de modeller, det indeholder.</p>
   </div>
 
   <h3 class="block-title">Find modellen – oversigt over spil</h3>
   <div class="overview">
     <div class="map-grid">
-      <div class="map-item"><span class="m-name">Samtlige modeller (Inkl. BMC, VPC, SMUK, etc.)</span><a href="model-builder/model-builder.html">Model Builder</a></div>
+      <div class="map-item"><span class="m-name">Alle modellers opbygning: BMC-felterne, SWOT, Golden Circle, Værditrappen, PESO m.fl. – tegn dem selv</span><a href="bmc-builder/bmc-builder.html">BMC Builder</a></div>
       <div class="map-item"><span class="m-name">Business Model Canvas (BMC)</span><a href="bmc-builder/bmc-builder.html">BMC Builder</a></div>
       <div class="map-item"><span class="m-name">Value Proposition Canvas (VPC)</span><a href="value-proposition/value-proposition.html">Value Proposition</a></div>
       <div class="map-item"><span class="m-name">SMUK, STP, segmenteringskriterier, RFM, DISC/OCEAN</span><a href="smuk/smuk.html">SMUK</a></div>
       <div class="map-item"><span class="m-name">Benchmark (1–5, best in class)</span><a href="benchmark/benchmark.html">Benchmark Lab</a></div>
-      <div class="map-item"><span class="m-name">PESTEL, DVF, interessentmatrix, positionering, ECO, købemotiver</span><a href="strategy-lab/strategy-lab.html">Strategy Lab</a></div>
-      <div class="map-item"><span class="m-name">Loyalitetsmatrix (Dick &amp; Basu), positioneringskort, SWOT</span><a href="loyalty-matrix/loyalty-matrix.html">Loyalitetsmatris</a></div>
+      <div class="map-item"><span class="m-name">PESTEL, DVF, interesentmatrix, positionering, ECO, købemotiver</span><a href="strategy-lab/strategy-lab.html">Strategy Lab</a></div>
+      <div class="map-item"><span class="m-name">Loyalitetsmatrix (Dick & Basu), positioneringskort, SWOT</span><a href="loyalty-matrix/loyalty-matrix.html">Loyalitetsmatris</a></div>
       <div class="map-item"><span class="m-name">Jobs to be done (funktionelle, emotionelle, sociale)</span><a href="jobs-flow/jobs-flow.html">Jobs to be done</a></div>
       <div class="map-item"><span class="m-name">Touchpoints (Før · Under · Efter)</span><a href="touchpoint-phases/touchpoint-phases.html">Touchpoints</a></div>
       <div class="map-item"><span class="m-name">CRO, funnel, konverteringsrate, A/B-test</span><a href="cro-lab/cro-lab.html">CRO Lab</a></div>
@@ -137,7 +108,7 @@
       <div class="map-item"><span class="m-name">TRUST, Cialdini, dark patterns</span><a href="trust-lab/trust-lab.html">Trust Lab</a></div>
       <div class="map-item"><span class="m-name">Pirate Funnel (AAARRR), experiment card, KPI'er</span><a href="growth-lab/growth-lab.html">Growth Lab</a></div>
       <div class="map-item"><span class="m-name">Golden Circle, Værditrappen, Imagetrekanten, Aaker, StoryBrand, tegnlære</span><a href="brand-lab/brand-lab.html">Brand Lab</a></div>
-      <div class="map-item"><span class="m-name">Lasswell, Shannon &amp; Weaver, PESO, SEO/GEO, NPS, e-mailautomation</span><a href="communication-lab/communication-lab.html">Communication Lab</a></div>
+      <div class="map-item"><span class="m-name">Lasswell, Shannon & Weaver, PESO, SEO/GEO, NPS, e-mailautomation</span><a href="communication-lab/communication-lab.html">Communication Lab</a></div>
       <div class="map-item"><span class="m-name">Double Diamond, divergens/konvergens, AI-laget</span><a href="double-diamond/double-diamond.html">Double Diamond</a></div>
       <div class="map-item"><span class="m-name">Service blueprint, frontstage/backstage, as-is/to-be</span><a href="service-blueprint/service-blueprint.html">Service Blueprint</a></div>
       <div class="map-item"><span class="m-name">Flowcharts og symboler (start/slut, proces, beslutning, I/O)</span><a href="flowcharts/flowcharts.html">Flowcharts</a></div>
@@ -146,20 +117,13 @@
     <div class="map-note"><b>Bemærk:</b> CRO Lab rører også 4 Basics, men <b>4 Basics-spillet</b> går i dybden med de fire områder. Data og integration (ER-model, API, HTTP, SQL/NoSQL) ligger under <a href="#systemer">Systemlandskaber</a> i <b>Data Model Lab</b>.</div>
   </div>
 
-  <h3 class="block-title">Spil i Modeller &amp; Teorier</h3>
+  <h3 class="block-title">Spil i Modeller & Teorier</h3>
   <main class="grid">
-    <a class="game" href="model-builder/model-builder.html">
-      <span class="tag">Define · Models</span>
-      <h4>Model Builder</h4>
-      <p>Byg og forstå forskellige modeller ved at placere elementer korrekt.</p>
-      <div class="chips"><span>Samtlige modeller</span></div>
-      <span class="go">Spil</span>
-    </a>
-    <a class="game" href="loyalty-matrix/loyalty-matrix.html">
+    <a class="game red" href="loyalty-matrix/loyalty-matrix.html">
       <span class="tag">Define · Memory</span>
       <h4>Loyalitetsmatris</h4>
-      <p>Match par og lær Dick &amp; Basus loyalitetsmatrix, positioneringskortet og SWOT at kende.</p>
-      <div class="chips"><span>Dick &amp; Basu</span><span>Positioneringskort</span><span>SWOT</span></div>
+      <p>Match par og lær Dick & Basus loyalitetsmatrix, positioneringskortet og SWOT at kende.</p>
+      <div class="chips"><span>Dick & Basu</span><span>Positioneringskort</span><span>SWOT</span></div>
       <span class="go">Spil</span>
     </a>
     <a class="game green" href="jobs-flow/jobs-flow.html">
@@ -226,8 +190,7 @@
       <span class="go">Spil</span>
     </a>
     <a class="game green" href="service-blueprint/service-blueprint.html">
-      <span class="tag">Deliver · Service blueprint</span>
-      <h4>Service Blueprint</h4>
+      <span class="tag">Deliver · Service blueprint</h4>
       <p>Placér Tivoli-hændelser i beviser, kunde, frontstage, backstage og supportprocesser.</p>
       <div class="chips"><span>Service blueprint</span><span>Frontstage/backstage</span><span>As-is/to-be</span></div>
       <span class="go">Spil</span>
@@ -247,8 +210,7 @@
       <span class="go">Spil</span>
     </a>
     <a class="game green" href="trust-lab/trust-lab.html">
-      <span class="tag">Deliver · CRO &amp; tillid</span>
-      <h4>Trust Lab</h4>
+      <span class="tag">Deliver · CRO & tillid</span>
       <p>Træn TRUST, Cialdinis principper og grænsen til dark patterns – hvad skaber ægte tillid?</p>
       <div class="chips"><span>TRUST</span><span>Cialdini</span><span>Dark patterns</span><span>Etik</span></div>
       <span class="go">Spil</span>
@@ -262,21 +224,18 @@
     </a>
     <a class="game" href="strategy-lab/strategy-lab.html">
       <span class="tag">Discover · Strategi</span>
-      <h4>Strategy Lab</h4>
-      <p>PESTEL, DVF, interessentmatrix, positionering, ECO og de fire købemotiver i praksis.</p>
+      <p>PESTEL, DVF, interesentmatrix, positionering, ECO og de fire købemotiver i praksis.</p>
       <div class="chips"><span>PESTEL</span><span>DVF</span><span>Interessentmatrix</span><span>Positionering</span><span>ECO</span><span>Købemotiver</span></div>
       <span class="go">Spil</span>
     </a>
     <a class="game red" href="communication-lab/communication-lab.html">
       <span class="tag">Discover · Kommunikation</span>
-      <h4>Communication Lab</h4>
-      <p>Kommunikationsmodeller, PESO, SEO-pyramiden, GEO, NPS og reglerne for e-mailmarketing.</p>
-      <div class="chips"><span>Lasswell</span><span>Shannon &amp; Weaver</span><span>PESO</span><span>SEO/GEO</span><span>NPS</span><span>E-mail</span></div>
+      <p>Kommunikationsmodeller, PESO, SEO-pyramiden, GEO, NPS og regler for e-mailmarketing.</p>
+      <div class="chips"><span>Lasswell</span><span>Shannon & Weaver</span><span>PESO</span><span>SEO/GEO</span><span>NPS</span><span>E-mail</span></div>
       <span class="go">Spil</span>
     </a>
     <a class="game green" href="agile-lab/agile-lab.html">
       <span class="tag">Deliver · Agil udvikling</span>
-      <h4>Agile Lab</h4>
       <p>Scrum, user story mapping, INVEST og forskellen på vandfald og agil udvikling.</p>
       <div class="chips"><span>Agilt manifest</span><span>Scrum</span><span>User story map</span><span>INVEST</span></div>
       <span class="go">Spil</span>
@@ -284,7 +243,6 @@
   </main>
 </section>
 
-<!-- ================= SEKTION 2: SYSTEMLANDSKABER ================= -->
 <section id="systemer" aria-labelledby="systemer-title">
   <div class="section-head">
     <div class="eyebrow">Sektion 2 · 3 spil</div>
@@ -355,7 +313,7 @@
   <h3 class="block-title">Spil i Systemlandskaber</h3>
   <div class="grid">
     <a class="game lilac" href="data-model/data-model.html">
-      <span class="tag">Deliver · Data &amp; integration</span>
+      <span class="tag">Deliver · Data & integration</span>
       <h4>Data Model Lab</h4>
       <p>Frontend/backend, API, request/response, SQL/NoSQL og ER-modellen med entiteter, nøgler og N:M-relationer.</p>
       <div class="chips"><span>ER-model</span><span>API</span><span>HTTP(S)</span><span>SQL/NoSQL</span><span>JSON/XML</span><span>Dekonstruktion</span></div>
@@ -382,5 +340,20 @@
   Bygget fra studiematerialet · <a href="https://github.com/Victoriaronne/digicon-games">github.com/Victoriaronne/digicon-games</a> · Hostet på GitHub Pages
 </footer>
 </div>
+
+<script>
+  // Register service worker for PWA offline support
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/service-worker.js')
+        .then(registration => {
+          console.log('SW registered: ', registration);
+        })
+        .catch(registrationError => {
+          console.log('SW registration failed: ', registrationError);
+        });
+    });
+  }
+</script>
 </body>
 </html>
