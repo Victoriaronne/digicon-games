@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Growth Lab – Pirate Funnel, eksperimentkort og KPI'er</title>
+<style>
+  :root { --bg:#F6F2EB; --card:#FFFFFF; --gold:#C2A779; --gold-soft:#E1D4BD;
+          --green:#9BB0AF; --green-soft:#DFE6E5; --rose:#C5A0A0; --rose-soft:#F0E1E1;
+          --lilac:#AFA7BE; --lilac-soft:#E5E3EA; --text:#312A1E; --muted:#6B5C43;
+          --good:#3E5C59; --bad:#7A4A4A; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.42rem; text-align:center; margin-bottom:4px; }
+  .kicker { font-size:.62rem; font-weight:bold; letter-spacing:.16em; text-transform:uppercase;
+            color:var(--muted); margin-bottom:6px; text-align:center; }
+  p.intro { font-size:.84rem; text-align:center; max-width:38em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:560px; }
+  .hud { display:flex; justify-content:space-between; align-items:center;
+         font-size:.76rem; color:var(--muted); margin-bottom:5px; }
+  .bar { height:6px; background:#E7DFD2; border-radius:999px; overflow:hidden; margin-bottom:12px; }
+  .bar-fill { height:100%; width:0%; background:var(--green); transition:width .25s ease; }
+  .card { background:var(--card); border:1px solid var(--green); border-radius:14px;
+          padding:16px; margin-bottom:12px; }
+  .tag { display:inline-block; font-size:.62rem; font-weight:bold; letter-spacing:.09em;
+         text-transform:uppercase; padding:4px 8px; border-radius:999px;
+         background:var(--green-soft); color:var(--muted); margin-bottom:8px; }
+  h2 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; margin-bottom:8px; line-height:1.28; }
+  .situation { font-size:.85rem; line-height:1.5; margin-bottom:10px; }
+  #options { display:flex; flex-direction:column; gap:8px; }
+  .option { width:100%; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:.82rem;
+            line-height:1.35; padding:11px 12px; border-radius:10px; border:2px solid #DCE4E4;
+            background:#F8FAFA; color:var(--text); cursor:pointer; }
+  .option:hover:not(:disabled) { border-color:var(--green); }
+  .option:disabled { cursor:default; opacity:1; }
+  .option.correct { border-color:#6F8E8B; background:var(--green-soft); }
+  .option.wrong { border-color:var(--bad); background:var(--rose-soft); }
+  .feedback { margin-top:12px; padding:11px 12px; border-radius:10px; font-size:.8rem; line-height:1.45; }
+  .feedback.good { background:var(--green-soft); }
+  .feedback.bad { background:var(--rose-soft); }
+  .btn { display:inline-block; background:var(--green); color:#fff; border:none; padding:10px 18px;
+         border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:.84rem; font-weight:bold;
+         cursor:pointer; margin-top:10px; }
+  .btn:hover { filter:brightness(.96); }
+  .reward { background:var(--card); border:2px solid var(--green); border-radius:16px; padding:16px; margin-bottom:12px; }
+  .reward h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; text-align:center; margin-bottom:4px; }
+  .reward .sub { text-align:center; font-size:.75rem; color:var(--muted); line-height:1.4; margin-bottom:11px; }
+  .reward h4 { font-family:Georgia, "Times New Roman", serif; font-size:.9rem; margin:10px 0 5px; }
+  .funnel { display:flex; flex-direction:column; gap:4px; margin-bottom:8px; }
+  .fstep { display:flex; gap:8px; align-items:flex-start; background:#F8FAFA; border:1px solid #D5DEDE;
+           border-radius:8px; padding:7px 8px; }
+  .fstep .letter { flex:0 0 24px; width:24px; height:24px; border-radius:50%; background:var(--green);
+                   color:#fff; display:flex; align-items:center; justify-content:center; font-size:.72rem; font-weight:bold; }
+  .fstep b { display:block; font-size:.7rem; }
+  .fstep span { display:block; font-size:.62rem; line-height:1.36; color:var(--muted); }
+  .expcard { background:#FBF8F2; border:1px solid #D8CBB7; border-radius:10px; padding:9px; font-size:.66rem; line-height:1.45; }
+  .expcard b { display:block; font-size:.68rem; margin-bottom:2px; }
+  .expcard .field { display:block; margin-top:3px; }
+  .kpi { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:4px; }
+  .k { background:#F8FAFA; border:1px solid #D5DEDE; border-radius:8px; padding:6px 7px; font-size:.62rem; line-height:1.35; }
+  .k b { display:block; font-size:.66rem; }
+  .final-score { margin-top:10px; text-align:center; font-size:.8rem; font-weight:bold; }
+  .note { margin-top:9px; font-size:.68rem; color:var(--muted); line-height:1.48; border-top:1px dotted var(--green); padding-top:8px; }
+  .note b { color:var(--text); }
+  .center { text-align:center; }
+  @media (max-width:480px) { body { padding:12px; } .kpi { grid-template-columns:1fr; } .card, .reward { padding:13px; } }
+</style>
+</head>
+<body>
+<div class="kicker">CRO · Growth hacking</div>
+<h1>Growth Lab</h1>
+<p class="intro">Træn Pirate Funnel (AAARRR), experiment card og de vigtigste KPI'er for e-commerce. Målet er at finde det trin i tragten, hvor flest falder fra – og teste sig frem med små eksperimenter.</p>
+<div class="wrap">
+  <div class="hud">
+    <span id="roundInfo">Runde 1 / 10</span>
+    <span id="score">Point: 0</span>
+  </div>
+  <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+
+  <div class="card" id="scenario">
+    <span class="tag" id="catTag"></span>
+    <h2 id="title"></h2>
+    <p class="situation" id="situation"></p>
+    <div id="options"></div>
+    <div id="feedback" class="feedback" hidden>
+      <p id="feedbackText"></p>
+      <button id="next" class="btn" type="button" hidden>Næste runde →</button>
+    </div>
+  </div>
+
+  <div id="reward" class="reward" hidden>
+    <h3>Growth hacking – modellerne</h3>
+    <p class="sub">Pirate Funnel, experiment card og KPI'er.</p>
+    <h4>Pirate Funnel (AAARRR)</h4>
+    <div class="funnel">
+      <div class="fstep"><span class="letter">A</span><div><b>Awareness</b><span>Kender kunden dig? Kendskab og synlighed.</span></div></div>
+      <div class="fstep"><span class="letter">A</span><div><b>Acquisition</b><span>Får du kunden til at besøge dig? Trafik og kanaler.</span></div></div>
+      <div class="fstep"><span class="letter">A</span><div><b>Activation</b><span>Mærker kunden værdien (WOW-momentet)? Færre trin til WOW giver flere kunder.</span></div></div>
+      <div class="fstep"><span class="letter">R</span><div><b>Retention</b><span>Kommer kunden igen? Genkøb og loyalitet.</span></div></div>
+      <div class="fstep"><span class="letter">R</span><div><b>Revenue</b><span>Tjener du penge på kunden? Køb og ordreværdi.</span></div></div>
+      <div class="fstep"><span class="letter">R</span><div><b>Referral</b><span>Anbefaler kunden dig? Omtale og deling.</span></div></div>
+    </div>
+    <h4>Experiment card – skriv ned før testen</h4>
+    <div class="expcard">
+      <span class="field"><b>We believe that…</b>Tivoli har glemt noget efter besøget – fx en digital opsummering af dagens minder.</span>
+      <span class="field"><b>To verify that, we will…</b>A/B-teste en knap i appen, der gemmer forlystelsesfotos og dagens rute.</span>
+      <span class="field"><b>And measure… (OMTM)</b>Andel af gæster, der deler eller gemmer mindst ét foto inden for 24 timer.</span>
+      <span class="field"><b>We are right if…</b>Andelen stiger med mindst 10 %.</span>
+    </div>
+    <h4>KPI'er</h4>
+    <div class="kpi">
+      <div class="k"><b>CTR</b>Klik / visninger – hvor mange klikker på annoncen eller mailen?</div>
+      <div class="k"><b>Bounce rate</b>Andel, der forlader siden uden at gøre noget. Bør helst være under ca. 55 %.</div>
+      <div class="k"><b>Konverteringsrate</b>Ønskede handlinger / besøgende × 100.</div>
+      <div class="k"><b>AOV</b>Average Order Value – gennemsnitlig ordreværdi.</div>
+      <div class="k"><b>Abandonment rate</b>Andel, der forlader kurven uden at købe.</div>
+      <div class="k"><b>CAC</b>Customer Acquisition Cost – hvad det koster at få en ny kunde.</div>
+      <div class="k"><b>CLV</b>Customer Lifetime Value – kundens værdi over tid.</div>
+      <div class="k"><b>Churn</b>Andel af kunder, der stopper. Jo lavere, jo bedre.</div>
+    </div>
+    <p class="final-score" id="finalScore"></p>
+    <div class="center"><button type="button" class="btn" id="reset">Bland og start forfra</button></div>
+    <div class="note"><b>Testmetoder:</b> A/B-test (halvdelen ser version A, halvdelen B) og 5-second test (forstår folk på 5 sekunder, hvad siden tilbyder?).</div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    cat:"Pirate Funnel",
+    title:"Rækkefølgen i AAARRR",
+    situation:"Hvad står bogstaverne i Pirate Funnel for – i den rigtige rækkefølge?",
+    options:[
+      { text:"Awareness → Acquisition → Activation → Retention → Revenue → Referral", ok:true },
+      { text:"Acquisition → Awareness → Revenue → Retention → Activation → Referral", ok:false },
+      { text:"Awareness → Activation → Acquisition → Revenue → Retention → Referral", ok:false }
+    ],
+    explain:"Rækkefølgen kan dog ændres i praksis – i en webshop kommer Revenue typisk før Retention, fordi man køber, før man kommer igen. Det vigtigste er at finde det trin, hvor flest falder fra."
+  },
+  {
+    cat:"Activation",
+    title:"Hvad er WOW-momentet?",
+    situation:"Hvad mener man med activation og WOW-momentet i Pirate Funnel?",
+    options:[
+      { text:"Første gang kunden mærker værdien af produktet – spørg: Hvor mange trin er der til WOW?", ok:true },
+      { text:"Når kunden har set den første annonce", ok:false },
+      { text:"Når kunden har anbefalet dig til en ven", ok:false }
+    ],
+    explain:"Activation er det vigtigste begreb i tragten: Første gang kunden mærker værdien. Jo færre trin der er til WOW, jo flere kunder kommer igennem."
+  },
+  {
+    cat:"Konvertering",
+    title:"Soft eller hard conversion?",
+    situation:"Hvad er forskellen på en soft og en hard conversion?",
+    options:[
+      { text:"Soft er interesse (fx tilmelding til nyhedsbrev); hard er købsintention (fx lægge i kurven)", ok:true },
+      { text:"Soft er et køb; hard er et klik", ok:false },
+      { text:"Soft er kun for B2B; hard er kun for B2C", ok:false }
+    ],
+    explain:"Soft conversion er et tegn på interesse – tilmelding, download eller klik. Hard conversion er tættere på køb – fx at lægge i kurven eller gennemføre ordren."
+  },
+  {
+    cat:"Experiment card",
+    title:"Hvorfor skrive det ned før testen?",
+    situation:"Hvad er formålet med at udfylde et experiment card, inden eksperimentet starter?",
+    options:[
+      { text:"At skrive hypotese, test og succeskriterium ned på forhånd, så alle ved, hvad der testes, og hvornår det er en succes", ok:true },
+      { text:"At dokumentere resultatet bagefter, så man kan vælge den version, man bedst kan lide", ok:false },
+      { text:"At undgå at måle noget undervejs", ok:false }
+    ],
+    explain:"Experiment card tvinger teamet til at tænke klart: Vi believe that… To verify that, we will… And measure… We are right if… Det forhindrer efterrationalisering."
+  },
+  {
+    cat:"Experiment card",
+    title:"OMTM",
+    situation:"I experiment card'et står »And measure… (OMTM)«. Hvad betyder OMTM?",
+    options:[
+      { text:"One Metric That Matters – én måleværdi, der afgør, om eksperimentet lykkedes", ok:true },
+      { text:"Alle mulige tal, man kan måle", ok:false },
+      { text:"En oversigt over markedets trends", ok:false }
+    ],
+    explain:"OMTM står for One Metric That Matters. Vælg én vigtigst måleværdi for eksperimentet – ellers kan man altid finde et tal, der ser godt ud."
+  },
+  {
+    cat:"A/B-test",
+    title:"Den rigtige test",
+    situation:"Hvordan udfører man en retvisende A/B-test?",
+    options:[
+      { text:"Randomisér trafikken 50/50 mellem A og B, test én væsentlig ændring, og vent på nok data og statistisk sikkerhed", ok:true },
+      { text:"Skift alt på én gang og sammenlign med sidste uge", ok:false },
+      { text:"Kør variant B i én time, og vælg den, der ser bedst ud", ok:false }
+    ],
+    explain:"En A/B-test kræver randomisering, en klar hypotese, én væsentlig ændring ad gangen og nok data – ellers kan resultatet være tilfældigt."
+  },
+  {
+    cat:"KPI",
+    title:"CTR",
+    situation:"Hvad måler CTR?",
+    options:[
+      { text:"Hvor mange der klikker på en annonce eller en mail i forhold til, hvor mange der ser den", ok:true },
+      { text:"Hvor mange penge en kunde bruger i gennemsnit", ok:false },
+      { text:"Hvor mange kunder der stopper", ok:false }
+    ],
+    explain:"CTR = click-through rate = klik / visninger. Den bruges til at måle, om budskabet og kanalen fanger interessen."
+  },
+  {
+    cat:"KPI",
+    title:"AOV",
+    situation:"Hvad betyder AOV (Average Order Value)?",
+    options:[
+      { text:"Gennemsnitlig ordreværdi", ok:true },
+      { text:"Antal besøgende på siden", ok:false },
+      { text:"Prisen for et klik på en annonce", ok:false }
+    ],
+    explain:"AOV er gennemsnitlig ordreværdi. Up-salg og cross-salg er typiske måder at hæve AOV på."
+  },
+  {
+    cat:"KPI",
+    title:"CAC",
+    situation:"Hvad måler CAC (Customer Acquisition Cost)?",
+    options:[
+      { text:"Hvad det koster at få en ny kunde", ok:true },
+      { text:"Kundens værdi over hele forholdet", ok:false },
+      { text:"Hvor mange varer der er i kurven", ok:false }
+    ],
+    explain:"CAC er hvad det koster at få en ny kunde – typisk markedsføringsomkostninger divideret med antal nye kunder. CLV er kundens værdi over tid."
+  },
+  {
+    cat:"KPI",
+    title:"Churn",
+    situation:"Hvad betyder churn?",
+    options:[
+      { text:"Andelen af kunder, der stopper – jo lavere, jo bedre", ok:true },
+      { text:"Andelen af besøgende, der klikker på en annonce", ok:false },
+      { text:"Andelen af ordrer, der bliver returneret", ok:false }
+    ],
+    explain:"Churn er kunder, der stopper med at bruge dig. Jo lavere churn, jo bedre – og churn hænger tæt sammen med retention og loyalitet."
+  }
+];
+
+let order = [], idx = 0, score = 0, answered = false;
+const roundInfo = document.getElementById("roundInfo");
+const scoreEl = document.getElementById("score");
+const barFill = document.getElementById("barFill");
+const catTag = document.getElementById("catTag");
+const titleEl = document.getElementById("title");
+const situationEl = document.getElementById("situation");
+const optionsEl = document.getElementById("options");
+const feedbackEl = document.getElementById("feedback");
+const feedbackText = document.getElementById("feedbackText");
+const nextBtn = document.getElementById("next");
+const rewardEl = document.getElementById("reward");
+const finalScore = document.getElementById("finalScore");
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function start() {
+  order = shuffle(QUESTIONS.slice());
+  idx = 0; score = 0; answered = false;
+  rewardEl.hidden = true;
+  document.getElementById("scenario").hidden = false;
+  renderRound();
+}
+
+function renderRound() {
+  const q = order[idx];
+  answered = false;
+  roundInfo.textContent = "Runde " + (idx + 1) + " / " + order.length;
+  scoreEl.textContent = "Point: " + score;
+  barFill.style.width = (idx / order.length * 100) + "%";
+  catTag.textContent = q.cat;
+  titleEl.textContent = q.title;
+  situationEl.textContent = q.situation;
+  feedbackEl.hidden = true;
+  nextBtn.hidden = true;
+  feedbackEl.className = "feedback";
+  optionsEl.innerHTML = "";
+  q.options.forEach((o, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+    btn.textContent = o.text;
+    btn.dataset.ok = o.ok ? "1" : "0";
+    btn.addEventListener("click", () => choose(i));
+    optionsEl.appendChild(btn);
+  });
+}
+
+function choose(i) {
+  if (answered) return;
+  answered = true;
+  const q = order[idx];
+  const opts = Array.from(optionsEl.querySelectorAll(".option"));
+  opts.forEach((btn, j) => {
+    btn.disabled = true;
+    if (q.options[j].ok) btn.classList.add("correct");
+    if (j === i && !q.options[j].ok) btn.classList.add("wrong");
+  });
+  const ok = q.options[i].ok;
+  if (ok) score++;
+  scoreEl.textContent = "Point: " + score;
+  feedbackEl.hidden = false;
+  feedbackEl.className = "feedback " + (ok ? "good" : "bad");
+  feedbackText.textContent = (ok ? "✅ Rigtigt. " : "❌ Ikke helt. ") + q.explain;
+  nextBtn.hidden = false;
+  nextBtn.textContent = idx === order.length - 1 ? "Se modellerne →" : "Næste runde →";
+}
+
+nextBtn.addEventListener("click", () => {
+  if (idx === order.length - 1) finish();
+  else { idx++; renderRound(); }
+});
+
+function finish() {
+  document.getElementById("scenario").hidden = true;
+  rewardEl.hidden = false;
+  finalScore.textContent = "Din score: " + score + " / " + order.length;
+  barFill.style.width = "100%";
+  roundInfo.textContent = "Færdig";
+  rewardEl.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+document.getElementById("reset").addEventListener("click", start);
+start();
+</script>
+</body>
+</html>

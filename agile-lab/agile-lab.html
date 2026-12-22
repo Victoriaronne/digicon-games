@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agile Lab – Scrum, user stories og INVEST</title>
+<style>
+  :root { --bg:#F0F3F3; --card:#FFFFFF; --gold:#C2A779; --gold-soft:#E1D4BD;
+          --green:#9BB0AF; --green-soft:#DFE6E5; --rose:#C5A0A0; --rose-soft:#F0E1E1;
+          --lilac:#AFA7BE; --lilac-soft:#E5E3EA; --text:#272C2C; --muted:#556160;
+          --good:#3E5C59; --bad:#7A4A4A; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.4rem; text-align:center; margin-bottom:4px; }
+  .kicker { font-size:.62rem; font-weight:bold; letter-spacing:.16em; text-transform:uppercase;
+            color:var(--muted); margin-bottom:6px; text-align:center; }
+  p.intro { font-size:.84rem; text-align:center; max-width:38em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:580px; }
+  .hud { display:flex; justify-content:space-between; align-items:center; font-size:.76rem; color:var(--muted); margin-bottom:5px; }
+  .bar { height:6px; background:#DDE4E4; border-radius:999px; overflow:hidden; margin-bottom:12px; }
+  .bar-fill { height:100%; width:0%; background:var(--green); transition:width .25s ease; }
+  .card { background:var(--card); border:1px solid var(--green); border-radius:14px; padding:16px; margin-bottom:12px; }
+  .tag { display:inline-block; font-size:.62rem; font-weight:bold; letter-spacing:.09em; text-transform:uppercase;
+         padding:4px 8px; border-radius:999px; background:var(--green-soft); color:var(--muted); margin-bottom:8px; }
+  h2 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; margin-bottom:8px; line-height:1.28; }
+  .situation { font-size:.85rem; line-height:1.5; margin-bottom:10px; }
+  #options { display:flex; flex-direction:column; gap:8px; }
+  .option { width:100%; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:.82rem; line-height:1.35;
+            padding:11px 12px; border-radius:10px; border:2px solid #DCE4E4; background:#F8FAFA; color:var(--text); cursor:pointer; }
+  .option:hover:not(:disabled) { border-color:var(--green); }
+  .option:disabled { cursor:default; opacity:1; }
+  .option.correct { border-color:#6F8E8B; background:var(--green-soft); }
+  .option.wrong { border-color:var(--bad); background:var(--rose-soft); }
+  .feedback { margin-top:12px; padding:11px 12px; border-radius:10px; font-size:.8rem; line-height:1.45; }
+  .feedback.good { background:var(--green-soft); }
+  .feedback.bad { background:var(--rose-soft); }
+  .btn { display:inline-block; background:var(--green); color:#fff; border:none; padding:10px 18px; border-radius:999px;
+         font-family:Arial, Helvetica, sans-serif; font-size:.84rem; font-weight:bold; cursor:pointer; margin-top:10px; }
+  .btn:hover { filter:brightness(.96); }
+  .center { text-align:center; }
+  .reward { background:var(--card); border:2px solid var(--green); border-radius:16px; padding:16px; margin-bottom:12px; }
+  .reward h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; text-align:center; margin-bottom:4px; }
+  .reward .sub { text-align:center; font-size:.75rem; color:var(--muted); line-height:1.4; margin-bottom:11px; }
+  .reward h4 { font-family:Georgia, "Times New Roman", serif; font-size:.9rem; margin:11px 0 5px; }
+  .tree { display:flex; flex-direction:column; gap:5px; margin-bottom:8px; }
+  .tree div { background:#F8FAFA; border:1px solid #D5DEDE; border-radius:8px; padding:7px 8px; font-size:.65rem; line-height:1.36; }
+  .tree div:nth-child(1) { margin:0 24%; background:#DFE6E5; }
+  .tree div:nth-child(2) { margin:0 16%; }
+  .tree div:nth-child(3) { margin:0 8%; }
+  .tree b { display:block; font-size:.68rem; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .mini { background:#F8FAFA; border:1px solid #D5DEDE; border-radius:9px; padding:8px; }
+  .mini b { display:block; font-size:.7rem; margin-bottom:2px; }
+  .mini span { display:block; font-size:.62rem; line-height:1.36; color:var(--muted); }
+  .invest { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:4px; }
+  .invest span { background:#F8FAFA; border:1px solid #D5DEDE; border-radius:7px; padding:5px 7px; font-size:.62rem; line-height:1.33; }
+  .invest b { color:var(--text); }
+  .final-score { margin-top:10px; text-align:center; font-size:.8rem; font-weight:bold; }
+  .note { margin-top:9px; font-size:.68rem; color:var(--muted); line-height:1.48; border-top:1px dotted var(--green); padding-top:8px; }
+  .note b { color:var(--text); }
+  @media (max-width:480px) { body { padding:12px; } .grid2, .invest { grid-template-columns:1fr; } .card, .reward { padding:13px; } }
+</style>
+</head>
+<body>
+<div class="kicker">Deliver · Agil udvikling</div>
+<h1>Agile Lab</h1>
+<p class="intro">Træn Scrum, user story mapping, INVEST og forskellen på vandfald og agil udvikling – så du kan forklare, hvordan et koncept bliver til noget, udviklere kan bygge.</p>
+<div class="wrap">
+  <div class="hud"><span id="roundInfo">Runde 1 / 11</span><span id="score">Point: 0</span></div>
+  <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+
+  <div class="card" id="scenario">
+    <span class="tag" id="catTag"></span>
+    <h2 id="title"></h2>
+    <p class="situation" id="situation"></p>
+    <div id="options"></div>
+    <div id="feedback" class="feedback" hidden>
+      <p id="feedbackText"></p>
+      <button id="next" class="btn" type="button" hidden>Næste runde →</button>
+    </div>
+  </div>
+
+  <div id="reward" class="reward" hidden>
+    <h3>Agil udvikling – modellerne</h3>
+    <p class="sub">Fra det store mål til konkrete tasks – og fra vandfald til Scrum.</p>
+    <h4>User story mapping</h4>
+    <div class="tree">
+      <div><b>Theme</b>Det store mål for brugeren.</div>
+      <div><b>Epic</b>Et trin i rejsen – en større gruppe funktioner.</div>
+      <div><b>User story</b>En lille funktion, der giver værdi.</div>
+      <div><b>Task</b>Udviklerens konkrete opgave.</div>
+    </div>
+    <div class="note" style="margin-top:2px"><b>Story-format:</b> »Som [bruger] vil jeg [mål], så [grund].« Vælg ét punkt og bryd det helt ned – prøv ikke at bygge hele rejsen på én gang.</div>
+    <h4>INVEST – tjek om storyen er god</h4>
+    <div class="invest">
+      <span><b>I</b>ndependent – kan bygges for sig selv</span>
+      <span><b>N</b>egotiable – kan justeres</span>
+      <span><b>V</b>aluable – giver brugeren værdi</span>
+      <span><b>E</b>stimable – kan estimeres</span>
+      <span><b>S</b>mall – kan nås i én sprint</span>
+      <span><b>T</b>estable – har acceptkriterier</span>
+    </div>
+    <h4>Scrum og agilt</h4>
+    <div class="grid2">
+      <div class="mini"><b>Vandfald vs. agilt</b><span>Vandfald planlægger alt først og bygger bagefter – passer til enkle projekter. Agilt bygger lidt ad gangen og lærer undervejs; komplekse projekter kræver det.</span></div>
+      <div class="mini"><b>Scrum</b><span>Sprints på 2–4 uger. Backlog → sprint planning → daily stand-up → sprint review → retrospective. Product Owner prioriterer; Scrum Master faciliterer.</span></div>
+      <div class="mini"><b>Agile manifest – 4 værdier</b><span>Mennesker og samarbejde frem for processer og værktøjer · software, der virker, frem for lang dokumentation · samarbejde med kunden frem for kontraktforhandling · at reagere på forandring frem for at følge en plan.</span></div>
+      <div class="mini"><b>Rejsekort vs. story map</b><span>En journey map viser brugerens følelser og behov. En story map viser, hvad der skal bygges. P = findes i prototypen, M = mangler, T = teknik/jura/drift.</span></div>
+    </div>
+    <p class="final-score" id="finalScore"></p>
+    <div class="center"><button type="button" class="btn" id="reset">Bland og start forfra</button></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    cat:"Vandfald & agilt",
+    title:"Hvorfor agilt?",
+    situation:"Hvad er hovedforskellen på vandfaldsmetoden og agil udvikling?",
+    options:[
+      { text:"Vandfald planlægger alt først og bygger bagefter; agilt bygger lidt ad gangen og tilpasser sig undervejs", ok:true },
+      { text:"Vandfald bruger sprints; agilt bruger en fast kravspecifikation", ok:false },
+      { text:"De er ens – kun navnene er forskellige", ok:false }
+    ],
+    explain:"Vandfald passer til enkle projekter, hvor alt kan planlægges på forhånd. Komplekse IT-projekter ændrer sig undervejs – i gennemsnit går de 75 % over budget – så agil udvikling bygger lidt ad gangen, tester og lærer undervejs."
+  },
+  {
+    cat:"Agile manifest",
+    title:"De fire værdier",
+    situation:"Hvilken af følgende er en af værdierne i det agile manifest?",
+    options:[
+      { text:"Software, der virker, frem for lang dokumentation", ok:true },
+      { text:"Kontraktforhandling frem for samarbejde med kunden", ok:false },
+      { text:"At følge planen uanset hvad der sker", ok:false }
+    ],
+    explain:"Det agile manifest har fire værdier: mennesker og samarbejde frem for processer og værktøjer; software, der virker, frem for lang dokumentation; samarbejde med kunden frem for kontraktforhandling; at reagere på forandring frem for at følge en plan."
+  },
+  {
+    cat:"Scrum",
+    title:"Scrum-rollerne",
+    situation:"Hvem har ansvaret for at prioritere backloggen i Scrum?",
+    options:[
+      { text:"Product Owner", ok:true },
+      { text:"Scrum Master", ok:false },
+      { text:"Hele udviklingsteamet uden en fast ejer", ok:false }
+    ],
+    explain:"Product Owner prioriterer backloggen og sikrer, at teamet bygger det mest værdifulde først. Scrum Master faciliterer processen og fjerner forhindringer. Udviklingsteamet bygger selv – og estimerer opgaverne."
+  },
+  {
+    cat:"Scrum",
+    title:"Scrum-forløbet",
+    situation:"Hvilken rækkefølge passer til Scrum?",
+    options:[
+      { text:"Backlog → sprint planning → daily stand-up → sprint review → retrospective", ok:true },
+      { text:"Sprint review → backlog → retrospective → sprint planning", ok:false },
+      { text:"Daily stand-up → sprint planning → sprint review → backlog", ok:false }
+    ],
+    explain:"Arbejdet deles i sprints på 2–4 uger. Man starter med backloggen, planlægger sprinten, mødes til daglig stand-up, viser resultatet til sprint review og slutter med retrospective, hvor man ser på, hvad der gik godt og skidt."
+  },
+  {
+    cat:"User story map",
+    title:"Hierarkiet",
+    situation:"Hvad er den rigtige rækkefølge fra det store mål til den konkrete opgave?",
+    options:[
+      { text:"Theme → Epic → User story → Task", ok:true },
+      { text:"Task → User story → Epic → Theme", ok:false },
+      { text:"Epic → Theme → Task → User story", ok:false }
+    ],
+    explain:"Theme er det store mål. Det deles i nogle få epics (trin i rejsen), hver epic i user stories (små funktioner), og hver user story i tasks (konkrete opgaver, udviklerne kan bygge)."
+  },
+  {
+    cat:"User story",
+    title:"Det rigtige format",
+    situation:"Hvilken sætning er en korrekt user story for TripTrapCraft?",
+    options:[
+      { text:"»Som forælder vil jeg se mit barns navn på stolen, før jeg køber, så jeg er tryg ved valget.«", ok:true },
+      { text:"»Vi skal bygge en live-visning i React med en database.«", ok:false },
+      { text:"»Kunden skal kunne købe en stol.«", ok:false }
+    ],
+    explain:"En user story skrives: »Som [bruger] vil jeg [mål], så [grund].« Den beskriver værdien for brugeren – ikke den tekniske løsning. Acceptkriteriet kan være: navnet vises live på billedet af stolen, mens man skriver."
+  },
+  {
+    cat:"User story map",
+    title:"Story map eller journey map?",
+    situation:"Hvad er forskellen på en journey map og en story map?",
+    options:[
+      { text:"En journey map viser brugerens følelser og behov; en story map viser, hvad der skal bygges", ok:true },
+      { text:"En journey map er for udviklere; en story map er for kunder", ok:false },
+      { text:"De er to navne for det samme kort", ok:false }
+    ],
+    explain:"Journey map beskriver brugerens oplevelse – følelser, behov og touchpoints. Story map beskriver leverancerne: hvad der skal bygges, organiseret efter brugerens rejse."
+  },
+  {
+    cat:"INVEST",
+    title:"Hvad står INVEST for?",
+    situation:"Hvad er et godt user story-tjek ifølge INVEST?",
+    options:[
+      { text:"Independent, Negotiable, Valuable, Estimable, Small, Testable", ok:true },
+      { text:"Interessant, Ny, Vigtig, Effektiv, Smart, Testet", ok:false },
+      { text:"Integreret, Numerisk, Valideret, Estimeret, Sikker, Tidsbestemt", ok:false }
+    ],
+    explain:"INVEST er en tjekliste: Er storyen uafhængig? Kan den forhandles? Giver den værdi? Kan den estimeres? Er den lille nok til én sprint? Kan den testes ud fra acceptkriterier?"
+  },
+  {
+    cat:"INVEST",
+    title:"Acceptkriterier",
+    situation:"Hvorfor skal en user story have acceptkriterier?",
+    options:[
+      { text:"Så alle ved, hvornår historien er færdig og kan testes – det er T'et i INVEST", ok:true },
+      { text:"For at gøre historien så teknisk som muligt", ok:false },
+      { text:"For at undgå at tale med brugerne", ok:false }
+    ],
+    explain:"Acceptkriterier er konkrete, testbare betingelser – fx »navnet vises live på billedet, mens man skriver«. De gør Testable muligt og skaber fælles forståelse af, hvornår opgaven er løst."
+  },
+  {
+    cat:"User story map",
+    title:"P, M eller T?",
+    situation:"I TripTrapCraft-casen markerede Gina funktioner med P, M og T. Hvad betyder T?",
+    options:[
+      { text:"Teknik, jura eller drift – usynlige ting som backend, leverandøraftaler og GDPR", ok:true },
+      { text:"Test – alle funktioner, der allerede virker", ok:false },
+      { text:"Tilvalg – funktioner, kunden kan købe ekstra", ok:false }
+    ],
+    explain:"P = findes i prototypen, M = mangler i prototypen, T = teknik, jura eller drift, som brugeren ikke ser på skærmen – fx billedlagring, vejrdata, tilladelser og GDPR. De usynlige ting bliver ofte glemt og gør projekter dyrere."
+  },
+  {
+    cat:"User story map",
+    title:"Hvor meget skal nedbrydes?",
+    situation:"Skal man lave en story map for hele kunderejsen på én gang?",
+    options:[
+      { text:"Nej – vælg ét vigtigt punkt og bryd det helt ned i user stories og tasks", ok:true },
+      { text:"Ja – alle funktioner for hele rejsen skal nedbrydes, før man må bygge noget", ok:false },
+      { text:"Nej – man skal kun lave én user story og bygge den færdig", ok:false }
+    ],
+    explain:"Man skal ikke lave hele rejsen. Vælg ét punkt, bryd det ned til user stories og tasks, så udviklerne kan bygge det – og tag de næste punkter i takt med, at I lærer."
+  }
+];
+
+let order = [], idx = 0, score = 0, answered = false;
+const roundInfo = document.getElementById("roundInfo");
+const scoreEl = document.getElementById("score");
+const barFill = document.getElementById("barFill");
+const catTag = document.getElementById("catTag");
+const titleEl = document.getElementById("title");
+const situationEl = document.getElementById("situation");
+const optionsEl = document.getElementById("options");
+const feedbackEl = document.getElementById("feedback");
+const feedbackText = document.getElementById("feedbackText");
+const nextBtn = document.getElementById("next");
+const rewardEl = document.getElementById("reward");
+const finalScore = document.getElementById("finalScore");
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function start() {
+  order = shuffle(QUESTIONS.slice());
+  idx = 0; score = 0; answered = false;
+  rewardEl.hidden = true;
+  document.getElementById("scenario").hidden = false;
+  renderRound();
+}
+
+function renderRound() {
+  const q = order[idx];
+  answered = false;
+  roundInfo.textContent = "Runde " + (idx + 1) + " / " + order.length;
+  scoreEl.textContent = "Point: " + score;
+  barFill.style.width = (idx / order.length * 100) + "%";
+  catTag.textContent = q.cat;
+  titleEl.textContent = q.title;
+  situationEl.textContent = q.situation;
+  feedbackEl.hidden = true;
+  nextBtn.hidden = true;
+  feedbackEl.className = "feedback";
+  optionsEl.innerHTML = "";
+  q.options.forEach((o, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+    btn.textContent = o.text;
+    btn.dataset.ok = o.ok ? "1" : "0";
+    btn.addEventListener("click", () => choose(i));
+    optionsEl.appendChild(btn);
+  });
+}
+
+function choose(i) {
+  if (answered) return;
+  answered = true;
+  const q = order[idx];
+  const opts = Array.from(optionsEl.querySelectorAll(".option"));
+  opts.forEach((btn, j) => {
+    btn.disabled = true;
+    if (q.options[j].ok) btn.classList.add("correct");
+    if (j === i && !q.options[j].ok) btn.classList.add("wrong");
+  });
+  const ok = q.options[i].ok;
+  if (ok) score++;
+  scoreEl.textContent = "Point: " + score;
+  feedbackEl.hidden = false;
+  feedbackEl.className = "feedback " + (ok ? "good" : "bad");
+  feedbackText.textContent = (ok ? "✅ Rigtigt. " : "❌ Ikke helt. ") + q.explain;
+  nextBtn.hidden = false;
+  nextBtn.textContent = idx === order.length - 1 ? "Se modellerne →" : "Næste runde →";
+}
+
+nextBtn.addEventListener("click", () => {
+  if (idx === order.length - 1) finish();
+  else { idx++; renderRound(); }
+});
+
+function finish() {
+  document.getElementById("scenario").hidden = true;
+  rewardEl.hidden = false;
+  finalScore.textContent = "Din score: " + score + " / " + order.length;
+  barFill.style.width = "100%";
+  roundInfo.textContent = "Færdig";
+  rewardEl.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+document.getElementById("reset").addEventListener("click", start);
+start();
+</script>
+</body>
+</html>
