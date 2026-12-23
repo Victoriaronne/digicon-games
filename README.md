@@ -43,6 +43,15 @@ Alle spil er selvstændige HTML-filer uden build step og virker på telefon (tap
 
 Sæt GitHub Pages til branch `main` og `/` (root). Forsiden er top-level `index.html`, som linker til spillene i underfolderne.
 
+## PWA / installer som app (virker offline)
+
+Siden er en progressiv webapp: `manifest.json` + `service-worker.js` i rodmappen. Alle spil precaches ved første besøg, så de virker offline bagefter. Sider hentes altid frisk fra netværket, når der er forbindelse (network-first), og ikoner opdateres i baggrunden (stale-while-revalidate) – så man behøver ikke geninstallere for at få nye versioner.
+
+- **Android (Chrome, fx Google Pixel):** menu (⋮) → **Installér app** / **Føj til startskærm**.
+- **iPhone (Safari):** Del-knappen → **Føj til startskærm**.
+
+Alle stier i `manifest.json`, `service-worker.js` og `index.html` er relative, så appen virker under GitHub Pages-stien (`/digicon-games/`), på et custom domæne og lokalt.
+
 ## ghcr
 
 Siderne er statiske. De kan pakkes i et lille nginx-image og pushes til fx `ghcr.io/Victoriaronne/digicon-games/<spil>:latest`, eller hostes direkte fra GitHub Pages.

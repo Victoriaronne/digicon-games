@@ -1,13 +1,17 @@
-successfully downloaded text file (SHA: 43a9688979c1e0eee4a7e1b629424e70248465ec)
-successfully downloaded text file (SHA: 753d3110e0b3f769fc56e7fb541f8ba769730712)
 <!DOCTYPE html>
 <html lang="da">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#F6F2EB">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Digicon Games">
 <title>Digicon Games – modeller, teorier og systemlandskaber</title>
 <style>
   :root {
@@ -390,13 +394,18 @@ successfully downloaded text file (SHA: 753d3110e0b3f769fc56e7fb541f8ba769730712
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/service-worker.js')
+      navigator.serviceWorker.register('service-worker.js', { scope: './', updateViaCache: 'none' })
         .then(registration => {
-          console.log("SW registered: ", registration);
+          registration.update().catch(() => {});
         })
-        .catch(registrationError => {
-          console.log("SW registration failed: ", registrationError);
-        });
+        .catch(() => {});
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        navigator.serviceWorker.getRegistration()
+          .then(r => { if (r) r.update().catch(() => {}); })
+          .catch(() => {});
+      }
     });
   }
 </script></body>
