@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model Quiz – spørgsmål til alle modeller</title>
+<style>
+  :root { --bg:#F6F2EB; --card:#FFFFFF; --gold:#C2A779; --gold-soft:#E1D4BD;
+          --green:#9BB0AF; --green-soft:#DFE6E5; --rose:#C5A0A0; --rose-soft:#F0E1E1;
+          --lilac:#AFA7BE; --lilac-soft:#E5E3EA; --text:#312A1E; --muted:#6B5C43;
+          --good:#3E5C59; --bad:#7A4A4A; --line:#D8CBB7; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.4rem; text-align:center; margin-bottom:4px; }
+  .kicker { font-size:.62rem; font-weight:bold; letter-spacing:.16em; text-transform:uppercase;
+            color:var(--muted); margin-bottom:6px; text-align:center; }
+  p.intro { font-size:.84rem; text-align:center; max-width:38em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:620px; }
+  .panel { background:var(--card); border:2px solid var(--gold); border-radius:16px; padding:16px; margin-bottom:12px; }
+  .panel h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.05rem; text-align:center; margin-bottom:4px; }
+  .panel .sub { text-align:center; font-size:.75rem; color:var(--muted); line-height:1.4; margin-bottom:12px; }
+  .field-label { display:block; font-size:.68rem; font-weight:bold; letter-spacing:.08em; text-transform:uppercase;
+                 color:var(--muted); margin-bottom:6px; }
+  select#modelSelect { width:100%; min-height:48px; font-family:Arial, Helvetica, sans-serif; font-size:.9rem;
+                       padding:10px 12px; border:1.5px solid var(--gold); border-radius:10px;
+                       background:#fff; color:var(--text); }
+  select#modelSelect:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+  .round-info { font-size:.78rem; color:var(--muted); text-align:center; margin-top:8px; }
+  .hud { display:flex; justify-content:space-between; align-items:center;
+         font-size:.76rem; color:var(--muted); margin-bottom:5px; }
+  .bar { height:6px; background:#E7DFD2; border-radius:999px; overflow:hidden; margin-bottom:12px; }
+  .bar-fill { height:100%; width:0%; background:var(--gold); transition:width .25s ease; }
+  .qtag { display:inline-block; font-size:.66rem; font-weight:bold; letter-spacing:.06em; text-transform:uppercase;
+          background:var(--gold-soft); color:var(--muted); border-radius:999px; padding:4px 10px; margin-bottom:8px; }
+  #questionText { font-family:Georgia, "Times New Roman", serif; font-size:1.02rem; line-height:1.45; margin-bottom:12px; }
+  .options { display:flex; flex-direction:column; gap:8px; }
+  .option { width:100%; text-align:left; min-height:52px; background:var(--card); border:2px solid #DED2C0;
+            border-radius:12px; padding:12px 14px; font-family:Arial, Helvetica, sans-serif;
+            font-size:.86rem; line-height:1.45; color:var(--text); cursor:pointer;
+            transition:border-color .15s, background .15s; -webkit-tap-highlight-color:transparent; }
+  .option:hover, .option:focus-visible { border-color:var(--gold); }
+  .option:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+  .option.correct { border-color:#6F8E8B; background:var(--green-soft); font-weight:bold; }
+  .option.wrong { border-color:#A97E7E; background:var(--rose-soft); }
+  .options.answered .option:not(.correct):not(.wrong) { opacity:.55; }
+  .option:disabled { cursor:default; }
+  .feedback { margin-top:12px; padding:12px; border-radius:12px; font-size:.82rem; line-height:1.5; }
+  .feedback.good { background:var(--green-soft); }
+  .feedback.bad { background:var(--rose-soft); }
+  .feedback b { display:block; margin-bottom:3px; }
+  .btn { display:inline-block; background:var(--gold); color:#fff; border:none; padding:12px 20px;
+         border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:.88rem; font-weight:bold;
+         cursor:pointer; margin-top:12px; min-height:48px; }
+  .btn:hover { filter:brightness(.96); }
+  .btn:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+  .btn.ghost { background:#fff; color:var(--text); border:1.5px solid var(--gold); }
+  .center { text-align:center; }
+  .btn-row { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .final-score { font-family:Georgia, "Times New Roman", serif; font-size:1.7rem; text-align:center; margin:6px 0 2px; }
+  .final-msg { text-align:center; font-size:.82rem; color:var(--muted); margin-bottom:6px; }
+  .review-item { border-top:1px dotted var(--gold); padding:10px 0; font-size:.8rem; line-height:1.45; }
+  .review-item:first-child { border-top:none; }
+  .review-q { font-weight:bold; margin-bottom:3px; }
+  .review-a-wrong { color:var(--bad); }
+  .review-a-right { color:var(--good); font-weight:bold; }
+  .review-e { color:var(--muted); margin-top:3px; }
+  .note { margin-top:9px; font-size:.68rem; color:var(--muted); line-height:1.48; border-top:1px dotted var(--gold); padding-top:8px; }
+  .note b { color:var(--text); }
+  @media (max-width:480px) {
+    body { padding:12px; }
+    .panel { padding:12px; }
+    #questionText { font-size:.98rem; }
+  }
+</style>
+<style>
+  .dg-back { position:fixed; top:calc(8px + env(safe-area-inset-top, 0px)); left:calc(8px + env(safe-area-inset-left, 0px)); z-index:999; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:10px 16px 10px 12px; border-radius:999px; background:rgba(246,242,235,.94); border:1.5px solid #C2A779; color:#312A1E; font:600 14px/1 Arial, Helvetica, sans-serif; text-decoration:none; box-shadow:0 2px 8px rgba(49,42,30,.14); -webkit-tap-highlight-color:transparent; transition:background-color .15s ease, transform .15s ease; }
+  .dg-back:hover { background:#EFE6D7; }
+  .dg-back:active { transform:scale(.97); }
+  .dg-back:focus-visible { outline:3px solid #312A1E; outline-offset:2px; }
+  .dg-back svg { flex:0 0 auto; }
+  body { padding-top:64px; }
+  @media (prefers-reduced-motion: reduce) { .dg-back { transition:none; } .dg-back:active { transform:none; } }
+</style>
+</head>
+<body>
+<a class="dg-back" href="../index.html" aria-label="Tilbage til forsiden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Forside</a>
+<div class="kicker">Quiz · Alle modeller</div>
+<h1>Model Quiz</h1>
+<p class="intro">Multiple choice om modellerne fra pensum. Vælg én model – eller kør en blandet runde med alle.</p>
+<div class="wrap">
+
+  <div class="panel" id="startPanel">
+    <h3>Vælg model</h3>
+    <p class="sub">Træn én model ad gangen – eller alle på én gang.</p>
+    <label class="field-label" for="modelSelect">Model</label>
+    <select id="modelSelect" aria-describedby="roundInfo"></select>
+    <div class="round-info" id="roundInfo"></div>
+    <div class="center"><button type="button" class="btn" id="startBtn">Start quiz</button></div>
+  </div>
+
+  <div id="quizPanel" hidden>
+    <div class="hud"><span id="progressText"></span><span id="scoreText"></span></div>
+    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+    <span class="qtag" id="qTag"></span>
+    <div id="questionText"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback" aria-live="polite" hidden>
+      <b id="fbTitle"></b><span id="fbText"></span>
+    </div>
+    <div class="center"><button type="button" class="btn" id="nextBtn" hidden>Næste spørgsmål</button></div>
+  </div>
+
+  <div class="panel" id="resultPanel" hidden>
+    <h3>Resultat</h3>
+    <div class="final-score" id="finalScore"></div>
+    <p class="final-msg" id="finalMsg"></p>
+    <div id="reviewList"></div>
+    <div class="btn-row">
+      <button type="button" class="btn" id="retryBtn">Prøv igen</button>
+      <button type="button" class="btn ghost" id="changeBtn">Skift model</button>
+    </div>
+  </div>
+
+  <div class="note">Teori: Spørgsmålene bygger på studiematerialet (Digital Værdiskabelse, CRO &amp; Growth Hacking, Digital Integration og valgfaget AI). Hvert spørgsmål viser, hvilken model det handler om – brug forklaringen til at se, hvorfor svaret er rigtigt.</div>
+</div>
+
+<script>
+const MODELS = [
+  { id:"bmc", name:"BMC – Business Model Canvas" },
+  { id:"vpc", name:"VPC – Value Proposition Canvas" },
+  { id:"smuk", name:"SMUK" },
+  { id:"stp", name:"STP" },
+  { id:"segmentering", name:"Segmenteringskriterier" },
+  { id:"rfm", name:"RFM-modellen" },
+  { id:"disc", name:"DISC & OCEAN" },
+  { id:"swot", name:"SWOT" },
+  { id:"pestel", name:"PESTEL & situationsanalyse" },
+  { id:"dvf", name:"DVF – Desirable · Viable · Feasible" },
+  { id:"benchmark", name:"Benchmark" },
+  { id:"positionering", name:"Positionering & positioneringskort" },
+  { id:"eco", name:"ECO-modellen & kunderejsen" },
+  { id:"kobemotiver", name:"De 4 købemotiver" },
+  { id:"dickbasu", name:"Dick & Basus loyalitetsmodel" },
+  { id:"jtbd", name:"Jobs to be done" },
+  { id:"touchpoints", name:"Touchpoints" },
+  { id:"cro", name:"CRO & konverteringsrate" },
+  { id:"basics4", name:"4 Basics" },
+  { id:"kpi", name:"KPI'er for e-commerce" },
+  { id:"trust", name:"TRUST" },
+  { id:"cialdini", name:"Cialdini & dark patterns" },
+  { id:"pirate", name:"Pirate Funnel & experiment card" },
+  { id:"golden", name:"Golden Circle" },
+  { id:"vaerditrappe", name:"Værditrappen" },
+  { id:"imagetrekant", name:"Imagetrekanten" },
+  { id:"aaker", name:"Aakers brandidentitet" },
+  { id:"storybrand", name:"StoryBrand (SB7)" },
+  { id:"tegnlaere", name:"Tegnlære" },
+  { id:"lasswell", name:"Lasswells formel" },
+  { id:"shannon", name:"Shannon & Weaver" },
+  { id:"peso", name:"PESO-modellen" },
+  { id:"promotion", name:"Promotion mix, SOM & SOV" },
+  { id:"seo", name:"SEO-pyramiden & GEO" },
+  { id:"nps", name:"NPS" },
+  { id:"email", name:"Marketing automation & e-mail" },
+  { id:"aikollega", name:"AI-kollegaen" },
+  { id:"personalisering", name:"Personalisering & omnichannel" },
+  { id:"dd", name:"Double Diamond" },
+  { id:"blueprint", name:"Servicedesign & service blueprint" },
+  { id:"flowcharts", name:"Flowcharts, sitemap & wireframe" },
+  { id:"interessent", name:"Interessentmatrix" },
+  { id:"scrum", name:"Scrum & agil udvikling" },
+  { id:"userstory", name:"User story mapping & INVEST" },
+  { id:"aivalgfag", name:"AI i designprocessen (valgfag)" }
+];
+const modelName = id => (MODELS.find(m => m.id === id) || {}).name || id;
+const QUESTIONS = [
+// pestel — PESTEL & situationsanalyse
+{m:"pestel",q:"Flere forældre vil have personlige ting til barnet – og flere køber online. Hvilke PESTEL-faktorer er det?",a:["Politisk og økonomisk","Kun miljømæssig","Social og teknologisk","Lovgivning og politisk"],c:2,e:"Sociale trends handler om, hvad folk ønsker og hvordan de lever – fx ønsket om personlige ting. Teknologisk handler om, at flere køber online. PESTEL er de store udefrakommende trends, virksomheden ikke selv kan styre."},
+{m:"pestel",q:"Hvad er forskellen på PESTEL og SWOT?",a:["De er det samme – blot to navne","PESTEL ser på virksomhedens interne styrker; SWOT på makrotrends","PESTEL ser på udefrakommende makrotrends; SWOT samler virksomhedens interne og eksterne faktorer","SWOT handler kun om produktet; PESTEL kun om prisen"],c:2,e:"PESTEL er en bred scanning af omverdenen: politisk, økonomisk, social, teknologisk, miljø og lovgivning. SWOT opsummerer, hvad det betyder for virksomheden: styrker og svagheder internt, muligheder og trusler eksternt."},
+{m:"pestel",q:"Hvilken af disse hører IKKE til i PESTEL?",a:["Politisk","Økonomisk","Lovgivning (Legal)","Mikrotrends fra sociale medier"],c:3,e:"PESTEL er: Politisk, Økonomisk, Social, Teknologisk, Miljø og Lovgivning. Mikrotrends (forbruger-, medie- og teknologitrends) hører til situationsanalysen, men er ikke en PESTEL-faktor."},
+{m:"pestel",q:"Hvorfor kan virksomheden ikke selv styre PESTEL-faktorerne?",a:["Fordi de er store trends i omverdenen, som virksomheden må forholde sig til","Fordi de er interne faktorer i virksomheden","Fordi kun konkurrenterne påvirkes af dem","Fordi kunderne alene bestemmer dem"],c:0,e:"PESTEL beskriver makrotrends i omverdenen. Virksomheden kan ikke styre dem, men situationsanalysen bruger dem til at forstå, hvor virksomheden står, og hvad der kantrue eller styrke den."},
+{m:"pestel",q:"Hvad er rækkefølgen i den strategiske proces (4 trin)?",a:["Konceptudvikling → situationsanalyse → roadmap → strategi","Situationsanalyse → strategi → konceptudvikling → roadmap","Roadmap → konceptudvikling → strategi → situationsanalyse","Strategi → roadmap → situationsanalyse → konceptudvikling"],c:1,e:"Først forstår du situationen (situationsanalyse med bl.a. PESTEL og SWOT), så vælger du retning (strategi), så finder du på løsningen (konceptudvikling), og til sidst planlægger du, hvordan og hvornår det skal ske (roadmap med KPI'er, budget og tidsplan)."},
+// dvf — Desirable · Viable · Feasible
+{m:"dvf",q:"Brugerne elsker konceptet, og det kan bygges med den teknologi, teamet har. Men prisen bliver 4.000 kr. for en stol, og ingen vil betale – det løber ikke rundt. Hvilken cirkel er svagest?",a:["Desirable – vil brugerne have det?","Feasible – kan det bygges teknisk?","Alle tre er lige svage","Viable – kan det tjene penge?"],c:3,e:"Desirable handler om, hvorvidt brugerne vil have det. Feasible handler om, hvorvidt det teknisk kan bygges. Viable handler om, hvorvidt forretningen kan tjene penge. Et godt koncept skal være alle tre ting på én gang – innovationen ligger i overlappet."},
+{m:"dvf",q:"I et innovationsprojekt taler man om Hipster, Hacker og Hustler. Hvilken rolle passer til cirklen »Feasible«?",a:["Hipster – design og brugeroplevelse","Hustler – forretning","Hacker – teknologi","Ingen af dem – rollerne hører ikke til DVF"],c:2,e:"Hipster står for design og UX og dermed det desirable. Hacker står for teknologi og det feasible. Hustler står for forretning og det viable."},
+{m:"dvf",q:"Når DVF bruges som test på en udfyldt BMC, hvilken del af canvaset svarer Desirability til?",a:["Bunden: indtægter minus omkostninger","Venstre side: det, vi kan lave","Midten: selve værditilbuddet alene","Højre side: kundesiden"],c:3,e:"I materialets BMC-test: Desirability = højre side (vil kunderne have det?), Feasibility = venstre side (kan vi lave det?), Viability = bunden (indtægter minus omkostninger – kan det betale sig?)."},
+{m:"dvf",q:"Hvor ligger innovationen i DVF-modellen?",a:["I den største af de tre cirkler","Kun i Desirable, fordi brugerne er vigtigst","I overlappet, hvor alle tre cirkler mødes","Kun i Viable, fordi penge er vigtigst"],c:2,e:"Innovationen ligger i midten/overlappet: et godt koncept skal være både ønsket (desirable), muligt at bygge (feasible) og rentabelt (viable) på samme tid."},
+// interessent — Interessentmatrix
+{m:"interessent",q:"Varemærkeejeren bag Trip Trap har stor magt over, om samarbejdet kan lade sig gøre – men har lav interesse i det daglige projekt. Hvordan skal interessenten håndteres i matrixen (magt × interesse)?",a:["Arbejd tæt med dem i den daglige drift","Hold dem tilfredse – de skal ikke overraskes eller generes","Hold dem informeret med lange nyhedsbreve","Ignorer dem, til de får interesse"],c:1,e:"Høj magt og lav interesse: hold dem tilfredse. Høj magt og høj interesse kræver tæt samarbejde. Lav magt og høj interesse holdes informeret. Lav magt og lav interesse holder man øje med."},
+{m:"interessent",q:"Hvem er typisk TripTrapCrafts vigtigste interessenter – og hvorfor?",a:["Kun pressen, fordi omtale er gratis","Forældrene som kunder og leverandøren af stolene – begge høj magt og høj interesse","Kun leverandøren, fordi produktionen er flaskehalsen","Ingen – alle interessenter er lige vigtige"],c:1,e:"Forældrene er både betalere og brugere, og uden deres køb findes forretningen ikke. Leverandøren har magt over produktion og levering. Begge skal have en konkret kommunikationsplan: hvem, hvad, hvornår og hvordan."},
+{m:"interessent",q:"En brugergruppe har stor interesse i projektet, men ingen magt. Hvad gør Mendelow-matrixen med den gruppe?",a:["Hold dem informeret","Arbejd tæt sammen med dem hver dag","Hold dem tilfredse uden at orientere","Hold øje med dem på afstand"],c:0,e:"Lav magt × høj interesse: hold dem informeret. De kan ikke stoppe projektet, men deres støtte og input er værdifulde – fx brugere i en brugerundersøgelse."},
+{m:"interessent",q:"Hvad er første trin i interessentanalysen?",a:["Lav kommunikationsplanen","Prioritér alle i matrixen","Analysér, hvad de vil og frygter","Lav en liste: hvem betaler, bruger, leverer, påvirkes eller kan modarbejde"],c:3,e:"Processen: 1) lav en liste over interessenter, 2) prioritér i matrixen (magt × interesse), 3) analysér i dybden (hvad vil de, hvad frygter de, hvad kan de give?), 4) kommunikationsplan: hvem, hvad, hvornår og hvordan. Huskereglen: er du i tvivl, så tag dem med – dem man glemmer, bliver ofte modstandere."},
+// positionering — Positionering, positioneringskort & USP/ESP
+{m:"positionering",q:"Teamet vil lave et positioneringskort med akserne »pris« og »kvalitet«, fordi det er nemt at forklare. Hvad er det bedste råd?",a:["Vælg akser ud fra kundens behov – undgå kun pris og kvalitet, hvor alle ender på samme diagonal","Brug altid kun pris og kvalitet, fordi det er objektivt","Vælg de akser, hvor virksomheden allerede er bedst, så figuren ser godt ud","Vælg akserne tilfældigt, så kortet bliver overraskende"],c:0,e:"Akserne skal vise det, kunden faktisk bekymrer sig om, og som adskiller alternativerne. Pris × kvalitet samler ofte alle på en diagonal og skjuler hulrummet. Positionen skal være vigtig, unik, troværdig, klar og svær at kopiere."},
+{m:"positionering",q:"Hvad er forskellen på USP og ESP i positioneringen?",a:["USP er en følelse; ESP er en rabatkode","De betyder det samme","USP er en rationel grund til at vælge dig; ESP er en følelsesmæssig grund","USP handler om pris; ESP handler om kundeservice"],c:2,e:"USP (Unique Selling Proposition) er det unikke, rationelle argument – fx barnets navn og eget design på stolen. ESP (Emotional Selling Proposition) rammer følelsen – fx »en stol, der er barnets egen«."},
+{m:"positionering",q:"Positionering er …?",a:["Dit logo, dine farver og din tone","Den plads, du vil have i kundens hoved i forhold til konkurrenterne","Den pris, du sætter på produktet","Kun dine USP'er skrevet på hjemmesiden"],c:1,e:"Positionering er den plads, virksomheden vil have i kundens hoved i forhold til konkurrenterne. Huskereglen fra undervisningen: positionering er kortet, branding giver farverne."},
+{m:"positionering",q:"Hvilken liste beskriver en god position?",a:["Billig, hurtig, stor og kendt","Enkel, personlig, dyr og ny","Vigtig for kunden, unik, troværdig, klar og svær at kopiere","Målbar, intern, stabil og offentlig"],c:2,e:"En god position skal være vigtig for kunden, unik, troværdig, klar og svær at kopiere. Mangler ét af punkterne, falder positionen som argument."},
+{m:"positionering",q:"Hvad viser et tomt hul i positioneringskortet?",a:["At markedet er mættet, og kampe skal vindes på pris","At akserne er valgt forkert","En position, som kunderne værdsætter, men som ingen konkurrent endnu indtager","At virksomheden skal droppe positionering"],c:2,e:"Når du sætter dig selv og konkurrenterne ind på akser, kunden bekymrer sig om, kan du se et tomt hul: en værdsat position, ingen endnu ejer. Det er der, konceptet skal placeres."},
+// eco — ECO-modellen & kunderejsen
+{m:"eco",q:"Hvorfor passer en klassisk tragt dårligt til TripTrapCrafts kunderejse?",a:["Fordi målgruppen aldrig søger på nettet","Fordi kunderejsen er et økosystem, hvor folk hopper frem og tilbage og bruger andres erfaringer – ikke en lige linje","Fordi en tragt kun virker for B2B","Fordi kunder kun køber i butikker"],c:1,e:"ECO-modellen (OMD, 2014) viser rejsen som et økosystem med fem faser: Out of market, Initial, Research, Køb og Oplevelse/loyalitet. Folk søger, læser anmeldelser, spørger venner og vender tilbage. 44 % bruger andres erfaringer."},
+{m:"eco",q:"Hvilken fase og hvilket medie hører sammen i ECO-modellen?",a:["Out of market: pull – folk søger selv efter produktet","Købsfasen: kun TV-reklamer","Initialfasen: pull via prissammenligning","Researchfasen: pull – Google, website, prissammenligning og anmeldelser"],c:3,e:"Out of market og initial er push-prægede (brandet skal huskes; 75 % søger ikke selv i starten). I researchfasen bliver det pull: kunden søger aktivt, googler, sammenligner og læser anmeldelser. Købet sker i webshop eller butik."},
+{m:"eco",q:"Hvilken rækkefølge har ECO-modellens fem faser?",a:["Initial → Out of market → Køb → Research → Oplevelse og loyalitet","Out of market → Initial → Research → Køb → Oplevelse og loyalitet","Out of market → Research → Initial → Oplevelse og loyalitet → Køb","Køb → Research → Initial → Out of market → Oplevelse og loyalitet"],c:1,e:"Faserne er: Out of market (tænker ikke på køb), Initial (behov opstår), Research (undersøger aktivt), Køb (beslutningen træffes) og Oplevelse og loyalitet (bruger og deler). I praksis hopper kunderne frem og tilbage mellem dem."},
+{m:"eco",q:"Hvad betyder »fælles hukommelse« i ECO-modellen?",a:["At virksomheden skal huske alle kunder i CRM'et","At kundernes oplevelser og anmeldelser bliver research for den næste kunde","At alle kunder husker deres første køb","At systemerne deler data med hinanden"],c:1,e:"44 % bruger andres erfaringer (fx anmeldelser). Derfor er loyalitetsfasen – hvor kunden deler sin oplevelse – også researchfasen for den næste kunde. Det er økosystemet: anmeldelsen fra én kunde arbejder videre hos en anden."},
+// kobemotiver — De 4 købemotiver
+{m:"kobemotiver",q:"En forælder køber en personlig stol med barnets navn, fordi den er unik – og fordi den er et godt alternativ til den originale højstol. Hvilke købemotiver rammer det?",a:["Kun Veblen (dyrt for status)","Kun bandwagon (alle andre har den)","Snob (noget unikt, som få har) og thrifty (en god handel)","Ingen – det er et funktionskøb"],c:2,e:"De fire købemotiver: Veblen (køber dyrt for at vise status), Bandwagon (køber fordi alle andre har det), Snob (køber fordi få har det – noget unikt) og Thrifty (vil gøre en god handel). Den personlige stol rammer snob – og lidt thrifty som billigere alternativ."},
+{m:"kobemotiver",q:"En kunde køber bevidst et eksklusivt ur til 80.000 kr., fordi det signalerer succes. Hvilket købemotiv driver købet?",a:["Thrifty","Veblen","Snob","Bandwagon"],c:1,e:"Veblen-motivet: man køber dyrt for at vise status – fx et Rolex. Prisen er en del af signalet, ikke en ulempe."},
+{m:"kobemotiver",q:"Hvilket købemotiv får en kunde til at vælge en 'limited edition', som kun få ejer?",a:["Bandwagon","Thrifty","Veblen alene","Snob"],c:3,e:"Snob-motivet: man køber, fordi få har det – det unikke og eksklusive. Modsat bandwagon, hvor man køber, fordi alle andre har det."},
+{m:"kobemotiver",q:"»Alle mine venner har den nye model, så den vil jeg også have.« Hvilket købemotiv er det?",a:["Thrifty","Bandwagon","Snob","Veblen"],c:1,e:"Bandwagon: man køber, fordi alle andre har det. Modsætningen er snob, hvor det omvendt er attraktivt, at få har det."},
+// swot — SWOT-analysen
+{m:"swot",q:"Hvordan opbygges SWOT-matrixen?",a:["To akser: internt/eksternt × positivt/negativt – styrker og svagheder er interne, muligheder og trusler er eksterne","Kun eksterne faktorer i fire bokse","Fire felter efter pris, kvalitet, service og hastighed","Udefrakommende trends i seks felter"],c:0,e:"SWOT: Styrker (interne, positive) og Svagheder (interne, negative) – det virksomheden selv er. Muligheder (eksterne, positive) og Trusler (eksterne, negative) – det omverdenen byder eller truer. PESTEL leverer input til muligheder og trusler."},
+{m:"swot",q:"»Ukendt brand og få rigtige produktbilleder (de er lavet med AI).« Hvilken SWOT-boks er det – og hvorfor?",a:["Mulighed – ekstern og positiv","Trussel – ekstern og negativ","Styrke – intern og positiv","Svaghed – intern og negativ"],c:3,e:"Det er virksomhedens egen tilstand (intern) og en ulempe (negativ) – altså en svaghed. Materialets TripTrapCraft-eksempel nævner netop ukendt brand og få rigtige produktbilleder som svaghed mod styrken »personligt og unikt«."},
+{m:"swot",q:"Inflation får transportomkostningerne til at stige for alle i branchen. Hvilken SWOT-boks?",a:["Svaghed – intern og negativ","Trussel – ekstern og negativ","Styrke – intern og positiv","Mulighed – ekstern og positiv"],c:1,e:"Omkostningsstigninger udefra er eksterne og negative – en trussel. Samme logik som PESTELs økonomiske faktor: virksomheden kan ikke selv styre den, men skal forholde sig til den i situationsanalysen."},
+{m:"swot",q:"Hvad er SWOT's rolle i situationsanalysen – efter PESTEL og BMC?",a:["Den erstatter PESTEL og BMC helt","Den samler indsigterne: internt fra virksomheden (BMC) og eksternt fra omverdenen (fx PESTEL) til styrker, svagheder, muligheder og trusler, som strategien bygger på","Den er kun til regnskabsbrug","Den måler kundetilfredshed alene"],c:1,e:"Situationsanalysen undersøger virksomheden (BMC/værditilbud), omverdenen (PESTEL) og kunderne. SWOT samler det til virksomhedens interne styrker/svagheder og eksterne muligheder/trusler – grundlaget for strategi og koncept."},
+// dickbasu — Dick & Basus loyalitetsmodel
+{m:"dickbasu",q:"Dick & Basus matrix har to akser. Hvilke?",a:["Pris × kvalitet","Købsadfærd (genkøb) × relation/følelser (holdning)","Trafik × salg","Magt × interesse"],c:1,e:"Ægte loyalitet kræver begge: høj købsadfærd og stærke følelser. Høj købsadfærd uden følelser er pseudo-loyalitet (vane); høje følelser uden køb er skjult loyalitet; lav på begge er ingen loyalitet. At købe igen er ikke det samme som at være loyal."},
+{m:"dickbasu",q:"En kunde køber igen og igen – men skifter øjeblikkeligt, hvis en konkurrent er 100 kr. billigere. Ingen følelse for brandet. Hvilken type er det i materialets Dick & Basu?",a:["Ægte loyalitet","Skjult loyalitet","Pseudo-loyalitet – kaldt »falsk loyalitet« i nogle materialer","Ingen loyalitet"],c:2,e:"Pseudo-loyalitet: høj købsadfærd, svage følelser – genkøb af vane eller pris, ikke af loyalitet. I spillet her på siden hed den »falsk loyalitet«; materialets navn er pseudo-loyalitet."},
+{m:"dickbasu",q:"Efter købet af en stol er familien glade for den, men har intet behov lige nu og køber ikke igen – før tilbehøret passer til barnets næste alder. Hvilken type er de ifølge materialet?",a:["Ægte loyalitet","Skjult loyalitet – kaldt »latent loyalitet« i nogle materialer","Pseudo-loyalitet","Ingen loyalitet"],c:1,e:"Skjult loyalitet: høje følelser, lav (nuværende) købsadfærd – de kan lide dig, men køber ikke lige nu. Dem skal man få til at anbefale jer til andre forældre, indtil behovet melder sig igen (tilbehør, næste barn, gave)."},
+{m:"dickbasu",q:"Hvad adskiller ægte loyalitet fra pseudo-loyalitet?",a:["Ingenting – begge køber igen","Ægte loyalitet har både høj købsadfærd og stærke følelser; pseudo har kun adfærden (vane/tilbud)","Ægte loyalitet kræver tilbud hver gang","Pseudo-loyalitet er stærkere, fordi den er billigere"],c:1,e:"Ægte loyalitet (»sand loyalitet« i spil-varianten) = høj på begge akser: de køber igen OG føler sig bundet til brandet – de anbefaler jer og klager i stedet for at gå. Pseudo-loyalitet skifter ved et bedre tilbud."},
+// jtbd — Jobs to be done
+{m:"jtbd",q:"Hvad betyder »job« i Jobs to be done (JTBD)?",a:["Et job som ansættelse i virksomheden","Det, kunden prøver at få gjort – opgaven bag købet, fx at finde en stol der passer til barnet og familien","En stillingsopslagstekst","Kundens indkomstjob"],c:1,e:"JTBD ser på kundens job: hvad prøver kunden at få gjort? Jobs opdeles i funktionelle, emotionelle og sociale – samme typer som i Value Proposition Canvas. Pointen er at forstå jobbet før løsningen."},
+{m:"jtbd",q:"»At finde en passende børnestol og tilbehør uden at skulle vælge mellem standardfarver.« Hvilken jobtype er det?",a:["Et socialt job","Et emotionelt job","Et funktionelt job","Slet ikke et job – det er en demografisk profil"],c:2,e:"Det funktionelle job er den praktiske opgave, der skal løses. Det sociale job handler om at se godt ud og få status (fx at stolen passer ind i familiens indretning), og det emotionelle om følelser (tryghed, hyggelig oplevelse ved måltiderne)."},
+{m:"jtbd",q:"»At stolen passer ind i familiens indretning og signalerer, at vi er en familie med omtanke.« Hvilken jobtype?",a:["Funktionelt job","Socialt job","Emotionelt job","Økonomisk job"],c:1,e:"Det sociale job handler om, hvordan kunden vil opfattes af andre – at se godt ud og få status. Det emotionelle job handler om følelser som tryghed og glæde ved måltiderne."},
+{m:"jtbd",q:"Hvorfor er JTBD nyttig i forhold til kun at se på demografiske segmenter?",a:["Den erstatter demografisk segmentering helt","Den handler kun om kundens alder og indkomst","Den forklarer, hvad kunden vil opnå – og hvorfor samme bruger kan have forskellige jobs i forskellige situationer, fx funktionelle, emotionelle og sociale på én gang","Den måler kun kundetilfredshed efter købet"],c:2,e:"To mennesker i samme demografiske gruppe kan have helt forskellige jobs. JTBD (Christensen) opdeler jobbet i funktionelle, emotionelle og sociale dele – det er dem, værditilbuddet skal ramme for at skabe fit i VPC."},
+// touchpoints — Touchpoints (Før · Under · Efter)
+{m:"touchpoints",q:"Touchpoint-tjekket deler kundens møder med virksomheden i tre faser. Hvilke?",a:["Køb · Betaling · Levering","Før · Under · Efter besøget","Awareness · Acquisition · Activation","Klik · Kurv · Kasse"],c:1,e:"Touchpoints opdeles i Før (før besøget/købet, fx research og anmeldelser), Under (oplevelsen i haven/på sitet) og Efter (minder, deling og genbesøg). Efter-fasen er ofte den mest oversete."},
+{m:"touchpoints",q:"En families anmeldelse på Trustpilot før deres besøg – hvor hører den touchpoint til?",a:["Under-fasen","Efter-fasen","Før-fasen – den påvirker research og valg før købet","Ingen fase – anmeldelser er ikke touchpoints"],c:2,e:"Før-fasen dækker det, der sker, før kunden køber/besøger – herunder andres erfaringer og anmeldelser, som også er ECO-modellens researchfase. Alle steder, kunden møder virksomheden, er touchpoints."},
+{m:"touchpoints",q:"»Familien deler fotos fra dagen og kommer igen året efter.« Hvilken fase – og hvorfor er den vigtig?",a:["Før-fasen – den skaber kendskab","Under-fasen – selve besøget","Efter-fasen – minder, deling og genbesøg; delingen bliver samtidig research for andre","Ingen fase – efter købet er kunden færdig"],c:2,e:"Efter-fasen er minder, deling og genbesøg. Den er mest oversete, men afgørende: delte fotos og anmeldelser bliver research for næste kunde (ECO-modellens fælles hukommelse) og grundlag for genkøb af tilbehør."},
+{m:"touchpoints",q:"Alle de steder, kunden møder virksomheden, kaldes touchpoints. Hvad gælder for dem ifølge materialet?",a:["De styres altid af virksomheden selv","Nogle styrer virksomheden selv (fx website), andre ikke (fx en veninde eller Trustpilot)","De findes kun online","De ligger kun efter købet"],c:1,e:"Touchpoints er alle steder, kunden møder dig. Nogle kan du styre (website, mail), andre ikke (veninder, anmeldelser på Trustpilot). I servicedesign leder man efter touchpoints, pain points og opportunity spaces i brugerrejsen før, under og efter."},
+// dd — Double Diamond (incl. AI-augmented DD & Stingray)
+{m:"dd",q:"Hvilke fire faser har Double Diamond – og hvad sker der i hver diamant?",a:["Discover → Define → Develop → Deliver: første diamant åbner problemet og lukker det, anden åbner løsningen og leverer den","Define → Discover → Deliver → Develop","Problem → Produkt → Prototype → Produktion","Analyse → Strategi → Koncept → Roadmap"],c:0,e:"Double Diamond (Design Council) har to diamanter: Discover (åbn op og undersøg problemet, divergens) og Define (læs ned til det rigtige problem, konvergens), derefter Develop (åbn op med mange løsninger) og Deliver (prøv af og lever den valgte løsning)."},
+{m:"dd",q:"Hvilken metode hører primært til Define-fasen?",a:["Brainstorm og Crazy 8s","Affinity mapping, personas og How Might We (HMW) – find den vigtigste indsigt","Prototyper og brugertest","Desk research og observation i marken"],c:1,e:"Define handler om at finde den vigtigste indsigt: affinity mapping, personas, brugerrejse og How Might We-spørgsmål. Discover bruger desk research, interviews, observation og spørgeskema; Develop brainstorm og Crazy 8s; Deliver prototype, MVP og tests."},
+{m:"dd",q:"Hvad er forskellen på Bouscherys AI-augmented Double Diamond og Stingray-modellen?",a:["De er identiske","AI-augmented beholder DD og bruger AI til at gøre rummene større; Stingray erstatter Discover med »Train«, hvor AI fodres med data, så teknik og økonomi tjekkes fra start","Stingray dropper Deliver; augmented dropper Discover","Augmented bruger kun mennesker; Stingray kun AI"],c:1,e:"Materialets to AI-bud: Bouschery m.fl. (AI-augmented DD) beholder de fire faser men bruger AI til at finde flere forbindelser og idéer, så rummene bliver større. Stingrays (Board of Innovation) erstatter Discover med Train – fodr AI med kunde-/markeddata og tjek teknik og økonomi tidligt for hurtigere testbare koncepter."},
+{m:"dd",q:"Hvad er design fixation-faren, når AI bruges i Double Diamond?",a:["At AI bliver langsommere end mennesker","At man hænger fast i AI's første forslag i stedet for at tænke selv, når idéer bliver lette at få","At prototyper bliver for flotte","At der kommer for mange brugere til interviews"],c:1,e:"Når det bliver let at få idéer, risikerer man design fixation: at hænge fast i AI's første forslag. Modgiften i materialet er »hurtig retning, langsom dybde« (Wevo): brug AI til retning, men tid på rigtige mennesker i dybden – fx rigtige forældre i Discover."},
+{m:"dd",q:"I TripTrapCraft-eksemplet: AI klynger anmeldelser og quizsvar. Hvilken fase er det – og passer det med materialets råd?",a:["Discover – tal med rigtige forældre er kernen; klyngning af data hører til Define","Deliver – AI laver A/B-varianter af produktsider","Develop – AI laver produktbilleder i nye farver","Det er forkert – AI må aldrig bruges i DD"],c:0,e:"Materialets eksempel: Discover = tal med rigtige forældre (AI ved ikke, hvad der foregår ved jeres spisebord). Define = AI klynger anmeldelser og quizsvar. Develop = AI laver produktbilleder. Deliver = AI laver A/B-varianter af tekster og mails."},
+// blueprint — Servicedesign & service blueprint
+{m:"blueprint",q:"Hvilken rækkefølge har banerne i en service blueprint (oppefra og ned)?",a:["Backstage → Frontstage → Kunde → Beviser → Support","Support → Backstage → Frontstage → Teknologi → Kunde → Beviser","Beviser → Kundens handlinger → Frontstage → Teknologi → Backstage → Support processes","Kunde → Support → Beviser → Backstage → Frontstage"],c:2,e:"Banerne oppefra: Beviser (evidence), Kundens handlinger, [Line of interaction], Frontstage, Teknologi, [Line of visibility], Backstage, [Line of internal interaction], Support processes. Kunden ser kun det øverste – resten foregår bag scenen."},
+{m:"blueprint",q:"Hvad betyder line of visibility i en service blueprint?",a:["At alle pile skal pege fremad","Alt under linjen kan kunden ikke se – det foregår backstage","At beviserne står øverst","At frontstage altid er vigtigst"],c:1,e:"Linjen mellem Teknologi og Backstage hedder line of visibility: alt under den kan kunden ikke se. Over den: line of interaction (hvor kunden møder virksomheden), under backstage: line of internal interaction mod supportprocesserne."},
+{m:"blueprint",q:"En ordrebekræftelse og levering gør kerneydelsen (flyvningen/stolen) mulig. Hvilken ydelsestype er det i servicedesign?",a:["Kerneydelse","Supporterende ydelse","Faciliterende ydelse","Bevis (evidence)"],c:2,e:"Tre ydelsestyper: kerneydelse (det, kunden køber – flyvningen, stolen med barnets navn), faciliterende (gør kernen mulig – meddelelser, boarding, ordrebekræftelse, levering) og supporterende (giver ekstra værdi – wifi, FAQ, tilbehør)."},
+{m:"blueprint",q:"Hvad er forskellen på as-is og to-be blueprints?",a:["As-is viser hvordan det er i dag, så man kan finde fejl; to-be viser, hvordan det skal være, og bruges som plan","To-be er kun til markedsføring","As-is handler kun om teknologi","De betyder det samme"],c:0,e:"As-is kortlægger den nuværende service, så fejl og pain points findes. To-be viser den ønskede fremtidige service og bruges som plan. Regler: pile peger aldrig baglæns, og man starter med ét touchpoint og arbejder nedad."},
+{m:"blueprint",q:"TripTrapCrafts kritiske punkt er backstage ved bestillingen: er navnet stavet rigtigt, før stolen produceres? Hvorfor er det kritisk netop der?",a:["Fordi backstage aldrig må have fejl","Fordi en personlig stol ikke kan returneres – en fejl før produktion koster dyrt og opstår bag synlighedslinjen","Fordi kunden selv skriver navnet forkert med vilje","Fordi supportprocesser ikke findes ved bestilling"],c:1,e:"Det kritiske punkt er backstage-kontrollen af navnet før produktion. En personlig stol kan ikke returneres, så en fejl her – usynlig for kunden indtil levering – koster dyrt. Det er et klassisk pain point i blueprintet."},
+// flowcharts — Flowcharts, sitemap & wireframe
+{m:"flowcharts",q:"Hvilken form har beslutningssymbolet i et flowchart – og hvad betyder det?",a:["Oval – hvor processen begynder og slutter","Rektangel – en handling","Rombe – et ja/nej-spørgsmål, der deler flowet","Parallelogram – data ind eller ud"],c:2,e:"Symbolerne: start/stop er en oval, proces er et rektangel (en handling), beslutning er en rombe (ja/nej-spørgsmål, der deler flowet), pil viser rækkefølge, input/output er et parallelogram, og foruddefineret proces er et rektangel med streger i siderne."},
+{m:"flowcharts",q:"I et flowchart står »Betal via betalingsudbyder« i et rektangel med streger i siderne. Hvad betyder symbolet?",a:["En beslutning om betaling","Foruddefineret proces – henviser til et andet, eksisterende flowchart","Input/output af penge","Start på en ny proces uden slut"],c:1,e:"Foruddefineret proces henviser til et andet flowchart, der beskriver delprocessen i dybden – her betalingsudbyderens eget flow. Man deler store processer op, så hver del kan udvikles og forstås for sig."},
+{m:"flowcharts",q:"Hvilken af de tre tegninger viser sidernes hierarki (som et slægtstræ)?",a:["Flowchart","Wireframe","Sitemap","Ingen af dem – kun flowchartet viser struktur"],c:2,e:"Sitemap viser sidernes hierarki. Flowchart viser en proces over tid fra start til slut (med beslutninger). Wireframe viser indholdet på én skærm, før den designes. De tre blandes let sammen – spørg, om det er struktur, proces eller skærm."},
+{m:"flowcharts",q:"»Send billet på mail til kunden« – hvilket symbol bruges i flowchartet til den handling?",a:["Oval (start/stop)","Parallelogram (input/output – data ud)","Rombe (beslutning)","Rektangel med streger (foruddefineret proces)"],c:1,e:"Input/output tegnes som et parallelogram: data ind eller ud. At sende billetten på mail er data ud til kunden. En handling generelt er et rektangel (proces), og et ja/nej-valg er en rombe."},
+// personalisering — Personalisering & omnichannel
+{m:"personalisering",q:"Hvilke tre grader af brugerdata skelner personalisering mellem i materialet?",a:["Ukendt bruger (kun placering/enhed) · Tilbagevendende bruger (klik og visninger kendes) · Identificeret bruger (man kender fx alder og tidligere køb)","Anonym · Kendt · Berømt","Mobil · Tablet · Desktop","Ny · Gammel · Loyal"],c:0,e:"Graderne: 1) ukendt bruger – du ved kun, hvor de er, og hvilken enhed de bruger, 2) tilbagevendende bruger – du kender deres klik og visninger, 3) identificeret bruger – du kender dem (alder, tidligere køb). Datakæden samles bl.a. i en CDP."},
+{m:"personalisering",q:"Hvad er Merkles proces for personalisering (5 D'er)?",a:["Discover → Define → Design → Deliver → Drive (test, mål, lær)","Data → Display → Discount → Delivery → Done","Design → Develop → Deploy → Debug → Delete","Define → Deliver → Destroy → Duplicate → Divide"],c:0,e:"Merkles proces: Discover → Define → Design → Deliver → Drive, hvor Drive er test, mål, lær. Rådet er at starte småt: vælg én adfærd, én målgruppe og ét sted på siden."},
+{m:"personalisering",q:"Hvad betyder omnichannel?",a:["At kanalerne holdes helt adskilte","At alle kanaler har samme logo","At kanalerne smelter sammen til én oplevelse: online, butik, sociale medier og app hænger sammen for kunden","At virksomheden kun bruger én kanal"],c:2,e:"Omnichannel betyder, at kanalerne smelter sammen til én oplevelse på tværs af online, butik, sociale medier og app – i modsætning til multichannel, hvor kanalerne er adskilte siloer. Trends som shopatainment og agentic commerce bygger ovenpå."},
+{m:"personalisering",q:"Hvornår går personalisering for langt ifølge materialet?",a:["Aldrig – mere data er altid bedre","Når den skader tilliden – fx for tidligt mersalg eller forkert budget – eller afslører for meget, som da Target forudsagde en kundes graviditet ud fra hendes køb","Når den bruger identificerede brugerdata","Når den vises på mobilen"],c:1,e:"Advarslen er todelt: dårlig personalisering skader tilliden (32 % forlader et brand, de elsker, efter bare én dårlig oplevelse), og den kan gå for langt som i Target-casen, hvor graviditet blev forudsagt af købsdata."},
+// aivalgfag — AI i designprocessen (valgfag)
+{m:"aivalgfag",q:"Hvad er »jagged frontier« (den takkede grænse) hos Mollick?",a:["At AI er god til alt undtagen tal","At grænsen for, hvad AI er god og dårlig til, er ujævn og uklar – nogle opgaver klarer AI glimrende, andre overraskende dårligt","At teknologien udvikler sig i spring hvert år","At grænsen mellem mennesker og robotter er ved at forsvinde"],c:1,e:"Jagged frontier: AI er rigtig god til nogle opgaver og overraskende dårlig til andre, og grænsen er uklar. Derfor kræver det metakognition – at tænke over din egen tænkning – at finde ud af, hvor AI hjælper dig."},
+{m:"aivalgfag",q:"Sortering af AI-opgaver: Valget af målgruppe og beslutningen om at mærke AI-billeder »Lavet med AI« hører i kassen …?",a:["Automatiseret","Delegeret","Kun mig – etik, værdier og læring må AI ikke tage over","Det er ikke en AI-opgave og kan ikke sorteres"],c:2,e:"Tre kasser: Kun mig (du skal selv lære noget, eller det handler om etik og værdier – fx målgruppevalg og AI-mærkning), Delegeret (AI laver udkast, du retter og godkender – fx produktbilleder) og Automatiseret (opgaven er så enkel og ensartet, at AI næsten aldrig fejler)."},
+{m:"aivalgfag",q:"Hvad er forskellen på at arbejde som kentaur og som cyborg sammen med AI (Mollick)?",a:["Som kentaur deler man arbejdet tydeligt (du idé, AI tekst); som cyborg er man vævet sammen i en løbende vekselvirkning","Kentaur er kun til tekst; cyborg kun til billeder","De betyder det samme","Kentaur er mennesket der rider; cyborg er robotten alene"],c:0,e:"Kentauren deler arbejdet tydeligt: du laver idéen, AI skriver teksten. Cyborgen er vævet sammen med AI: du skriver en sætning, AI foreslår den næste, du retter – og sådan fortsætter I. Ingen er bedst; det afhænger af opgaven."},
+{m:"aivalgfag",q:"Microsofts taksonomi over, hvad folk bruger AI til: Creation, Information og …?",a:["Advice – AI'en forbedrer og guider (fx »gør denne mail mere empatisk«)","Automation","Entertainment","Administration"],c:0,e:"De tre typer er Creation (skaber noget nyt, fx et produktbillede), Information (søger, opsummerer, analyserer) og Advice (forbedrer og guider). Lee m.fl. viste, at jo mere man stoler på AI, jo mindre tænker man selv kritisk."},
+{m:"aivalgfag",q:"Hvad er agentløkken hos en AI-agent – i modsætning til et workflow?",a:["Skriv prompt → vent → kopiér svar","Den kigger på situationen (opfat), beslutter hvad den skal gøre (beslut), handler – og kigger igen (handl i løkke); et workflow følger derimod faste trin","En chatbot, der svarer én gang","En søgemaskine med filtre"],c:1,e:"En agent får et mål og løser selv opgaven i flere trin: opfat → beslut → handl, i en løkke. Et workflow følger faste trin, mens agenten selv vælger trinene. Charles Taylors kritik: kun mennesker spørger, om målet er det værd."},
+{m:"aivalgfag",q:"Hvad er den korrekte brug af syntetiske brugere (AI-personaer) ifølge materialet?",a:["Erstat rigtige interviews med AI-svar","Brug dem til forberedelse – test interviewguide og hypoteser – og valider altid mod rigtige brugere; aldrig som eneste empiri","Brug dem som billig erstatning for brugertest","Undgå dem altid – de er ulovlige"],c:1,e:"Syntetiske brugere er AI, der spiller en persona. Kapania m.fl. fandt, at svarene lignede rigtige historier, men manglede dybde og ofte bare gentog personaen. Korrekt brug: forberedelse af guide og hypoteser – aldrig erstatning for rigtige brugere."},
+{m:"aivalgfag",q:"En landingsside med AI-billeder og en »forudbestil«-knap – før der produceres noget – er i trappen pretotype → POC → prototype → MVP et eksempel på …?",a:["MVP – den færdige shop med få designs","Pretotype – billigste test af, om efterspørgslen overhovedet findes","Proof of concept – kan teknikken holde til daglig brug?","En færdig prototype"],c:1,e:"Trappen tester det billigste spørgsmål først: pretotype (landingside med forudbestil-knap før produktion – findes der efterspørgsel?), proof of concept (holder navnet/motivet til daglig brug?), prototype (prøv indretningen af) og MVP (WooCommerce-shop med få designs og navnestolen)."},
+// golden — Golden Circle
+{m:"golden",q:"Golden Circle starter indefra og ud. Hvilken rækkefølge kommunikerer de stærkeste brands i?",a:["What → How → Why","How → What → Why","Why → How → What","What → Why → How"],c:2,e:"De fleste fortæller, hvad de sælger. Stærke brands starter med hvorfor de findes – formålet – derefter hvordan de gør det, og til sidst hvad de laver."},
+{m:"golden",q:"Hvilken sætning er et reelt Why – og ikke et What eller et resultat? »Vi sælger billetter og forlystelser« / »Vi tjener penge« / »Vi skaber fælles glæde og magi for hele familien«",a:["Vi sælger billetter og forlystelser","Vi skaber fælles glæde og magi for hele familien","Vi tjener penge til at drive haven","Vi har opnået høj kundetilfredshed"],c:1,e:"Why er formålet eller troen bag virksomheden. At tjene penge eller have høj tilfredshed er resultater, ikke et why. What er det, I konkret sælger – billetter og forlystelser."},
+{m:"golden",q:"Hvad dækker »How« i Golden Circle?",a:["Produkterne og priserne","Det særlige ved måden, I gør det på","Kundernes alder og indkomst","Konkurrenternes strategier"],c:1,e:"How er det særlige ved måden, I gør det på – forskellen i jeres tilgang. What er produkterne. Why er formålet bag."},
+{m:"golden",q:"Hvorfor starter stærke brands med Why?",a:["Fordi folk primært køber det, virksomheden laver (what)","Fordi kunder med en følelsesmæssig forbindelse til brandet er mere end dobbelt så værdifulde som kunder, der kun er tilfredse","Fordi Why er billigst at producere","Fordi How og What er ulovlige at kommunikere"],c:1,e:"Sinek: folk køber ikke det, du laver, men hvorfor du laver det. Kunder med en følelsesmæssig forbindelse til brandet er ifølge undervisningen mere end dobbelt så værdifulde som kunder, der kun er tilfredse."},
+// vaerditrappe — Værditrappen
+{m:"vaerditrappe",q:"Hvilket budskab ligger øverst på Værditrappen – tættest på identitet og værdier?",a:["»Vi har 29 forlystelser og et nyt show hver sæson«","»En del af Københavns identitet – en tradition, vi deler på tværs af generationer«","»Følelsen af jul, når lysene tændes i haven«","»Åbent alle dage kl. 11–23«"],c:1,e:"Nederst taler du om produktets funktion, midt om følelser, og øverst om identitet og værdier, du deler med kunden. Jo højere på trappen, jo stærkere bliver båndet – og jo sværere er du at udskifte."},
+{m:"vaerditrappe",q:"Hvordan hænger USP og ESP sammen med Værditrappen?",a:["Nederst konkurrerer du med ESP'er (følelser), øverst med USP'er (rationelle fordele)","Både USP og ESP hører kun til nederst på trappen","USP og ESP hører ikke til på trappen","Nederst konkurrerer du med USP'er (rationelle fordele), øverst med ESP'er (følelser)"],c:3,e:"USP (Unique Selling Proposition) er en rationel grund til at vælge dig – den hører til nederst. ESP (Emotional Selling Proposition) rammer følelser og identitet – den hører til øverst."},
+{m:"vaerditrappe",q:"Et budskab siger: »Lysene i haven giver familien en varm julefølelse.« Hvor på Værditrappen ligger det?",a:["Øverst: identitet og værdier","Nederst: funktionelle fordele","Midt på trappen: følelser","Uden for trappen – det er kun USP"],c:2,e:"Trappen (Astrid Haug) går fra funktion nederst (produktet, USP) over følelser midt på til identitet og delte værdier øverst (ESP). En varm julefølelse er følelsesniveauet."},
+{m:"vaerditrappe",q:"Hvad viser Værditrappen?",a:["Hvor højt din kommunikation ligger – fra produkt nederst til delte værdier øverst","Hvor mange penge virksomheden tjener","Hvor mange produkter der findes i kategorien","Hvilke medier der er billigst"],c:0,e:"Værditrappen viser, hvor »højt« kommunikationen ligger: nederst tales der om produktet, øverst om værdier, du deler med kunden. Jo højere, jo stærkere bånd og jo sværere at udskifte."},
+// imagetrekant — Imagetrekanten
+{m:"imagetrekant",q:"En kampagne skal udtrykke haven som et magisk samlingssted for hele familien. Hvilket hjørne i Imagetrekanten er kampagnen et udtryk for?",a:["Identitet – hvem virksomheden faktisk er","Image – det billede, omverdenen faktisk har","Profil – det billede, virksomheden gerne vil vise","Intet hjørne – kampagner er ikke en del af modellen"],c:2,e:"Profil er det billede, virksomheden gerne vil vise – via reklamer, website, logo og slogans. Image er det, omverdenen faktisk opfatter. Identitet er, hvem virksomheden faktisk er (historie, kultur, værdier, produkter)."},
+{m:"imagetrekant",q:"En webshop lover i sin markedsføring, at den er bæredygtig og økologisk – men produktionen er hverken bæredygtig eller økologisk. Hvilket gab opstår der?",a:["Kommunikationsgab (profil ≠ image)","Troværdighedsgab (profil ≠ identitet)","Imagegab (image ≠ identitet)","Der er intet gab, før kunderne opdager det"],c:1,e:"Når virksomheden lover noget (profil), den ikke er (identitet), opstår der et troværdighedsgab. Kunden gennemskuer det, og brandets troværdighed falder."},
+{m:"imagetrekant",q:"En kampagne skal virke varm og sjov, men modtagerne opfatter tonen som hånlig og nedladende. Hvilket gab er der tale om?",a:["Troværdighedsgab (profil ≠ identitet)","Imagegab (image ≠ identitet)","Kommunikationsgab (profil ≠ image)","Intet gab – tonen er modtagerens problem"],c:2,e:"Når budskabet (profil) bliver opfattet anderledes (image), end det var ment, opstår der et kommunikationsgab. Virksomheden sender ét signal, modtagerne danner et andet billede."},
+{m:"imagetrekant",q:"En virksomhed har fornyet sig og er i dag digital og moderne – men mange kunder tror stadig, at den laver det samme som for 20 år siden. Hvilket gab er der tale om?",a:["Imagegab (image ≠ identitet)","Kommunikationsgab (profil ≠ image)","Troværdighedsgab (profil ≠ identitet)","Der er ikke noget gab, fordi virksomheden har ret"],c:0,e:"Et imagegab opstår, når omverdenen (image) har et forkert billede af virksomheden – fx et gammelt ry – i forhold til, hvad virksomheden faktisk er (identitet) i dag."},
+// aaker — Aakers brandidentitet
+{m:"aaker",q:"Aaker ser brandet fra fire perspektiver. Hvilket perspektiv handler om kulturen, værdierne og medarbejderne bag brandet?",a:["Brand som produkt","Brand som symbol","Brand som person","Brand som organisation"],c:3,e:"Brand som organisation ser på kultur, værdier og medarbejdere – det holder længere end produktegenskaber (fx Virgin, der dækker mange produkter). Brand som produkt handler om funktionelle fordele, brand som person om personlighed, og brand som symbol om logo, billeder og brandarv."},
+{m:"aaker",q:"Hvad er forskellen på kerneidentitet og udvidet identitet hos Aaker?",a:["Kerneidentitet er det faste – brandets sjæl og grundværdier; udvidet identitet kan tilpasses målgrupper og situationer","Kerneidentitet er reklamesloganet; udvidet identitet er logoet","Kerneidentitet er det, konkurrenterne gør; udvidet identitet er det, vi gør","De er det samme, bare to ord for det samme"],c:0,e:"Kerneidentiteten er brandets sjæl og grundværdier – den skal findes, ikke opfindes, kan ofte siges i 2–3 ord (brand essence) og følger med ind på nye områder. Den udvidede identitet er detaljer, der kan tilpasses målgrupper og konkurrenter."},
+{m:"aaker",q:"»Sikker betaling og 30 dages retur – det skal enhver seriøs webshop have.« Hvad er det i Aakers termer?",a:["En POD (points of difference)","En kerneidentitet","Et POP (points of parity)","Et symbol"],c:2,e:"POP (points of parity) er det, alle i kategorien skal have for at blive taget seriøst – fx sikker betaling. POD (points of difference) er det, der gør dig anderledes og bedre."},
+{m:"aaker",q:"Jennifer Aakers fem personlighedsdimensioner for brands er oprigtighed, spænding, kompetence, raffinement og …?",a:["Robusthed","Tradition","Luksus","Ungdom"],c:0,e:"Personlighedsdimensionerne er: oprigtighed, spænding, kompetence, raffinement og robusthed. Et brand kan fx være en varm ven (oprigtighed) eller en ekspert (kompetence)."},
+// storybrand — StoryBrand (SB7)
+{m:"storybrand",q:"Hvad er det vigtigste princip i StoryBrand (SB7), og hvilken rolle har virksomheden?",a:["Virksomheden er helten, og kunden er en tilskuer","Produktet er helten, og konkurrenten er skurken","Kunden er helten, og virksomheden er guiden – som Yoda, ikke Luke","Alle er helte – der er ingen roller"],c:2,e:"Mange virksomheder gør fejlen at gøre sig selv til helten. I StoryBrand er kunden helten, og virksomheden er guiden, der hjælper med en plan og en opfordring til handling."},
+{m:"storybrand",q:"TripTrapCraft beskriver problemet. Hvilket lag er »en følelse af, at alle børn har den samme stol«?",a:["Det eksterne lag – det praktiske","Det interne lag – følelsen","Det filosofiske lag – »det er forkert, at…«","Det økonomiske lag – prisen"],c:1,e:"Problemet har tre lag: eksternt (det praktiske, fx man kan ikke finde en stol, der passer), internt (følelsen, fx alle børn har den samme stol) og filosofisk (fx alle børn fortjener noget, der er deres eget)."},
+{m:"storybrand",q:"Hvad skal guiden vise i StoryBrand for at virke troværdig?",a:["Kun autoritet – aldrig følelser","Empati (»vi forstår«) og autoritet (»vi kan«)","Kun empati – viden er uvigtig","Hverken empati eller autoritet – kun pris"],c:1,e:"Guiden viser både empati (vi forstår dit problem) og autoritet (vi kan løse det). Derefter præsenteres en enkel plan på 3–5 trin og en opfordring til handling – direkte (»Bestil nu«) eller en mellemvej (»Se motiverne«)."},
+{m:"storybrand",q:"Hvad er planen i StoryBrand?",a:["En lang teknisk manual til produktet","3–5 enkle trin, som gør det nemt for helten at handle","En rabatkode til første køb","En liste over konkurrenternes svagheder"],c:1,e:"Planen er 3–5 enkle trin, der gør det nemt for helten (kunden) at handle. Kombineret med opfordringen guider virksomheden kunden fra problem til succes."},
+// tegnlaere — Tegnlære (semiotik)
+{m:"tegnlaere",q:"Hvad betyder det, når man siger, at et logo er et tegn i Peirces tegnlære?",a:["Et tegn er en direkte kopi af produktet","Et tegn virker kun, hvis det er skrevet med rødt","Et tegn er noget, der står for noget andet for nogen – og et logo skal læres","Et logo er et tegn, fordi det er juridisk beskyttet"],c:2,e:"Ifølge Peirce er et tegn noget, der står for noget andet for nogen. Et logo skal læres – fx står LEGO-navnet for »leg godt«. Betydningen er ikke i logoet alene, men opstår hos modtageren."},
+{m:"tegnlaere",q:"Nike-swooshen betegner for mange mennesker bevægelse, sejr og »just do it«. I tegnlære er swooshen altså …?",a:["Et rent fysisk mærke uden betydning","Et tegn, der står for noget andet – en betydning, der er lært og deles","Kun et juridisk varemærke","Et ord i traditionel forstand"],c:1,e:"Tegn står for noget andet for nogen: swooshen betyder bevægelse/sejr for modtageren, fordi betydningen er lært gennem brug i kulturen. Det er kernen i Aakers perspektiv »brand som symbol«."},
+{m:"tegnlaere",q:"Hvornår bruger man tegnlære i praksis?",a:["Når man vil analysere et brand, eller forklare hvorfor en kampagne virkede eller fejlede","Kun når man designer nye logoer i Illustrator","Kun til at oversætte slogan til andre sprog","Aldrig – det er kun teori til eksamen"],c:0,e:"Tegnlære bruges til at analysere brands og forstå betydning og koder – fx hvorfor en kampagne virkede eller fejlede, eller hvorfor et imagegab opstår mellem det sendte og det opfattede."},
+{m:"tegnlaere",q:"En ny virksomhed lancerer et logo med en drage, men kunderne forbinder dragen med »farlig« i stedet for »stærk«. Hvad handler det om i tegnlæren?",a:["Logoet er for stort","Koden bag tegnet ikke er delt – betydningen opstår hos modtageren og skal læres","Tegnlære gælder kun ord, ikke billeder","Drager er forbudte som logoer"],c:1,e:"Et tegn betyder noget for nogen – betydningen er ikke styret af afsenderen alene. Hvis modtagerens kulturel kode læser dragen som farlig, opstår et andet tegn end det tiltænkte. Derfor skal et logo læres."},
+// trust — TRUST (fire veje til tillid)
+{m:"trust",q:"Hvilke fire er TRUST-modellens veje til tillid?",a:["Brands/autoriteter/anbefalinger · Sikkerhed og tillidsmærker · Professionelt design og indhold · Make it human","Pris · Knaphed · Rabat · Eksklusivitet","SEO · SEM · Sociale medier · E-mail","Trafik · Salg · IT · Service"],c:0,e:"TRUST er fire veje til tillid online: 1) brands, autoriteter og anbefalinger, andre står inde for jer, 2) sikkerhed og tillidsmærker, 3) professionelt design og indhold, 4) make it human – rigtige mennesker bag."},
+{m:"trust",q:"Hvilket tiltag hører til vejen »Sikkerhed og tillidsmærker« i TRUST-modellen?",a:["En historie om ejeren og billeder af teamet","En rabatkode, der udløber om 10 minutter","HTTPS, kendte betalingsformer og en tydelig privatlivspolitik","Stavefejl-fri tekster og gode produktbilleder"],c:2,e:"Sikkerhed og tillidsmærker handler om, at kunden kan se, det er sikkert at handle: HTTPS, trust seals, kendte betalingsformer, privatlivspolitik. Ejer-historien hører til Make it human, og nedtællingen er et knaphedsgreb."},
+{m:"trust",q:"Webshoppen fremstår professionel, men kunden kan ikke finde ud af, hvem der står bag. Hvilket tiltag styrker »Make it human« mest?",a:["Vis kontaktinfo, CVR-nummer, billeder af ejerne og en kort historie","Skjul kontakten, så kunden ikke forstyrrer","Tilføj flere blinkende anmeldelser","Gør checkout-knappen større"],c:0,e:"Make it human handler om at vise, at der er rigtige mennesker bag: kontaktinfo, CVR, billeder af ejerne, historien og chat. Det gør virksomheden konkret og troværdig, når kunden aldrig møder jer fysisk."},
+{m:"trust",q:"En personlig børnestol med barnets navn kan ikke returneres, og billederne er lavet med AI. Hvorfor er tillid ekstra vigtig for netop den webshop?",a:["Fordi tillid kun betyder noget for store brands","Fordi stolen er dyr","Ukendt brand, AI-billeder og en personlig vare, der ikke kan returneres, gør risikoen større for kunden","Fordi forældre ikke kan lide farver"],c:2,e:"Når kunden køber noget personligt til sit barn, som ikke kan returneres, vejer risikoen tungt. Et ukendt brand med AI-billeder har brug for ekstra synlige beviser for kvalitet og sikkerhed – alle fire TRUST-veje."},
+// cialdini — Cialdinis principper & dark patterns
+{m:"cialdini",q:"Webshoppen giver en gratis guide: »Hvornår er dit barn klar til en højstol?«. Hvilket princip bruges?",a:["Knaphed (scarcity)","Gengæld (reciprocity)","Autoritet (authority)","Salience"],c:1,e:"Gengæld handler om, at vi gerne vil give igen, når vi har fået noget. En gratis guide skaber forpligtelse og lyst til at give noget tilbage."},
+{m:"cialdini",q:"Shoppen viser »Kun 3 tilbage« i rødt med en nedtælling til kl. 12. Hvornår er det etisk?",a:["Altid – kunderne skal bare skynde sig","Aldrig – knaphed må ikke bruges i CRO","Kun hvis lageret faktisk har 3 varer, og tilbuddet faktisk udløber kl. 12","Når knappen er rød nok"],c:2,e:"Knaphed virker, fordi det sjældne føles mere værdifuldt. Men det er kun etisk, når det er sandt. Falsk knaphed er et dark pattern og kan være ulovligt."},
+{m:"cialdini",q:"En popup-quiz om farver får kunden til at svare på to små spørgsmål, før den tilmelder sig nyhedsbrevet. Hvilket princip bruges?",a:["Commitment og små ja","Social proof","Framing","Unity"],c:0,e:"Commitment handler om, at et lille ja gør det lettere at sige ja til noget større bagefter. Kunden har allerede investeret tid og valg i quizzen."},
+{m:"cialdini",q:"Shoppen viser et råd om siddehøjde fra en fysioterapeut. Hvilket princip bruges?",a:["Gengæld (reciprocity)","Unity / fællesskab","Social proof","Autoritet (authority)"],c:3,e:"Autoritet virker, fordi vi lytter til eksperter og fagpersoner. Rådet får større vægt, når det kommer fra en fysioterapeut – ligesom certifikater og ekspertråd generelt."},
+{m:"cialdini",q:"Forsiden viser seks kundeanmeldelser i en slider. Hvilket princip bruges?",a:["Knaphed","Salience","Social proof","Framing"],c:2,e:"Social proof handler om, at vi gør som andre. Anmeldelser og »bestseller«-mærker viser, at andre har købt og været glade – det er også en af TRUST-vejenes »anbefalinger«."},
+{m:"cialdini",q:"Hvor går grænsen mellem CRO og manipulation?",a:["Når man bruger anmeldelser og tydelig pris","Når man tester to versioner af en knap i en A/B-test","Når tricks er falske eller skjuler betingelser – fx falsk knaphed, skjulte omkostninger eller abonnementer, der er svære at opsige","Når siden har et professionelt design"],c:2,e:"CRO bruger psykologiske genveje til at gøre det lettere at vælge – men det skal være sandt og gennemsigtigt. Når tricks er falske, skjulte eller svære at komme ud af, bliver de dark patterns og manipulation."},
+// pirate — Pirate Funnel & experiment card
+{m:"pirate",q:"Hvad står bogstaverne i Pirate Funnel (AAARRR) for i den rækkefølge, den undervises i her?",a:["Awareness → Acquisition → Activation → Retention → Revenue → Referral","Acquisition → Awareness → Revenue → Retention → Activation → Referral","Awareness → Activation → Acquisition → Revenue → Retention → Referral","Acquisition → Activation → Awareness → Referral → Retention → Revenue"],c:0,e:"De seks trin: Awareness (kender kunden dig?), Acquisition (kommer kunden ind?), Activation (mærker kunden værdien?), Retention (kommer kunden igen?), Revenue (tjener du penge?) og Referral (anbefaler kunden?). I en webshop kommer Revenue typisk før Retention, fordi man køber, før man kommer igen."},
+{m:"pirate",q:"Hvad mener man med activation og WOW-momentet i Pirate Funnel?",a:["Når kunden har set den første annonce","Første gang kunden mærker værdien af produktet – spørg: Hvor mange trin er der til WOW?","Når kunden har anbefalet dig til en ven","Når kunden har betalt første gang"],c:1,e:"Activation er det vigtigste begreb i tragten: første gang kunden mærker værdien (WOW-momentet). Jo færre trin der er til WOW, jo flere kunder kommer igennem – spørg »hvor mange trin er der til WOW?«."},
+{m:"pirate",q:"Hvad er forskellen på en soft og en hard conversion?",a:["Soft er et køb; hard er et klik","Soft er interesse (fx tilmelding til nyhedsbrev); hard er købsintention (fx lægge i kurven)","Soft er kun for B2B; hard er kun for B2C","Soft er langsom; hard er hurtig"],c:1,e:"Soft conversion er et tegn på interesse – fx tilmelding til nyhedsbrev. Hard conversion er tættere på køb – fx at lægge varen i kurven eller gennemføre ordren."},
+{m:"pirate",q:"Hvad er formålet med at udfylde et experiment card, inden eksperimentet starter?",a:["At dokumentere resultatet bagefter, så man kan vælge den version, man bedst kan lide","At undgå at måle noget undervejs","At skrive hypotese, testmetode, én måleværdi (OMTM) og succeskriterium ned på forhånd","At få ledelsens godkendelse til budgettet"],c:2,e:"Et eksperiment skrives altid ned, før det startes: »We believe that…« (hypotese), »To verify that, we will…« (test), »And measure…« (OMTM) og »We are right if…« (succeskriterium). Så ved alle, hvad der testes, og hvornår det er en succes – og efterrationalisering undgås."},
+{m:"pirate",q:"I experiment card'et står »And measure… (OMTM)«. Hvad betyder OMTM?",a:["Alle mulige tal, man kan måle","En oversigt over markedets trends","One Metric That Matters – én måleværdi, der afgør, om eksperimentet lykkedes","Gennemsnittet af alle målinger i testen"],c:2,e:"OMTM står for One Metric That Matters. Vælg én vigtigst måleværdi for eksperimentet (fx add-to-cart-raten) – ellers kan man altid finde et tal, der ser godt ud."},
+{m:"pirate",q:"Hvordan udfører man en retvisende A/B-test?",a:["Skift alt på én gang og sammenlign med sidste uge","Randomisér trafikken 50/50 mellem A og B, test én væsentlig ændring ad gangen, og vent på nok data","Kør variant B i én time, og vælg den, der ser bedst ud","Spørg teamet, hvilken version de kan lide"],c:1,e:"A/B-test: halvdelen ser version A, halvdelen B. Det kræver randomisering, en klar hypotese (experiment card), én væsentlig ændring ad gangen og nok data – ellers kan resultatet være tilfældigt. Den anden testmetode er 5-second testen."},
+// kpi — KPI'er for e-commerce
+{m:"kpi",q:"Hvad måler CTR (click-through rate)?",a:["Hvor mange penge en kunde bruger i gennemsnit","Hvor mange kunder der stopper","Hvor mange der klikker på en annonce eller mail i forhold til, hvor mange der ser den","Hvor hurtigt siden loader på mobil"],c:2,e:"CTR = klik / visninger. Den bruges til at måle, om budskabet og kanalen fanger interessen – fx på annoncer og e-mails."},
+{m:"kpi",q:"Hvad betyder AOV (Average Order Value) – og hvordan adskiller den sig fra basket size?",a:["AOV er gennemsnitlig ordreværdi i kroner; basket size er antal produkter i kurven","AOV er antal besøgende; basket size er antal klik","De betyder det samme","AOV er prisen for et klik; basket size er ordreværdien"],c:0,e:"AOV er den gennemsnitlige ordreværdi. Basket size er antallet af produkter i kurven. Up-salg og cross-salg er typiske måder at hæve AOV på – fx tilbehør til stolen."},
+{m:"kpi",q:"Hvad måler CAC (Customer Acquisition Cost)?",a:["Kundens værdi over hele forholdet","Hvad det koster at få en ny kunde","Hvor mange varer der er i kurven","Hvor hurtigt siden loader"],c:1,e:"CAC er, hvad det koster at få en ny kunde – typisk markedsføringsomkostninger divideret med antal nye kunder. CLV (Customer Lifetime Value) er kundens værdi over tid, i materialets definition minus hvad det kostede at få dem."},
+{m:"kpi",q:"Hvad betyder churn?",a:["Andelen af kunder, der stopper – jo lavere, jo bedre","Andelen af besøgende, der klikker på en annonce","Andelen af ordrer, der returneres","Andelen af besøgende, der forlader kurven"],c:0,e:"Churn er andelen af kunder, der stopper. Jo lavere, jo bedre – og churn hænger tæt sammen med retention og loyalitet. Det er ikke det samme som abandonment rate (forladt kurv) eller bounce rate."},
+{m:"kpi",q:"En webshop har en bounce rate på 74 %. Materialets tommelfingerregel siger, at den helst skal være …?",a:["Over 80 %","Under ca. 55 %","Præcis 100 %","Lig med konverteringsraten"],c:1,e:"Bounce rate er andelen, der forlader siden uden at gøre noget. Den skal helst være under ca. 55 %. En høj bounce betyder ofte, at annonce og landingsside ikke matcher forventningen."},
+// lasswell — Lasswells kommunikationsformel
+{m:"lasswell",q:"Hvilken sætning beskriver Lasswells kommunikationsmodel?",a:["Hvem siger hvad, i hvilken kanal, til hvem, med hvilken effekt?","Afsender, støj, modtager – uden kanal","Paid, earned, shared og owned","Segmentér, vælg målgruppe, positionér"],c:0,e:"Lasswells formel er en tjekliste i én sætning: Hvem siger hvad, i hvilken kanal, til hvem, med hvilken effekt? Brug den til at planlægge og analysere et budskab."},
+{m:"lasswell",q:"I Lasswells formel: »TripTrapCraft viser personlige stole på Instagram til småbørnsforældre, så de besøger webshoppen.« Hvad er »effekten« her?",a:["At småbørnsforældrene besøger webshoppen","At Instagram er kanalen","At TripTrapCraft er afsenderen","At budskabet er personlige stole"],c:0,e:"Effekt er det, budskabet skal opnå hos modtageren – her at forældrene besøger webshoppen. Kanalen er Instagram, afsenderen TripTrapCraft og modtagerne småbørnsforældrene."},
+{m:"lasswell",q:"Hvilket led mangler i denne Lasswell-kæde: »Hvem siger hvad – til hvem – med hvilken effekt?«",a:["I hvilken kanal","Segmentering","Positionering","Feedback"],c:0,e:"Den fulde formel har fem led: Hvem (afsender) siger hvad (budskab), i hvilken kanal, til hvem (modtager), med hvilken effekt. Mangler kanal-leddet, kan man ikke vælge medie bevidst."},
+{m:"lasswell",q:"Hvornår bruger man Lasswells formel?",a:["Kun til at tegne virksomhedens organisation","Til at planlægge eller analysere et konkret budskab","Kun i forbindelse med NPS-målinger","Aldrig i digital markedsføring"],c:1,e:"Lasswell bruges som tjekliste, når et budskab skal planlægges eller analyseres: hvem taler, hvad siger vi, hvor, til hvem og med hvilken ønsket effekt."},
+// shannon — Shannon & Weaver
+{m:"shannon",q:"I Shannon og Weavers model sender afsenderen et budskab gennem en kanal til modtageren. Hvad er »støj«?",a:["Prisen for at sende budskabet","Kun det, afsenderen selv har skrevet forkert","Alt det, der forstyrrer budskabet undervejs – fx dårlig lyd eller at modtageren scroller hurtigt forbi","Modtagerens svar på budskabet"],c:2,e:"Budskabet indkodes, sendes gennem en kanal og afkodes af modtageren. Støj er alt, der forstyrrer undervejs – teknisk (dårlig lyd), semantisk (misforståelse) eller fordi modtageren er distraheret."},
+{m:"shannon",q:"Hvad sker der med budskabet i Shannon & Weavers model, før det når modtageren?",a:["Det indkodes til tegn af afsenderen og afkodes af modtageren","Det oversættes til et andet sprog af modtageren","Det gemmes i et CRM","Det måles med NPS"],c:0,e:"Afsenderen laver budskabet om til tegn (indkodning), det sendes gennem en kanal, og modtageren tolker/afkoder tegnene. Undervejs kan støj forstyrre."},
+{m:"shannon",q:"Hvad er forskellen på transmissionsparadigmet og interaktionsparadigmet?",a:["Det samme – to navne for én model","Transmission er envejs (afsender sender, modtager modtager); interaktion er dialog, hvor modtageren svarer og er med til at skabe betydningen","Transmission er digitalt; interaktion er analogt","Interaktion har altid støj; transmission har aldrig"],c:1,e:"Transmissionsparadigmet er envejs – fx en TV-reklame. Interaktionsparadigmet er dialog – fx kommentarer på sociale medier, hvor modtageren svarer og skaber betydningen med."},
+{m:"shannon",q:"En annonce bliver misforstået, fordi modtageren læser den mellem bleskift og i hast på mobilen. I Shannon & Weaver er det et eksempel på …?",a:["Indkodning","Støj – modtageren afkoder under forstyrrede forhold","En kanalfejl i mediet","Promotion mix"],c:1,e:"Støj er alt, der forstyrrer undervejs – fra dårlig lyd til, at modtageren scroller hurtigt forbi mellem bleskift og putning. Det ændrer, hvordan budskabet afkodes."},
+// peso — PESO-modellen
+{m:"peso",q:"En mor- og far-influencer viser stolen ved spisebordet i en story – uden at virksomheden har betalt for opslaget. Hvilken del af PESO er det?",a:["Paid – betalt annonceplads","Owned – virksomhedens egen kanal","Shared – publikum deler videre","Earned – omtale fra en troværdig tredjepart, du ikke betaler"],c:3,e:"Earned er omtale, du ikke har betalt for, fra en troværdig tredjepart. Det er stærkt, fordi kun ca. 21 % stoler på, hvad brands siger om sig selv. Shared er, når publikum selv deler og kommenterer."},
+{m:"peso",q:"Hvilke kanaler hører til Earned i PESO – til forskel fra Owned?",a:["Website og nyhedsbrev","Journalister, eksperter og omtale – andre end virksomheden selv","Betalt søgning og annoncer","Virksomhedens egne sociale profiler"],c:1,e:"Earned er den omtale, du får fra andre: journalister, eksperter og kunder. Owned er dine egne kanaler: website, blog og nyhedsbrev – dem styrer du selv."},
+{m:"peso",q:"Hvordan bør TripTrapCraft vægte PESO, når brandet er ukendt og produkterne er følsomme?",a:["Kun paid – man kan købe sig til al troværdighed","Owned er basen, earned og shared giver troværdighed, og paid giver hurtig synlighed","Kun owned – man behøver ikke blive fundet af nye kunder","Kun earned – annoncer er altid spild"],c:1,e:"I en følsom branche er troværdighed afgørende: Owned (webshop og mail) er basen, earned og shared giver social anerkendelse, paid giver hurtig og målrettet synlighed. Forkert tone (støj) er en reel risiko."},
+{m:"peso",q:"Kunder deler billeder af stolen og kommenterer på virksomhedens opslag. Hvilken PESO-del er det?",a:["Paid","Owned","Shared","Earned alene"],c:2,e:"Shared er indhold, publikum deler og kommenterer på sociale medier. Earned er omtale fra tredjepart, du ikke betaler for – deling fra kunderne selv hører til Shared."},
+// promotion — Promotion mix, SOM & SOV
+{m:"promotion",q:"Hvad er promotion mix?",a:["Det sidste af de 4 P'er: alle måder, virksomheden kommunikerer med kunderne på","En liste over virksomhedens produkter","Prisen på annoncer divideret med klik","Virksomhedens organisationsdiagram"],c:0,e:"Marketingmixet er de 4 P'er: Product, Price, Place og Promotion. Promotion mix er det sidste P – fx personligt salg, PR, SEO/SEM, sociale medier, e-mail, influencers og native advertising. Det skal passe til kunderejsen og kampagnens mål."},
+{m:"promotion",q:"Hvad er forskellen på SOM og SOV?",a:["SOM er share of market (andel af salget); SOV er share of voice (andel af reklamestøjen)","SOM er sociale medier; SOV er søgemaskiner","De betyder det samme","SOM måles i kroner; SOV måles kun i antal produkter"],c:0,e:"SOM er din andel af salget i markedet. SOV er din andel af reklamestøjen (synligheden). Bruger du mere end dit gennemsnit på synlighed, vokser du typisk."},
+{m:"promotion",q:"En influencer har 800 følgere og poster om produktet. Hvilken influencyype er det i materialets opdeling?",a:["Mega-influencer","Macro-influencer","Micro-influencer","Nano-influencer"],c:3,e:"Opdelingen: mega 100.000+, macro 15.000–100.000, micro 1.000–15.000 og nano under 1.000 følgere. Små influencers har ofte højere troværdighed – tæt på earned-delen af PESO."},
+{m:"promotion",q:"Hvad er native advertising?",a:["Annoncer, der ligner redaktionelt indhold – og ses af 53 % flere","Annoncer på papir (aviser)","Gratis omtale fra journalister","Betaling pr. klik (CPC)"],c:0,e:"Native advertising er annoncer, der ligner redaktionelt indhold, så de falder naturligt ind i konteksten. Klassenikker: CPM er pris pr. 1.000 visninger, CPC pris pr. klik, CPA pris pr. handling."},
+// seo — SEO-pyramiden & GEO
+{m:"seo",q:"Hvordan er SEO-pyramiden bygget op nedefra?",a:["Autoritet → indhold → teknisk SEO","Indhold → autoritet → teknisk SEO","Teknisk SEO → indhold → autoritet","Kun teknisk SEO – resten er valgfrit"],c:2,e:"Bunden er teknisk SEO (kan Google finde, læse og hurtigt hente siderne?), midten er indhold (svarer siderne på det, folk søger efter?) og toppen er autoritet (linker andre troværdige sider til dig?)."},
+{m:"seo",q:"Hvordan adskiller GEO sig fra klassisk SEO?",a:["GEO er betalte annoncer i Google","GEO handler om at blive fundet og citeret af AI-søgemaskiner og AI-svar – ikke kun af Google","GEO er et nyt navn for teknisk SEO uden indhold","GEO handler kun om billeder"],c:1,e:"GEO (Generative Engine Optimization) er SEO til ChatGPT, Gemini og Googles AI-svar. Flere spørger AI i stedet for at klikke rundt. Svar kort og præcist, tænk i lange søgninger, byg omtale og vis autoritet."},
+{m:"seo",q:"Siderne er flotte, men loader langsomt på mobil og har døde links. Hvilket lag i SEO-pyramiden halter?",a:["Toppen: autoritet","Midten: indhold","Bunden: teknisk SEO","GEO-laget"],c:2,e:"Bunden er teknisk SEO: kan søgemaskiner finde og læse siderne, og er de hurtige? Værktøjer som Siteliner finder døde links og kopieret indhold. Uden fundament hjælper hverken indhold eller autoritet."},
+{m:"seo",q:"Hvad er et godt GEO-greb, som klassisk SEO ikke fokuserer på i så høj grad?",a:["At bygge omtale (mentions) – ikke kun links","At skjule indhold bag JavaScript","At bruge så mange søgeord som muligt i teksten","At gøre siderne langsommere for AI"],c:0,e:"I GEO handler det om at blive fundet af AI: byg omtale (mentions), ikke kun links, vis autoritet med fx navngivne fagpersoner, og undgå indhold, der kun vises med JavaScript – AI læser det dårligt."},
+// nps — NPS
+{m:"nps",q:"I en undersøgelse svarer 60 % 9–10, 25 % 7–8 og 15 % 0–6 på NPS-spørgsmålet. Hvad er NPS?",a:["60 – fordi man kun tæller de begejstrede","15 – fordi man kun tæller kritikerne","45 – fordi man trækker kritikerne fra de begejstrede: 60 % − 15 % = 45","85 – fordi 60 + 25 = 85"],c:2,e:"NPS = andelen af promotere (9–10) minus andelen af kritikere (0–6). Passive (7–8) tælles ikke med i formlen. Her: 60 − 15 = 45. Skalaen går fra −100 til +100."},
+{m:"nps",q:"Hvad er den vigtigste svaghed ved NPS?",a:["Tallet siger ikke hvorfor kunderne svarer, som de gør – og det varierer meget mellem brancher","Det kræver 50 spørgsmål at beregne","Det kan kun bruges af offentlige institutioner","Det kan ikke sammenlignes over tid"],c:0,e:"NPS er enkelt, hurtigt og let at sammenligne, men det forklarer ikke årsagen. Derfor bør man altid følge op med »hvorfor?«. NPS varierer også meget mellem brancher – i banker anbefaler selv utilfredse kunder."},
+{m:"nps",q:"Kunder svarer 7 eller 8 på NPS-skalaen (0–10). Hvilken gruppe er de i formlen?",a:["Promotere – de tælles med som positive","Passive – de tælles hverken med som positive eller negative","Kritikere – de trækkes fra","De indgår ikke – man springer dem over i dataindsamlingen"],c:1,e:"Grupperne: 9–10 er promotere, 7–8 er passive og 0–6 er kritikere. Kun promotere minus kritikere indgår i NPS-tallet; de passive er neutrale i formlen."},
+{m:"nps",q:"Hvorfor kan det give mening at måle NPS nogle uger efter leveringen i stedet for straks ved købet?",a:["Fordi kunderne så har prøvet produktet i praksis og kan svare på oplevelsen – fx om navnet blev, som de håbede","Fordi svar sent altid er højere","Fordi NPS kræver, at kunden har glemt købet","Fordi man så undgår at spørge »hvorfor?«"],c:0,e:"NPS-spørgsmålet er »Hvor sandsynligt er det, at du vil anbefale os til en ven eller kollega?« Spørg, når kunden har brugt produktet, og følg op med »hvorfor?« – tallet alene forklarer ikke årsagen."},
+// email — Marketing automation & e-mailflows
+{m:"email",q:"En kunde lægger en stol i kurven uden at købe. To timer senere får hun en mail: »Glemte du noget i kurven?« Hvilken type mail er det?",a:["En kampagnemail – sendt til mange på én gang","En trigger-mail – udløst af kundens adfærd","En transaktionel mail – udløst af et køb eller en konto","En velkomstmail"],c:1,e:"De tre typer: kampagnemails sendes til mange på én gang (nyhedsbrev, tilbud), transaktionelle udløses af et køb eller en konto (ordrebekræftelse, nyt password), og trigger-mails udløses af adfærd (forladt kurv, tilbage på lager, prisfald)."},
+{m:"email",q:"Hvilken kombination er rigtig for en lovlig og retvisende e-mailkampagne?",a:["Forudafkrydset samtykke, og åbningsrate er det mest pålidelige tal","Man må gerne kræve samtykke for at gennemføre et køb","Aktivt samtykke, nem afmelding i mailen, og mål hellere CTR og konvertering end åbningsrate","Skjul afmeldingslinket, så listen ikke skrumper"],c:2,e:"Samtykke skal være aktivt – ikke forudafkrydset – og må ikke være et krav for at købe. Afmelding skal kunne ske direkte i mailen, og samtykket skal kunne dokumenteres (hvem, hvornår, IP, tekst). Apple Mail åbner mails automatisk, så åbningsraten er upålidelig – mål CTR/konverteringer og brug UTM-tags."},
+{m:"email",q:"Hvorfor gav den segmenterede mail en højere klikrate end velkomstmailen i TripTrapCraft-casen?",a:["Fordi modtagerne havde givet data om farvepræferencer, så indholdet blev mere relevant og personligt","Fordi den blev sendt til flere mennesker","Fordi den havde en større vedhæftet fil","Fordi velkomstmailen var ulovlig"],c:0,e:"Ved tilmelding spurgte popuppen om farvepræferencer. Dem, der valgte rolige og naturlige farver, fik indhold der passede til deres valg – mere relevant og personligt. Læringen: test dataindsamlingen, før kampagnen går i gang (popup-fejlen gemte ikke svarene)."},
+{m:"email",q:"Hvad er et flow i marketing automation?",a:["En enkeltstående kampagnemail til alle","En række automatiske mails, der følger kunden fra første samtykke til genkøb langs kunderejsen","En fejl i nyhedsbrevssystemet","Et nyhedsbrev uden samtykke"],c:1,e:"Et flow er en række automatiske e-mails, der følger kunden fra første samtykke til genkøb – fx velkomst, forladt kurv og opfølgning efter levering. Segmentering ved tilmelding gør hver mail mere relevant."},
+// aikollega — AI-kollegaen
+{m:"aikollega",q:"Hvad er en AI-kollega i materialets forstand?",a:["En kollega, der kun arbejder med AI-billeder","Et gemt AI-projekt (fx ChatGPT-projekt eller Custom GPT) med samme rolle og brandviden hver gang","En robot, der sender e-mails alene","Et chatbot-plugin på hjemmesiden"],c:1,e:"En AI-kollega er et gemt AI-projekt med en fast rolle, der kender dit brand. Du giver den tre ting: instruktioner (rolle og regler), filer (viden om brandet) og faste prompts."},
+{m:"aikollega",q:"Hvilke tre ting giver man en AI-kollega?",a:["Instruktioner, filer og faste prompts","Løn, kontor og ferie","Konkurrentdata, priser og budget","Kun en enkelt prompt i chatten"],c:0,e:"Instruktioner (rolle og regler – skriv også, hvad AI ikke må), filer (brandviden) og faste prompts. Gode råd: giv eksempler før regler, bestem outputformatet, og ret i instruktionen i stedet for i chatten."},
+{m:"aikollega",q:"Hvad er forskellen på et AI-projekt og en AI-agent i tabellen?",a:["AI-projektet er afgrænset og styres af dig (fokus på output); agenten arbejder selvstændigt mod et mål (fokus på proces og overvågning)","De er det samme","AI-projektet arbejder om natten; agenten om dagen","Kun agenten må bruges i marketing"],c:0,e:"AI-projekt: afgrænset opgave, du styrer selv, fokus på output (et opslag, en tekst). AI-agent: arbejder selvstændigt mod et mål, fokus på proces – overvåger, svarer og alarmerer."},
+{m:"aikollega",q:"Hvad er »ChatGPT-fælden«, som undervisningen advarer imod?",a:["At AI svarer for hurtigt","At man glemmer at betale for abonnementet","Overdrevent sprog, floskler og emojis i outputtet, der ikke lyder som brandet","At teksten bliver for kort"],c:2,e:"ChatGPT-fælden er overdrevent sprog, floskler og emojis, der ikke lyder som brandet. Modgiften: eksempler før regler, forbudte ord i instruktionerne, fast outputformat – og at man altid selv tjekker teksten."},
+// scrum — Scrum, agil udvikling & vandfald
+{m:"scrum",q:"Hvad er hovedforskellen på vandfaldsmetoden og agil udvikling?",a:["Vandfald bruger sprints; agilt bruger en fast kravspecifikation","Vandfald planlægger alt først og bygger bagefter; agilt bygger lidt ad gangen og tilpasser sig undervejs","De er ens – kun navnene er forskellige","Agilt kræver ingen planlægning overhovedet"],c:1,e:"Vandfald passer til enkle projekter, hvor alt kan planlægges på forhånd. Komplekse IT-projekter ændrer sig undervejs – i gennemsnit går de 75 % over budget (Flyvbjerg) – så agil udvikling bygger lidt ad gangen, tester og lærer undervejs."},
+{m:"scrum",q:"Hvilken af følgende er en af værdierne i det agile manifest?",a:["Kontraktforhandling frem for samarbejde med kunden","At følge planen uanset hvad der sker","Software, der virker, frem for lang dokumentation","Detaljerede kravspecifikationer frem for fungerende software"],c:2,e:"Manifestets fire værdier: mennesker og samarbejde frem for processer og værktøjer; software, der virker, frem for lang dokumentation; samarbejde med kunden frem for kontraktforhandling; at reagere på forandring frem for at følge en plan."},
+{m:"scrum",q:"Hvem har ansvaret for at prioritere backloggen i Scrum?",a:["Scrum Master","Hele udviklingsteamet uden en fast ejer","Product Owner","Ledelsen uden for teamet"],c:2,e:"Product Owner prioriterer backloggen og sikrer, at teamet bygger det mest værdifulde først. Scrum Master faciliterer processen."},
+{m:"scrum",q:"Hvilken rækkefølge passer til Scrum?",a:["Sprint review → backlog → retrospective → sprint planning","Daily stand-up → sprint planning → sprint review → backlog","Backlog → sprint planning → daily stand-up → sprint review → retrospective","Sprint planning → retrospective → backlog → daily stand-up"],c:2,e:"Arbejdet deles i sprints på 2–4 uger: backlog → sprint planning (hvad laver vi i denne sprint?) → daily stand-up → sprint review (vis resultatet) → retrospective (hvad gik godt og skidt?)."},
+{m:"scrum",q:"Hvad er Scrum Masters rolle i materialets beskrivelse af Scrum?",a:["Prioriterer backloggen alene","Faciliterer processen – og fjerner forhindringer for teamet","Bygger alle opgaverne selv","Godkender budgettet"],c:1,e:"Rollerne i materialet: Product Owner prioriterer, Scrum Master faciliterer. Teamet bygger og estimerer selv opgaverne."},
+// userstory — User story mapping & INVEST
+{m:"userstory",q:"Hvad er den rigtige rækkefølge fra det store mål til den konkrete opgave?",a:["Task → User story → Epic → Theme","Epic → Theme → Task → User story","Theme → Epic → User story → Task","Theme → Task → Epic → User story"],c:2,e:"Theme er det store mål. Det deles i nogle få epics (trin i rejsen), hver epic i user stories (små funktioner), og hver user story i tasks (konkrete opgaver, udviklerne kan bygge)."},
+{m:"userstory",q:"Hvilken sætning er en korrekt user story for TripTrapCraft?",a:["»Vi skal bygge en live-visning i React med en database.«","»Kunden skal kunne købe en stol.«","»Som forælder vil jeg se mit barns navn på stolen, før jeg køber, så jeg er tryg ved valget.«","»Lav en ny kassefunktion inden næste sprint.«"],c:2,e:"En user story skrives: »Som [bruger] vil jeg [mål], så [grund].« Den beskriver værdien for brugeren – ikke den tekniske løsning. Acceptkriteriet kan være: navnet vises live på billedet, mens man skriver."},
+{m:"userstory",q:"Hvad er forskellen på en journey map og en story map?",a:["En journey map viser brugerens følelser og behov; en story map viser, hvad der skal bygges","En journey map er for udviklere; en story map er for kunder","De er to navne for det samme kort","Journey map viser databasen; story map viser følelser"],c:0,e:"Journey map beskriver brugerens oplevelse – følelser, behov og touchpoints. Story map beskriver leverancerne: hvad der skal bygges, organiseret efter brugerens rejse – fx Theme → Epic → User story → Task."},
+{m:"userstory",q:"Hvad står INVEST for?",a:["Interessant, Ny, Vigtig, Effektiv, Smart, Testet","Integreret, Numerisk, Valideret, Estimeret, Sikker, Tidsbestemt","Independent, Negotiable, Valuable, Estimable, Small, Testable","Inspiration, Nytænkning, Vækst, Eksekvering, Skalering, Teknologi"],c:2,e:"INVEST er en tjekliste: Independent (kan bygges selvstændigt), Negotiable (kan diskuteres), Valuable (giver brugeren værdi), Estimable (kan vurderes tidsmæssigt), Small (kan nås i én sprint), Testable (har acceptkriterier)."},
+{m:"userstory",q:"Hvorfor skal en user story have acceptkriterier?",a:["For at gøre historien så teknisk som muligt","For at undgå at tale med brugerne","Så alle ved, hvornår historien er færdig – det er T'et (Testable) i INVEST","For at forlænge storyen med tekniske detaljer"],c:2,e:"Acceptkriterier er konkrete, testbare betingelser – fx »navnet vises live på billedet, mens man skriver«. De gør Testable muligt og skaber fælles forståelse af, hvornår opgaven er løst."},
+{m:"userstory",q:"I casen markerede Gina funktioner i storymappen med P, M og T. Hvad betyder T?",a:["Test – funktioner der allerede virker","Tilvalg – funktioner, kunden kan købe ekstra","Teknik, jura eller drift – usynlige ting som backend, leverandøraftaler og GDPR","Tid – funktioner til næste kvartal"],c:2,e:"P = findes i prototypen, M = mangler i prototypen, T = teknik, jura eller drift, som brugeren ikke ser på skærmen – fx billedlagring, API'er, tilladelser og GDPR. De usynlige ting bliver ofte glemt og gør projekter dyrere."},
+// cro — CRO & konverteringsrate
+{m:"cro",q:"Hvad er CRO?",a:["At få flere nye besøgende gennem større annoncebudgetter","Conversion Rate Optimization: at få flere af de besøgende, man allerede har, til at konvertere – ved at fjerne forhindringer og give gode grunde","At sætte priserne op, så omsætningen stiger","En metode til kun at måle trafik"],c:1,e:"CRO står for Conversion Rate Optimization. En konvertering er, når en besøgende gør det, man gerne vil have (køber, tilmelder sig, booker). I stedet for at lokke flere ind ad døren (dyrt) gør man butikken nemmere og mere tillidsvækkende, så flere af de besøgende konverterer."},
+{m:"cro",q:"En webshop har 6 køb ud af 100 besøgende. Hvad er konverteringsraten – og hvordan regnes den generelt?",a:["6 % – konverteringer / besøgende × 100","0,6 % – besøgende / konverteringer","60 % – konverteringer × 10","Kan ikke regnes uden AOV"],c:0,e:"Konverteringsrate = antal konverteringer / antal besøgende × 100. 6 køb ud af 100 besøgende giver 6 %. Til sammenligning lå mode-webshops på 3,1 % i 2025."},
+{m:"cro",q:"Antallet af ordrer steg 12 %, men besøgstallet steg 40 %. Hvad er det rigtige næste skridt?",a:["Fejr resultatet og skru endnu mere op for trafikken","Ignorer besøgstallet, fordi ordrerne steg","Beregn konverteringsraten = ordrer / besøgende og undersøg, hvorfor den faldt","Skru ned for trafikken uden at undersøge hvorfor"],c:2,e:"Når trafikken vokser hurtigere end ordrerne, falder konverteringsraten. Beregn raten (ønskede handlinger / besøgende × 100) og undersøg trafikkilder og funnel for at finde årsagen – fejr ikke kun ordretallet."},
+{m:"cro",q:"Hvilke fire grundprincipper for CRO nævnes i materialet?",a:["Gør det let · brug psykologiske triggers · skab tillid · engager/inspirér","Flere annoncer · højere priser · færre produkter · længere checkout","SEO · SEM · sociale medier · e-mail","Discover · Define · Develop · Deliver"],c:0,e:"De fire grundprincipper: gør det let, brug psykologiske triggers, skab tillid, og engager eller inspirér. CRO sker hele rejsen: før besøget, under besøget og efter købet – og rammer mest System 1 (hurtige, følelsesstyrede beslutninger)."},
+{m:"cro",q:"En annonce lover »billige løbesko«, men sender trafikken til forsiden med 20 tilfældige kategorier. Bounce rate er 74 %. Hvad er problemet i CRO-forstand?",a:["Knapfarven på annoncen er forkert","Annonce og landingsside matcher ikke forventningen – trafikken rammer forkerte besøgende/forkerte side, så bounce stiger","Prisen på skoene er for høj","For mange produkter i shoppen"],c:1,e:"Trafik handler om at tiltrække de rigtige besøgende og matche forventningen. Når annonce og landingsside taler samme sprog, falder bounce – og materialets tommelfingerregel er helst under ca. 55 %."},
+// basics4 — 4 Basics
+{m:"basics4",q:"Hvilke fire elementer indeholder 4 Basics-modellen (Moseholm & Brixtofte)?",a:["Produkt, pris, sted og promotion","Discover, Define, Develop og Deliver","Trafik, salg, IT og service","Klik, likes, shares og follows"],c:2,e:"4 Basics er de fire grundelementer til evaluering og optimering af en webshop: Trafik (kommer folk?), Salg (køber de?), IT (virker teknikken?) og Service (bliver kunden glad og kommer igen?). Hver vurderes med plus og minus og deres KPI'er."},
+{m:"basics4",q:"Hvilke KPI'er hører typisk til området Trafik i 4 Basics?",a:["Besøgende, trafik pr. kanal og pris pr. klik (CPC)","NPS og tilfredshed","Indlæsningstid og fejlrate","Konverteringsrate og AOV alene"],c:0,e:"Trafik: hvor kommer de besøgende fra, og hvor godt konverterer hver kilde? KPI'er: besøgende, trafik pr. kanal, CPC. Salg har konverteringsrate/AOV, IT indlæsningstid/fejlrate og Service NPS/genkøb."},
+{m:"basics4",q:"Hvad er rækkefølgen i arbejdet med 4 Basics efter gennemgangen af webshoppen?",a:["Vælg KPI'er først og glem plus/minus","Skriv plusser og minusser i hvert felt, lav en optimeringsplan hvor minusser bliver til plusser, og vælg KPI'er til at måle effekten","Køb mere trafik med det samme","Skift CMS"],c:1,e:"Trinene: gå webshoppen igennem som kunde område for område, skriv plusser og minusser, lav en optimeringsplan (hvordan bliver hvert minus et plus?), og vælg KPI'er for at måle, om det virkede."},
+{m:"basics4",q:"Produktsiden loader på 6,2 sekunder på mobil, og 63 % forlader siden, før den er færdig. Hvilket 4 Basics-område halter – og hvad gør man først?",a:["Service – tilføj tracking og chat","Trafik – køb flere besøgende","Salg – hæv prisen for eksklusivitet","IT – komprimér billeder, lazy-load og fjern render-blokerende scripts; mål mobilhastighed først"],c:3,e:"IT handler om, at teknikken virker: hastighed, mobil, sikkerhed, betaling og søgning (KPI'er: indlæsningstid, fejlrate). Teknisk friktion på mobil dræber konverteringen, før brugeren ser tilbuddet – mere trafik hjælper ikke på en side, der ikke kan bruges."},
+{m:"basics4",q:"Hvordan hænger 4 Basics sammen med BMC?",a:["De er det samme ark","4 Basics er den operationelle udmøntning af BMC'ens kanaler, kunderelationer, ressourcer og aktiviteter","4 Basics handler kun om logoet","De har ingen sammenhæng"],c:1,e:"4 Basics er den praktiske udgave af BMC'ens kanaler, kunderelationer, nøgleressourcer og nøgleaktiviteter: tilbehør som ekstra indtægt i BMC bliver fx til cross-salg i kurven under Salg i 4 Basics."},
+// benchmark — Benchmark
+{m:"benchmark",q:"Hvad er et benchmark?",a:["At kopiere konkurrentens forside og farver","At sammenligne sig med udvalgte virksomheder på vigtige parametre fra 1 til 5","At spørge kunderne, om de kan lide prisen","At måle virksomhedens salg i kroner"],c:1,e:"Benchmark er en systematisk sammenligning på udvalgte parametre med en fast skala – typisk 1–5, hvor 5 er bedst. Man sammenligner for at lære og finde huller, ikke for at kopiere."},
+{m:"benchmark",q:"Teamet foreslår at måle »pris« og »kvalitet« og intet andet i benchmarken. Hvad er det bedste råd?",a:["Vælg alle tal, der findes, så analysen bliver stor","Vælg kun parametre, hvor vi allerede er bedst","Vælg parametre, kunden faktisk bekymrer sig om, og som er strategisk vigtige – undgå kun pris og kvalitet","Vælg kun parametre uden data, så det går hurtigt"],c:2,e:"Kun pris og kvalitet ender alle på samme diagonal, og analysen siger ingenting. Vælg parametre ud fra kundens behov og strategien – fx loyalitet, følelse, digitalt og læring."},
+{m:"benchmark",q:"Hvorfor tage en »best in class« fra en anden branche med i benchmarken?",a:["For at kopiere deres app 1:1","Fordi best in class altid har større budget end os","For at få inspiration fra en virksomhed, der har nået et højt niveau i en anden branche – og se, hvad der er muligt","Fordi loven kræver en best in class i benchmarken"],c:2,e:"Best in class fra en anden branche viser et ambitionsniveau og nye idéer, som branchen selv ikke har nået. Man bruger det som inspiration og løfter barren – ikke som kopi. Materialet siger: tag altid en best in class med fra en helt anden branche."},
+{m:"benchmark",q:"En kollega spørger, om de har aflæst benchmark-tabellen rigtigt: Tivoli scorer 2 på loyalitet, LEGO House 5. Hvad betyder tallene?",a:["1 er bedst, og 5 er dårligst","Tallene er antal kunder i tusind","5 er bedst, og 1 er dårligst – der er et stort gab til både konkurrenter og best in class","5 er neutral, og 1 er gennemsnittet"],c:2,e:"På skalaen 1–5 er 5 bedst. Når ens egen score er lav, og både konkurrenter og best in class ligger højt, er det et strategisk gab: undersøg, hvilke handlinger der skaber loyaliteten."},
+{m:"benchmark",q:"Benchmark-tabellen er klar, og virksomheden har huller på både loyalitet og digitalt. Hvad er det bedste næste skridt?",a:["Lægge tabellen væk, fordi analysen er færdig","Kopiere alt, konkurrenterne gør, så hurtigt som muligt","Bruge indsigterne i SWOT, positioneringskortet og strategien og vælge de huller, der er vigtigst for kunden","Gemme tabellen til næste års situationsanalyse"],c:2,e:"Benchmark er ikke en konkurrence – det er input til situationsanalysen. Indsigterne skal kobles til SWOT og positionering (og den strategiske proces), så man vælger de huller, der skaber værdi for kundens behov."},
+// bmc — Business Model Canvas
+{m:"bmc",q:"En forretningsmodel beskriver – ifølge Osterwalder-definitionen i materialet – hvordan virksomheden …?",a:["kun sætter priser","skaber, leverer og indfanger værdi","kun laver produkter","måler kundetilfredshed"],c:1,e:"En forretningsmodel beskriver, hvordan en virksomhed skaber, leverer og indfanger (tjener penge på) værdi. BMC er arket med 9 felter, der viser hele forretningen på én side – som et røntgenfoto."},
+{m:"bmc",q:"Hvilke felter ligger på højre side af BMC – kundesiden?",a:["Nøglepartnere, nøgleaktiviteter og nøgleressourcer","Kundesegmenter, kunderelationer og kanaler","Kun omkostninger","Kun værditilbuddet"],c:1,e:"Højre side er kunden: kundesegmenter (hvem skaber vi værdi for?), kunderelationer (hvilket forhold har vi til kunden?) og kanaler (hvordan finder kunden os og får produktet?). Venstre side er infrastrukturen: partnere, aktiviteter og ressourcer. Værditilbuddet ligger i midten, omkostninger og indtægter i bunden."},
+{m:"bmc",q:"Hvad er et godt værditilbud i BMC's værditilbud-felt?",a:["En lang featureliste over alle produktets funktioner","Ét letforståeligt argument i én sætning om, hvilket problem du løser eller behov du opfylder – og hvorfor dig frem for konkurrenten","En liste over konkurrenternes priser","Virksomhedens organisationsstruktur"],c:1,e:"Værditilbuddet er svaret på: hvilket problem løser vi, eller hvilket behov opfylder vi? Typer kan fx være nyhed, design, pris, bekvemmelighed og status. Skriv det i én sætning – ikke som en featureliste."},
+{m:"bmc",q:"Spotify tjener penge på et enormt katalog, hvor hver enkelt kunstner kun giver lidt, men summen er stor. Hvilket forretningsmodel-mønster er det?",a:["Multi-sided platform","Long tail","Unbundling","Bait & hook"],c:1,e:"Long tail: mange nicheprodukter, der tilsammen giver stor omsætning – mange nicher frem for få hits (Spotify). Multi-sided er fx Airbnb, der forbinder værter og gæster; unbundling er at dele værdikæden op (fx Lego); bait & hook er billig barbermaskine og dyre blade."},
+{m:"bmc",q:"En webshop sælger abonnementer på kaffe hver måned. Hvilken indtægtstype fra BMC-eeksemplerne bruges her?",a:["Provision","Reklame","Abonnement","Leje"],c:2,e:"Indtægtstyper i BMC: direkte salg, abonnement, provision, reklame og leje. Omkostningssiden skelner samtidig mellem omkostningsdrevet (billigst) og værdidrevet (bedst)."},
+// vpc — Value Proposition Canvas
+{m:"vpc",q:"I Value Proposition Canvas: hvad er cirklen, og hvad er firkanten?",a:["Cirklen er dit tilbud, firkanten er kunden","Cirklen er kundesegmentet (kundeprofilen), firkanten er værditilbuddet (værdikortet)","Begge beskriver kun virksomheden","Cirklen er prisen, firkanten er produktet"],c:1,e:"VPC zoomer ind på to felter fra BMC: kundesegmentet tegnes som en cirkel (låsen: kundens behov) og værditilbuddet som en firkant (nøglen: dit tilbud). Det virker kun, når de passer sammen – det kaldes fit."},
+{m:"vpc",q:"Hvad er »fit« i Value Proposition Canvas?",a:["At produktet er billigst på markedet","At værdikortets produkter/services, pain relievers og gain creators matcher kundens jobs, pains og gains","At cirkel og firkant har samme farve","At kunden har købt før"],c:1,e:"Fit opstår, når pain relievers og gain creators rammer kundens pains og gains – et match, ikke bare en liste af funktioner. Det testes med kvalitativ research på segmentet."},
+{m:"vpc",q:"Kundens pains kan ifølge materialet være problemtyper, barrierer og …?",a:["Risiko – hvad kan gå galt?","Rabatter","Konkurrenters tilbud","Sæsonudsving"],c:0,e:"Pains er funktionelle, emotionelle eller sociale problemer, barrierer der forhindrer jobbet – og risiko (hvad kan gå galt?). Fx ved en personlig stol: usikkerhed om navnet bliver korrekt, før den produceres."},
+{m:"vpc",q:"Gains kan være påkrævede, forventede, ønskede og …?",a:["Uventede (overgår forventningen)","Dybe","Hemmelige","Sæsonbestemte"],c:0,e:"Gains inddeles i påkrævede, forventede, ønskede og uventede – dem, der overgår forventningen. Jobs er tilsvarende funktionelle, sociale og emotionelle."},
+// smuk — SMUK
+{m:"smuk",q:"Hvilke fire kriterier scorer man segmenter på i SMUK-modellen (1–5, 5 er bedst)?",a:["Størrelse og vækst · Muligheder for bearbejdning · Udgifter ved bearbejdning · Konkurrence","Segmentering · Målgruppe · Udbytte · Kanal","Størrelse · Markedsføring · Udgifter · Kvalitet","Situationen · Målgruppen · Udbyttet · Konkurrenterne"],c:0,e:"SMUK: Størrelse og vækst (er gruppen stor og voksende?), Muligheder for bearbejdning (kan vi nå dem nemt?), Udgifter ved bearbejdning (er det billigt at nå dem?) og Konkurrence (er der få konkurrenter?). Segmentet med flest point vinder."},
+{m:"smuk",q:"Segment A scorer S=4, M=5, U=4, K=3. Segment B scorer S=5, M=3, U=3, K=3. Hvad er korrekt efter SMUK?",a:["Segment B vinder med 14 mod 16","Segment A vinder med 16 mod 14 – flest point i alt vinder","U afgør altid vinderen alene","Ingen vinder, fordi K er lavest"],c:1,e:"SMUK-scoringen summeres: A får 4+5+4+3 = 16, B får 5+3+3+3 = 14. Segment A vinder – men du skal kunne forsvare hver scoring. I materialets Lavazza-øvelse vandt børnefamilier med 18/20."},
+{m:"smuk",q:"På K-kriteriet (konkurrence) gives høj score, når …?",a:["Der er mange konkurrenter om segmentet","Der er få konkurrenter om netop dette segment","Segmentet er ukendt for konkurrenterne","Prisen er højest"],c:1,e:"Konkurrence scores omvendt: få konkurrenter giver høj score (5 er bedst). Det samme gælder U: billigt at nå segmentet giver høj score. SMUK handler om segmentets attraktivitet – score 1–5, 5 er bedst på alle fire."},
+{m:"smuk",q:"Hvornår bruger man SMUK?",a:["Til at tegne kunderejsen","Når man skal begrunde valget af målgruppe med noget andet end mavefornemmelse – skoringsgrundlaget for STP's valgtrin","Til at fastsætte prisen på produktet","Til at vælge distributionskanaler alene"],c:1,e:"SMUK vælger det mest attraktive segment: du giver hvert segment 1–5 point på S, M, U og K. Det er beslutningsgrundlaget mellem at segmentere (dele op) og at positionere sig mod den valgte gruppe."},
+// stp — STP
+{m:"stp",q:"Hvad står STP for – i rigtig rækkefølge?",a:["Strategi · Taktik · Planlægning","Segmentér → vælg målgruppe (Target) → Positionér","Salg · Timing · Pris","Segmentering · Tilpasning · Produktion"],c:1,e:"STP: 1) Segmentér – del markedet i grupper, der ligner hinanden. 2) Target – vælg den mest attraktive målgruppe (fx med SMUK-scoring). 3) Positionér – beslut, hvordan gruppen skal opfatte dig i forhold til konkurrenterne."},
+{m:"stp",q:"Hvad sker der i STP's T – target-trinnet?",a:["Produktet udvikles","Medarbejderne trænes","Prisen fastsættes","Den mest attraktive målgruppe vælges – undervisningen bruger fx SMUK-scoringen til at begrunde valget"],c:3,e:"Efter segmenteringen skal én (eller få) målgruppe(r) vælges som fokus. Valget skal kunne begrundes fagligt – fx med SMUK-point (størrelse, muligheder, udgifter, konkurrence) frem for mavefornemmelse."},
+{m:"stp",q:"Hvad er positionering i STP's sidste trin?",a:["At beslutte, hvordan den valgte målgruppe skal opfatte dig i forhold til konkurrenterne","At vælge den billigste kanal","At ansætte sælgere","At udvide produktkataloget"],c:0,e:"Positionering er den plads, du vil have i kundens hoved i forhold til konkurrenterne (fx via USP og ESP). Huskereglen: positionering er kortet, branding giver farverne."},
+{m:"stp",q:"En virksomhed deler sine kunder i småbørnsfamilier, bedsteforældre og unge par, vælger småbørnsfamilierne og positionerer sig som »barnets egen stol« frem for standardstolen. Hvad har den gjort?",a:["Kun segmenteret rigtigt, ingen positionering","Gennemført hele STP: segmenteret, valgt målgruppe og positioneret sig","Brugt SMUK forkert, fordi den ikke scorede","Lavet en BMC uden segmenter"],c:1,e:"Det er hele STP i ét eksempel: segmentér (opdel kunderne), target (vælg småbørnsfamilierne – begrundet med fx SMUK) og positionér (»barnets egen stol« mod den originale stol)."},
+// segmentering — De 4 segmenteringskriterier
+{m:"segmentering",q:"Hvilke fire måder kan man segmentere på i materialet?",a:["Demografi · geografi · psykografi · adfærd","Pris · kvalitet · service · hastighed","Online · offline · mobil · butik","Store · små · nye · gamle kunder"],c:0,e:"De 4 segmenteringskriterier: demografi (alder, køn, familie, job, indkomst, uddannelse), geografi (land, postnummer, by eller land), psykografi (personlighed, værdier, livsstil – fx OCEAN eller Gallup Kompas) og adfærd (hvordan kunden køber, fx RFM)."},
+{m:"segmentering",q:"»Forældre mellem 30 og 45 år med børn på 3–7 år og en mellemindkomst.« Hvilket segmenteringskriterie er det primært?",a:["Geografi","Demografi","Psykografi","Adfærd"],c:1,e:"Demografi deler efter alder, køn, familie, job, indkomst og uddannelse. Geografi ville være hvor de bor (fx inden for 45 min fra København), psykografi deres værdier/personlighed og adfærd deres købsmønster."},
+{m:"segmentering",q:"»Familier der vægter traditioner og hyggelige oplevelser højt.« Hvilket kriterie?",a:["Demografi","Geografi","Psykografi","Adfærd"],c:2,e:"Psykografi handler om personlighed, værdier, livsstil og holdninger – fx OCEAN/Big Five eller Gallup Kompas. Det er indholdet, ikke demografien eller adfærden, der segmenterer her."},
+{m:"segmentering",q:"Hvordan hænger RFM og AOV sammen med segmenteringskriterierne?",a:["RFM er et geografikriterium","RFM og AOV måler adfærd: de fire kriterier deles op – RFM scorer recency, frequency og monetary pr. kunde (555 er guld), og AOV ser på gennemsnitlig ordreværdi","RFM er et demografikriterium baseret på alder","AOV er et geografikriterium baseret på postnummer"],c:1,e:"Adfærdskriteriet ser på, hvad folk gør – fx RFM: hvornår de sidst købte (Recency), hvor tit (Frequency) og for hvor meget (Monetary), point 1–5 hver. En kunde med 555 er guld værd. AOV (gennemsnitlig ordreværdi) kan også bruges til at se på kundernes køb."},
+// rfm — RFM-modellen
+{m:"rfm",q:"Hvad står R, F og M for i RFM-modellen?",a:["Revenue · Frequency · Monetary value","Recency · Frequency · Monetary – hvor nylig, hvor tit og for hvor meget kunden køber","Reach · Frequency · Margin","Retention · Focus · Market share"],c:1,e:"RFM: Recency = hvor lang tid siden kunden sidst købte, Frequency = hvor ofte, Monetary = hvor meget. Hvert gives point 1–5 – en kunde med 555 (nylig, hyppig og stor køber) er guld værd."},
+{m:"rfm",q:"En kunde har RFM-scoren 555. Hvad betyder det?",a:["Kunden er ny og kun har købt én gang for et lille beløb","Kunden købte for nylig, køber ofte og for store beløb – den mest værdifulde type","Kunden stopper sandsynligvis snart","Scoren er en fejl og skal ignoreres"],c:1,e:"555 er det bedste: høj recency (netop købt), høj frequency (køber tit) og høj monetary (køber for meget). RFM bruges til at segmentere efter adfærd og prioritere indsatsen mod de mest værdifulde kunder."},
+{m:"rfm",q:"Hvilken del af RFM siger noget om kundens værdi i kroner?",a:["Recency alene","Frequency alene","Monetary – hvor meget kunden har brugt","Ingen del – RFM handler kun om tid"],c:2,e:"Monetary er værdidelen: hvor meget kunden har brugt (point 1–5). Recency handler om, hvor nylig det sidste køb er, og Frequency om, hvor ofte kunden køber."},
+{m:"rfm",q:"Hvilket segmenteringskriterie arbejder RFM inden for?",a:["Demografi","Geografi","Psykografi","Adfærd – baseret på købsdata"],c:3,e:"RFM er et adfærdskriterium: det deler kunder efter hvad de gør (køber), ikke hvem de er (demografi) eller hvor de bor (geografi). Det er derfor CRM-data er så værdifulde til RFM."},
+// disc — DISC & OCEAN
+{m:"disc",q:"DISC-modellen beskriver fire adfærdstyper. Hvilken dansk gengivelse bruger materialet for de fire bogstaver?",a:["Dominans (resultatorienteret) · Indflydelse (social) · Stabilitet (rolig, loyal) · Kompetence (analytisk)","Drift · Ideer · Sikkerhed · Computer","Demografi · Indkomst · Status · Alder","Dyr · Indflydelse · Selvstændighed · Kontrol"],c:0,e:"Materialets DISC: Dominans (resultatorienteret), Indflydelse (social), Stabilitet (rolig, loyal) og Kompetence (analytisk). Modellen bruges til kommunikation, salg og samarbejde – personlighed til psykografi."},
+{m:"disc",q:"OCEAN (Big Five) består af hvilke fem træk?",a:["Openness · Conscientiousness · Extraversion · Agreeableness · Neuroticism","Ordentlighed · Kompetence · Empati · Analyse · Nysgerrighed","Optimisme · Calme · Energi · Ansvar · Nervesystem","Åbenhed · Samvittighed · Udadvendthed · Venlighed · Neuroticisme"],c:0,e:"OCEAN/Big Five: Openness (åbenhed for oplevelser), Conscientiousness (samvittighedsfuldhed), Extraversion (udadvendthed), Agreeableness (venlighed/medmenneskelighed) og Neuroticism (følelsesmæssig ustabilitet)."},
+{m:"disc",q:"Hvad er forskellen på DISC og OCEAN ifølge materialet?",a:["DISC er til geografi; OCEAN er til demografi","DISC er fire adfærdstyper; OCEAN er fem personlighedstræk og en mere nuanceret beskrivelse end faste typer","De er identiske modeller med to navne","DISC måler købsadfærd; OCEAN måler indkomst"],c:1,e:"DISC inddeler i fire adfærdstyper (dominant, indflydelse, stabilitet, kompetence). OCEAN beskriver personlighed med fem træk på skalaer – en mere nuanceret beskrivelse end faste typer. Begge bruges til psykografisk segmentering."},
+{m:"disc",q:"»En rolig, loyal og forudsigelig køber, der hader overraskelser.« Hvilken DISC-type beskrives bedst?",a:["Dominance – resultatorienteret","Influence – social og talende","Stabilitet – rolig og loyal","Kompetence – analytisk"],c:2,e:"Stabilitet (S) er den rolige, loyale type. Dominance er resultatorienteret og direkte, Influence er social, og Kompetence er analytisk og grundig."},
+];
+
+const ALL_ROUND_SIZE = 12;
+
+const modelSelect = document.getElementById("modelSelect");
+const roundInfo = document.getElementById("roundInfo");
+const startPanel = document.getElementById("startPanel");
+const quizPanel = document.getElementById("quizPanel");
+const resultPanel = document.getElementById("resultPanel");
+
+const alleOpt = document.createElement("option");
+alleOpt.value = "alle";
+alleOpt.textContent = "Alle modeller";
+modelSelect.appendChild(alleOpt);
+MODELS.forEach(m => {
+  const o = document.createElement("option");
+  o.value = m.id;
+  o.textContent = m.name;
+  modelSelect.appendChild(o);
+});
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function updateRoundInfo() {
+  const v = modelSelect.value;
+  if (v === "alle") {
+    roundInfo.textContent = ALL_ROUND_SIZE + " tilfældige spørgsmål fra alle " + MODELS.length + " modeller.";
+  } else {
+    const n = QUESTIONS.filter(q => q.m === v).length;
+    roundInfo.textContent = n + " spørgsmål om " + modelName(v) + ".";
+  }
+}
+modelSelect.addEventListener("change", updateRoundInfo);
+
+let round = [];
+let idx = 0;
+let score = 0;
+let answered = false;
+let results = [];
+
+function startQuiz() {
+  const v = modelSelect.value;
+  const pool = v === "alle"
+    ? shuffle(QUESTIONS).slice(0, ALL_ROUND_SIZE)
+    : shuffle(QUESTIONS.filter(q => q.m === v));
+  round = pool.map(q => {
+    const order = shuffle([0, 1, 2, 3]);
+    return {
+      m: q.m,
+      q: q.q,
+      e: q.e,
+      opts: order.map(i => q.a[i]),
+      c: order.indexOf(q.c)
+    };
+  });
+  idx = 0;
+  score = 0;
+  results = [];
+  startPanel.hidden = true;
+  resultPanel.hidden = true;
+  quizPanel.hidden = false;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const item = round[idx];
+  document.getElementById("qTag").textContent = modelName(item.m);
+  document.getElementById("progressText").textContent = "Spørgsmål " + (idx + 1) + " af " + round.length;
+  document.getElementById("scoreText").textContent = score + " rigtige";
+  document.getElementById("barFill").style.width = Math.round((idx / round.length) * 100) + "%";
+  document.getElementById("questionText").textContent = item.q;
+
+  const optionsEl = document.getElementById("options");
+  optionsEl.className = "options";
+  optionsEl.innerHTML = "";
+  item.opts.forEach((text, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "option";
+    b.textContent = text;
+    b.addEventListener("click", () => answer(i));
+    optionsEl.appendChild(b);
+  });
+
+  const fb = document.getElementById("feedback");
+  fb.hidden = true;
+  fb.className = "feedback";
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.hidden = true;
+  nextBtn.textContent = idx === round.length - 1 ? "Se resultat" : "Næste spørgsmål";
+}
+
+function answer(i) {
+  if (answered) return;
+  answered = true;
+  const item = round[idx];
+  const ok = i === item.c;
+  if (ok) score++;
+  results.push({ m: item.m, q: item.q, e: item.e, chosen: item.opts[i], correctText: item.opts[item.c], ok });
+
+  const optionsEl = document.getElementById("options");
+  optionsEl.classList.add("answered");
+  Array.from(optionsEl.children).forEach((b, j) => {
+    b.disabled = true;
+    if (j === item.c) b.classList.add("correct");
+    else if (j === i) b.classList.add("wrong");
+  });
+
+  const fb = document.getElementById("feedback");
+  fb.className = "feedback " + (ok ? "good" : "bad");
+  document.getElementById("fbTitle").textContent = ok
+    ? "Rigtigt!"
+    : "Ikke helt – det rigtige svar er: " + item.opts[item.c];
+  document.getElementById("fbText").textContent = item.e;
+  fb.hidden = false;
+
+  document.getElementById("scoreText").textContent = score + " rigtige";
+  document.getElementById("nextBtn").hidden = false;
+  document.getElementById("nextBtn").focus();
+}
+
+function showResult() {
+  quizPanel.hidden = true;
+  resultPanel.hidden = false;
+  const pct = round.length ? Math.round((score / round.length) * 100) : 0;
+  document.getElementById("finalScore").textContent = score + " / " + round.length + " (" + pct + " %)";
+  document.getElementById("finalMsg").textContent =
+    pct >= 80 ? "Stærkt – du har styr på modellerne." :
+    pct >= 50 ? "Godt på vej – tjek forklaringerne herunder og prøv igen." :
+    "Træn videre – gennemgå forklaringerne, og tag en runde mere.";
+
+  const list = document.getElementById("reviewList");
+  list.innerHTML = "";
+  results.forEach((r, i) => {
+    const div = document.createElement("div");
+    div.className = "review-item";
+    const tag = document.createElement("span");
+    tag.className = "qtag";
+    tag.textContent = (i + 1) + " · " + modelName(r.m);
+    div.appendChild(tag);
+    const q = document.createElement("div");
+    q.className = "review-q";
+    q.textContent = r.q;
+    div.appendChild(q);
+    const a = document.createElement("div");
+    if (r.ok) {
+      a.className = "review-a-right";
+      a.textContent = "Dit svar: " + r.chosen;
+    } else {
+      a.innerHTML = "";
+      const wrong = document.createElement("span");
+      wrong.className = "review-a-wrong";
+      wrong.textContent = "Dit svar: " + r.chosen;
+      const right = document.createElement("span");
+      right.className = "review-a-right";
+      right.textContent = " · Rigtigt svar: " + r.correctText;
+      a.appendChild(wrong);
+      a.appendChild(right);
+    }
+    div.appendChild(a);
+    const e = document.createElement("div");
+    e.className = "review-e";
+    e.textContent = r.e;
+    div.appendChild(e);
+    list.appendChild(div);
+  });
+  window.scrollTo(0, 0);
+}
+
+document.getElementById("nextBtn").addEventListener("click", () => {
+  idx++;
+  if (idx >= round.length) showResult();
+  else renderQuestion();
+});
+document.getElementById("startBtn").addEventListener("click", startQuiz);
+document.getElementById("retryBtn").addEventListener("click", startQuiz);
+document.getElementById("changeBtn").addEventListener("click", () => {
+  resultPanel.hidden = true;
+  quizPanel.hidden = true;
+  startPanel.hidden = false;
+  modelSelect.focus();
+});
+
+updateRoundInfo();
+</script>
+</body>
+</html>
