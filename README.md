@@ -14,6 +14,7 @@ Alle spil er selvstændige HTML-filer uden build step og virker på telefon (tap
 | CRO Lab | cro-lab/ | CRO, funnel, konverteringsrate, A/B-test | Scenarie-simulering |
 | Double Diamond | double-diamond/ | Double Diamond, divergens/konvergens, AI-lag | Sekvenspuslespil |
 | BMC Builder | bmc-builder/ | Business Model Canvas (Osterwalder) | Canvas-tap |
+| Model Quiz | model-quiz/ | Alle modeller (45) – vælg én model eller alle (BMC først) | Multiple choice-quiz |
 | Value Proposition | value-proposition/ | Value Proposition Canvas (jobs, pains, gains, fit) | Sortering |
 | SMUK | smuk/ | SMUK, STP, segmenteringskriterier, RFM, DISC/OCEAN | Quiz + sortering |
 | 4 Basics | four-basics/ | 4 Basics (IT, trafik, salg, service), KPI'er | Sortering |
