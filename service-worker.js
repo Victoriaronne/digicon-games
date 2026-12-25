@@ -14,7 +14,7 @@
 // custom domain. Bump CACHE_VERSION when the precache list or the
 // strategy changes; old caches are deleted on activate.
 
-const CACHE_VERSION = 'digicon-v2';
+const CACHE_VERSION = 'digicon-v3';
 
 const PRECACHE_URLS = [
   './',
@@ -38,6 +38,7 @@ const PRECACHE_URLS = [
   './jobs-flow/jobs-flow.html',
   './loyalty-matrix/loyalty-matrix.html',
   './model-builder/model-builder.html',
+  './model-quiz/model-quiz.html',
   './service-blueprint/service-blueprint.html',
   './smuk/smuk.html',
   './strategy-lab/strategy-lab.html',
