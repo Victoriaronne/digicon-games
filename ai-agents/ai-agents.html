@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-agenter – agentløkken og design til agenter</title>
+<style>
+  :root { --bg:#F6F2EB; --card:#FFFFFF; --gold:#C2A779; --gold-soft:#E1D4BD;
+          --green:#9BB0AF; --green-soft:#DFE6E5; --rose:#C5A0A0; --rose-soft:#F0E1E1;
+          --lilac:#AFA7BE; --lilac-soft:#E5E3EA; --text:#312A1E; --muted:#6B5C43;
+          --good:#3E5C59; --bad:#7A4A4A; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.4rem; text-align:center; margin-bottom:4px; }
+  p.intro { font-size:.84rem; text-align:center; max-width:36em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:560px; }
+  .hud { display:flex; justify-content:space-between; align-items:center;
+         font-size:.78rem; color:var(--muted); margin-bottom:6px; }
+  .bar { height:6px; background:#E7DFD2; border-radius:999px; overflow:hidden; margin-bottom:12px; }
+  .bar-fill { height:100%; width:0%; background:var(--gold); transition:width .25s ease; }
+  .card { background:var(--card); border:1.5px solid var(--gold); border-radius:16px;
+          padding:16px; margin-bottom:12px; }
+  .tag { display:inline-block; font-size:.62rem; font-weight:bold; letter-spacing:.09em;
+         text-transform:uppercase; padding:4px 8px; border-radius:999px;
+         background:var(--gold-soft); color:var(--muted); margin-bottom:8px; }
+  h2 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; margin-bottom:8px; line-height:1.3; }
+  .situation { font-size:.88rem; line-height:1.5; margin-bottom:12px; }
+  #options { display:flex; flex-direction:column; gap:8px; }
+  .option { width:100%; text-align:left; min-height:48px; font-family:Arial, Helvetica, sans-serif; font-size:.84rem;
+            line-height:1.4; padding:11px 14px; border-radius:12px; border:2px solid #DED2C0;
+            background:#FBF8F2; color:var(--text); cursor:pointer; transition:border-color .15s, background .15s;
+            -webkit-tap-highlight-color:transparent; }
+  .option:hover, .option:focus-visible { border-color:var(--gold); }
+  .option:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+  .option:disabled { cursor:default; }
+  .option.correct { border-color:#6F8E8B; background:var(--green-soft); font-weight:bold; }
+  .option.wrong { border-color:#A97E7E; background:var(--rose-soft); }
+  #options.answered .option:not(.correct):not(.wrong) { opacity:.55; }
+  .feedback { margin-top:12px; padding:11px 12px; border-radius:12px; font-size:.82rem; line-height:1.5; }
+  .feedback.good { background:var(--green-soft); color:#26302E; }
+  .feedback.bad { background:var(--rose-soft); color:#382B2B; }
+  .next { margin-top:10px; }
+  button.primary, #reset { background:var(--gold); color:#fff; border:none; padding:12px 20px;
+           border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:.88rem; font-weight:bold;
+           cursor:pointer; min-height:48px; }
+  button.primary:hover, #reset:hover { filter:brightness(.96); }
+  button.primary:focus-visible, #reset:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+  #reset { margin-top:4px; }
+  .reward h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.05rem; margin-bottom:6px; text-align:center; }
+  .reward-sub { font-size:.78rem; text-align:center; margin-bottom:10px; line-height:1.45; color:var(--muted); }
+  .basics { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .basic { background:#FBF8F2; border:1px solid var(--gold); border-radius:10px; padding:9px; }
+  .basic b { display:block; font-size:.74rem; margin-bottom:3px; }
+  .basic span { display:block; font-size:.68rem; line-height:1.4; color:var(--muted); }
+  .loop { display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+          gap:5px; margin-top:12px; font-size:.72rem; font-weight:bold; }
+  .loop span { background:#FBF8F2; border:1px solid var(--gold); border-radius:999px; padding:6px 10px; }
+  .loop i { font-style:normal; color:var(--muted); }
+  .formula { margin-top:10px; font-size:.76rem; line-height:1.5; text-align:center; }
+  .formula b { display:block; margin-bottom:3px; }
+  .final-score { margin-top:8px; text-align:center; font-size:.9rem; font-weight:bold; }
+  .note { margin-top:14px; font-size:.68rem; max-width:36em; line-height:1.5;
+          border-top:1px dotted var(--gold); padding-top:8px; text-align:center; color:var(--muted); }
+  @media (max-width:480px) {
+    body { padding:12px; }
+    .basics { grid-template-columns:1fr; }
+    .card { padding:13px; }
+  }
+</style>
+<style>
+  .dg-back { position:fixed; top:calc(8px + env(safe-area-inset-top, 0px)); left:calc(8px + env(safe-area-inset-left, 0px)); z-index:999; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:10px 16px 10px 12px; border-radius:999px; background:rgba(246,242,235,.94); border:1.5px solid #C2A779; color:#312A1E; font:600 14px/1 Arial, Helvetica, sans-serif; text-decoration:none; box-shadow:0 2px 8px rgba(49,42,30,.14); -webkit-tap-highlight-color:transparent; transition:background-color .15s ease, transform .15s ease; }
+  .dg-back:hover { background:#EFE6D7; }
+  .dg-back:active { transform:scale(.97); }
+  .dg-back:focus-visible { outline:3px solid #312A1E; outline-offset:2px; }
+  .dg-back svg { flex:0 0 auto; }
+  body { padding-top:64px; }
+  @media (prefers-reduced-motion: reduce) { .dg-back { transition:none; } .dg-back:active { transform:none; } }
+</style>
+</head>
+<body>
+<a class="dg-back" href="../index.html" aria-label="Tilbage til forsiden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Forside</a>
+<h1>AI-agenter</h1>
+<p class="intro">Du designer snart til en ny slags bruger: AI-agenten, der handler på vegne af mennesker. I hver runde får du en situation – vælg det bedste svar og lær agentløkken, forskellen på chatbot, workflow og agent – og hvordan en webshop gøres agent-venlig.</p>
+<div class="wrap">
+  <div class="hud">
+    <span id="roundInfo">Runde 1 / 12</span>
+    <span id="score">Point: 0</span>
+  </div>
+  <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+
+  <div id="scenario" class="card">
+    <div class="tag" id="catTag">Definition</div>
+    <h2 id="title"></h2>
+    <p class="situation" id="situation"></p>
+    <div id="options"></div>
+    <div id="feedback" class="feedback" aria-live="polite" hidden>
+      <p id="feedbackText"></p>
+      <button id="next" class="primary next" type="button" hidden>Næste runde →</button>
+    </div>
+  </div>
+
+  <div id="reward" class="card reward" hidden>
+    <h3>Agentløkken – sådan arbejder en AI-agent</h3>
+    <p class="reward-sub">En agent får et mål og løser selv opgaven i flere trin: den kigger på situationen, beslutter, handler – og kigger igen.</p>
+    <div class="loop">
+      <span>Opfat</span><i>→</i><span>Beslut</span><i>→</i><span>Handl</span><i>→</i><span>Opfat igen …</span>
+    </div>
+    <div class="basics" style="margin-top:12px">
+      <div class="basic"><b>Tre måder at forstå »agent« på</b><span>Datalogi (Russell &amp; Norvig): noget, der opfatter miljøet via sensorer og handler via aktuatorer for at nå et mål – fx en selvkørende taxa. Moderne AI (Anthropic): en sprogmodel, der bruger værktøjer i en løkke. Filosofi (Charles Taylor): et menneske spørger også, om målet er det værd – det kan en AI ikke.</span></div>
+      <div class="basic"><b>Chatbot · Workflow · Agent</b><span>Chatbotten svarer på et spørgsmål – som en kok, der fortæller opskriften. Et workflow følger faste trin. Agenten vælger selv trinene og handler – som en kok, der selv handler ind, laver maden og smager til undervejs.</span></div>
+      <div class="basic"><b>Agenten som bruger</b><span>Snart besøger agenter webshops på vegne af mennesker (agentic commerce). De »ser« siden på tre måder: via skærmbilleder, via sidens HTML-kode eller direkte via et API.</span></div>
+      <div class="basic"><b>Design til agenter</b><span>Tydelige knapnavne, fast struktur og semantisk HTML – de samme regler som for tilgængelighed. Plus strukturerede data (fx schema.org med pris og lager), så agenten kan sammenligne og købe. Og indhold må ikke kun vises med JavaScript – AI læser det dårligt (GEO).</span></div>
+    </div>
+    <div class="formula">
+      <b>2026 er året, hvor AI går fra svar til opgaver.</b>
+      Spørg ved dit næste design: Kan en agent finde, forstå og handle her – trin for trin i løkken?
+    </div>
+    <p class="final-score" id="finalScore"></p>
+  </div>
+
+  <button id="reset" type="button">Bland og start forfra</button>
+  <div class="note">Teori: Agentisk AI og agentløkken fra valgfaget AI og designprocesser (6. semester), AI-kollegaens AI-projekt vs. AI-agent, agentic commerce som omnichannel-trend og GEO fra Digital Værdiskabelse – se studiematerialet i /shared/digicon.</div>
+</div>
+
+<script>
+const SCENARIOS = [
+  {
+    cat:"Definition",
+    title:"Chatbot eller agent?",
+    situation:"En forælder beder en AI: »Find en højstol i rolige farver med navnet Emma til under 2.000 kr. Køb den, hvis farve, navn og lager passer.« AI'en undersøger tilbud, vælger en stol, gennemfører købet – og tjekker så, om ordren er bekræftet. Hvad er det?",
+    options:[
+      { text:"En chatbot – den svarer på et spørgsmål om stole", ok:false },
+      { text:"Et workflow – den følger en fast mailsekvens", ok:false },
+      { text:"En AI-agent – den får et mål og løser opgaven selv i flere trin", ok:true },
+      { text:"En søgemaskine – den lister resultater i rækkefølge", ok:false }
+    ],
+    explain:"En almindelig chatbot svarer på et spørgsmål. En agent får et mål og løser selv opgaven i flere trin: den kigger på situationen, beslutter, handler – og kigger igen. Materialets billede: Chatbotten er kokken, der fortæller opskriften. Agenten er kokken, der selv handler ind, laver maden og smager til undervejs."
+  },
+  {
+    cat:"Agentløkken",
+    title:"De tre trin i løkken",
+    situation:"En AI-agent skal finde og købe en gave inden for et budget. Den læser først brugerens ønsker og tjekker lagerstatus. Derefter sammenligner den tre kandidater og vælger den bedste. Til sidst lægger den varen i kurven. Hvad er den rigtige rækkefølge i agentløkken?",
+    options:[
+      { text:"Beslut → Opfat → Handl", ok:false },
+      { text:"Opfat → Beslut → Handl", ok:true },
+      { text:"Handl → Opfat → Beslut", ok:false },
+      { text:"Opfat → Handl → Beslut", ok:false }
+    ],
+    explain:"Agentløkken er opfat → beslut → handl – og så forfra: agenten kigger på situationen (opfat), beslutter hvad den skal gøre (beslut), handler (handl) og kigger igen på resultatet. Løkken gentages, indtil målet er nået."
+  },
+  {
+    cat:"Workflow vs agent",
+    title:"Fast sekvens eller selvvalgte trin?",
+    situation:"Et nyhedsbrevssystem sender automatisk: velkomstmail efter tilmelding, rabatkode efter 3 dage og påmindelse efter 7 dage. Systemet vælger ikke selv næste skridt – det følger den faste sekvens. Hvad er det i agent-terminologi?",
+    options:[
+      { text:"En agent – den vælger selv trinene", ok:false },
+      { text:"Et workflow – faste trin, som systemet følger", ok:true },
+      { text:"En chatbot – den svarer på spørgsmål", ok:false },
+      { text:"En AI-kollega – et gemt projekt med brandviden", ok:false }
+    ],
+    explain:"Forskellen i materialet: Et workflow følger faste trin; en agent vælger selv trinene undervejs mod målet. Den automatiske mailsekvens er et klassisk workflow – rækkefølgen er lagt på forhånd og ændres ikke af systemet selv."
+  },
+  {
+    cat:"Definition",
+    title:"Agenten som selvkørende taxa",
+    situation:"En selvkørende taxa opfatter vejen via sensorer (kameraer og lidar), beslutter en rute og styrer bilen mod målet – og justerer hele tiden efter nye omgivelser. Hvilken af materialets tre agentforståelser er det?",
+    options:[
+      { text:"Filosofi (Charles Taylor)", ok:false },
+      { text:"Moderne AI (Anthropic)", ok:false },
+      { text:"Datalogi (Russell & Norvig): opfatter miljøet via sensorer og handler via aktuatorer for at nå et mål", ok:true },
+      { text:"Ingen af dem – en taxa er ikke en agent", ok:false }
+    ],
+    explain:"I datalogien (Russell & Norvig) er en agent noget, der opfatter sit miljø via sensorer og handler via aktuatorer for at nå et mål – den selvkørende taxa er materialets eksempel."
+  },
+  {
+    cat:"Definition",
+    title:"Sprogmodel med værktøjer",
+    situation:"En AI får til opgave at booke en rejse. Den bruger værktøjer til at søge fly, tjekke kalenderen og betale – og vælger selv rækkefølgen af værktøjs­kald i en løkke, indtil bookingen er gennemført. Hvilken agentforståelse er det?",
+    options:[
+      { text:"Moderne AI (Anthropic): en sprogmodel, der bruger værktøjer i en løkke – modsat et workflow med faste trin", ok:true },
+      { text:"Datalogi (Russell & Norvig) med sensorer og aktuatorer", ok:false },
+      { text:"Filosofi (Charles Taylor)", ok:false },
+      { text:"En almindelig chatbot", ok:false }
+    ],
+    explain:"Moderne AI-forståelse (Anthropic, Building effective agents): En agent er en sprogmodel, der bruger værktøjer i en løkke mod et mål. Et workflow følger faste trin; agenten vælger selv trinene."
+  },
+  {
+    cat:"Filosofi",
+    title:"Er målet det værd?",
+    situation:"En agent optimerer bookingsystemet, så der kommer flere bookinger end nogensinde – uden nogensinde at spørge, om flere bookinger overhovedet er det rigtige mål for virksomheden. Charles Taylors pointe er, at netop dette spørgsmål …?",
+    options:[
+      { text:"Enhver agent stiller automatisk, når den når målet", ok:false },
+      { text:"Kun et menneske kan stille – »Er målet det værd?« Det kan en AI ikke", ok:true },
+      { text:"Hører til i sensorer og aktuatorer", ok:false },
+      { text:"Er det samme som workflow vs. agent", ok:false }
+    ],
+    explain:"Kun mennesker spørger »Er målet det værd?« – en AI kan optimere mod et mål, men stiller ikke selv spørgsmålstegn ved målet. Det er Charles Taylors filosofiske kritik af agentbegrebet i materialet."
+  },
+  {
+    cat:"Agenten som bruger",
+    title:"Tre måder at se en side på",
+    situation:"NN/g beskriver, hvordan agenter snart besøger webshops på vegne af mennesker. En agent læser sidens HTML-kode direkte og finder produkt, pris og lager i strukturerede data. Hvilken af de tre måder er det?",
+    options:[
+      { text:"Via skærmbilleder – agenten ser siden som et billede", ok:false },
+      { text:"Via sidens kode (HTML)", ok:true },
+      { text:"Direkte via et API", ok:false },
+      { text:"Via kundens kodeord til shoppen", ok:false }
+    ],
+    explain:"Agenter »ser« siden på tre måder: via skærmbilleder, via sidens kode (HTML) eller direkte via et API. Når agenten læser HTML-koden, er det den anden måde."
+  },
+  {
+    cat:"Design til agenter",
+    title:"Den gode købsknap for agenter",
+    situation:"En webshop har en knap, der kun hedder »Klik her«. En AI-agent skal gennemføre et køb på vegne af kunden, men kan ikke regne ud, hvad knappen gør. Hvad er den agent-venlige løsning fra materialet?",
+    options:[
+      { text:"Gør knappen større og mere blinkende", ok:false },
+      { text:"Skjul knappen for agenter, så de ikke forstyrrer", ok:false },
+      { text:"Tydelige knapnavne (fx »Køb stol«), fast struktur og semantisk HTML – de samme regler som for tilgængelighed", ok:true },
+      { text:"Erstat knappen med en video", ok:false }
+    ],
+    explain:"Rådet til både mennesker og agenter: tydelige knapnavne, fast struktur og semantisk HTML. Det er de samme regler som for tilgængelighed – og de hjælper agenten med at finde, forstå og handle på siden."
+  },
+  {
+    cat:"Design til agenter",
+    title:"Strukturerede data",
+    situation:"En forælder beder en AI-agent: »Find en højstol i rolige farver med Emmas navn til under 2.000 kr.« For at agenten kan vælge og købe hos TripTrapCraft, hvad skal shoppen have styr på?",
+    options:[
+      { text:"Kun flotte billeder af produktet", ok:false },
+      { text:"Strukturerede produktdata (fx schema.org med pris, lager og varianter) og tydelige knapper", ok:true },
+      { text:"En hemmelig rabatkode til agenter", ok:false },
+      { text:"Kun videoer uden tekst – agenten ser dem som mennesker", ok:false }
+    ],
+    explain:"Agenten skal kunne finde, forstå og handle: strukturerede produktdata (schema.org med fx pris, lager og varianter) og tydelige knapper gør det muligt at sammenligne og købe på vegne af kunden. Det hænger sammen med GEO – at blive fundet af AI-søgning og agenter."
+  },
+  {
+    cat:"AI-projekt vs agent",
+    title:"Overvåger, svarer og alarmerer",
+    situation:"Et system overvåger lageret døgnet rundt, svarer selv på kundespørgsmål om levering og alarmerer teamet, når en vare er ved at løbe tør. I tabellen over AI-kollegaen: Hvad er det?",
+    options:[
+      { text:"Et AI-projekt – afgrænset opgave, fokus på output", ok:false },
+      { text:"En AI-agent – arbejder selvstændigt mod et mål, fokus på proces", ok:true },
+      { text:"Et workflow – faste trin uden valg", ok:false },
+      { text:"En chatbot – svarer på ét spørgsmål ad gangen", ok:false }
+    ],
+    explain:"I tabellen er AI-projektet den afgrænsede opgave, du selv styrer (fokus på output: et opslag, en tekst). AI-agenten arbejder selvstændigt mod et mål med fokus på proces: den overvåger, svarer og alarmerer."
+  },
+  {
+    cat:"Agentic commerce",
+    title:"Trend: agenter der handler for dig",
+    situation:"I trenden »agentic commerce« fra omnichannel-materialet sker der det, at …?",
+    options:[
+      { text:"Kunder udelukkende handler i fysiske butikker", ok:false },
+      { text:"AI-agenter finder og køber for dig på vegne af mennesker", ok:true },
+      { text:"Webshops lukker deres API'er for alle eksterne systemer", ok:false },
+      { text:"Man måler kun klik og aldrig køb", ok:false }
+    ],
+    explain:"Agentic commerce er trenden, hvor AI-agenter finder og køber for dig. Det stiller krav til designet: strukturerede data, tydelig struktur og semantisk HTML, så agenten kan handle – ligesom i GEO, hvor AI-svar også skal kunne finde og forstå indholdet."
+  },
+  {
+    cat:"GEO og agenter",
+    title:"Indhold kun med JavaScript",
+    situation:"En webshop viser alle produkttekster og priser med JavaScript, så siden ser tom ud uden script. En AI-agent (og AI-søgemaskiner) får derfor intet indhold at arbejde med. Hvad siger materialet om det?",
+    options:[
+      { text:"Det er ideelt – agenter elsker JavaScript", ok:false },
+      { text:"AI læser dårligt indhold, der kun vises med JavaScript – indholdet skal kunne læses direkte (semantisk HTML/strukturerede data)", ok:true },
+      { text:"Problemet løses, hvis knappen bliver større", ok:false },
+      { text:"Agenter kan ikke handle på nettet alligevel", ok:false }
+    ],
+    explain:"Under GEO står det direkte: AI læser dårligt indhold, der kun vises med JavaScript. Samme logik gælder for agenter, der læser HTML eller API: indholdet skal være læsbart direkte – semantisk HTML og strukturerede data."
+  }
+];
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+let order = [];
+let idx = 0;
+let score = 0;
+let answered = false;
+
+const roundInfo = document.getElementById("roundInfo");
+const scoreEl = document.getElementById("score");
+const barFill = document.getElementById("barFill");
+const scenarioEl = document.getElementById("scenario");
+const rewardEl = document.getElementById("reward");
+const catTag = document.getElementById("catTag");
+const titleEl = document.getElementById("title");
+const situationEl = document.getElementById("situation");
+const optionsEl = document.getElementById("options");
+const feedbackEl = document.getElementById("feedback");
+const feedbackText = document.getElementById("feedbackText");
+const nextBtn = document.getElementById("next");
+const finalScore = document.getElementById("finalScore");
+
+function start() {
+  order = shuffle(SCENARIOS.slice());
+  idx = 0;
+  score = 0;
+  answered = false;
+  scenarioEl.hidden = false;
+  rewardEl.hidden = true;
+  feedbackEl.hidden = true;
+  feedbackEl.className = "feedback";
+  nextBtn.hidden = true;
+  render();
+}
+
+function render() {
+  const s = order[idx];
+  answered = false;
+  roundInfo.textContent = "Runde " + (idx + 1) + " / " + order.length;
+  scoreEl.textContent = "Point: " + score;
+  barFill.style.width = ((idx / order.length) * 100) + "%";
+  catTag.textContent = s.cat;
+  titleEl.textContent = s.title;
+  situationEl.textContent = s.situation;
+  optionsEl.innerHTML = "";
+  optionsEl.className = "";
+  feedbackEl.hidden = true;
+  feedbackEl.className = "feedback";
+  nextBtn.hidden = true;
+  const opts = shuffle(s.options.slice());
+  opts.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+    btn.textContent = opt.text;
+    btn.dataset.ok = opt.ok ? "1" : "0";
+    btn.addEventListener("click", () => answer(opt, s, opts));
+    optionsEl.appendChild(btn);
+  });
+}
+
+function answer(opt, s, opts) {
+  if (answered) return;
+  answered = true;
+  const correctOpt = opts.find(o => o.ok);
+  const buttons = Array.from(optionsEl.querySelectorAll(".option"));
+  buttons.forEach(b => {
+    b.disabled = true;
+    if (b.dataset.ok === "1") b.classList.add("correct");
+  });
+  const clicked = buttons.find(b => b.textContent === opt.text);
+  if (opt.ok) {
+    score++;
+  } else if (clicked) {
+    clicked.classList.remove("correct");
+    clicked.classList.add("wrong");
+  }
+  scoreEl.textContent = "Point: " + score;
+  barFill.style.width = (((idx + 1) / order.length) * 100) + "%";
+  feedbackEl.hidden = false;
+  feedbackEl.className = "feedback " + (opt.ok ? "good" : "bad");
+  feedbackText.textContent = opt.ok
+    ? "Rigtigt! " + s.explain
+    : "Ikke helt. Det bedste svar er: " + correctOpt.text + ". " + s.explain;
+  nextBtn.textContent = idx === order.length - 1 ? "Se agentløkken →" : "Næste runde →";
+  nextBtn.hidden = false;
+  optionsEl.classList.add("answered");
+}
+
+nextBtn.addEventListener("click", () => {
+  if (!answered) return;
+  if (idx === order.length - 1) {
+    finish();
+  } else {
+    idx++;
+    render();
+  }
+});
+
+function finish() {
+  scenarioEl.hidden = true;
+  rewardEl.hidden = false;
+  roundInfo.textContent = "Færdig";
+  barFill.style.width = "100%";
+  finalScore.textContent = "Din score: " + score + " / " + order.length + " rigtige.";
+  rewardEl.scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+document.getElementById("reset").addEventListener("click", start);
+start();
+</script>
+</body>
+</html>
