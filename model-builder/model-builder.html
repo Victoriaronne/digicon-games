@@ -200,11 +200,11 @@ const MODELS = [
     axes:'Rækker: Høj relativ adfærd (øverst) · Lav relativ adfærd (nederst). Kolonner: Lav relativ holdning (venstre) · Høj relativ holdning (højre).',
     fields:{
       aegte:{name:'Ægte loyalitet',desc:'Høj adfærd + høj holdning: de kommer igen og vil gerne.'},
-      faelsk:{name:'Falsk loyalitet',desc:'Høj adfærd, lav holdning – fx fordi der ikke findes alternativer.'},
-      latent:{name:'Latent loyalitet',desc:'Høj holdning, lav adfærd – fx pga. pris eller afstand.'},
+      faelsk:{name:'Pseudo-loyalitet',desc:'Høj adfærd, lav holdning – fx fordi der ikke findes alternativer.'},
+      latent:{name:'Skjult loyalitet',desc:'Høj holdning, lav adfærd – fx pga. pris eller afstand.'},
       ingen:{name:'Ingen loyalitet',desc:'Lav adfærd + lav holdning: de er væk.'}
     },
-    purpose:'Dick & Basu: loyalitet er både adfærd (hvad kunden gør) og holdning (hvad kunden føler). Kun ægte loyalitet er varig – falsk loyalitet forsvinder, så snart konkurrenten dukker op.'
+    purpose:'Dick & Basu: loyalitet er både adfærd (hvad kunden gør) og holdning (hvad kunden føler). Kun ægte loyalitet er varig – pseudo-loyalitet forsvinder, så snart konkurrenten dukker op.'
   },
   {
     id:'goldencircle', name:'Golden Circle', cat:'Branding', circle:true,
