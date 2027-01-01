@@ -112,7 +112,8 @@
       <div class="bplane"><b>Beviser (evidence)</b><span>Det, kunden kan se og røre: app, billet, armbånd, kvittering.</span></div>
       <div class="bplane"><b>Kundens handlinger</b><span>Det, kunden gør i hvert trin – før, under og efter besøget.</span></div>
       <div class="line">Line of interaction</div>
-      <div class="bplane"><b>Frontstage</b><span>Medarbejdere og teknologi, kunden møder direkte.</span></div>
+      <div class="bplane"><b>Frontstage</b><span>Medarbejdere eller partnere, kunden møder direkte.</span></div>
+      <div class="bplane"><b>Teknologi</b><span>Systemer, kunden bruger direkte: website, app og betalingsvindue.</span></div>
       <div class="line">Line of visibility</div>
       <div class="bplane"><b>Backstage</b><span>Det, medarbejderne gør bag scenen – usynligt for kunden.</span></div>
       <div class="line">Line of internal interaction</div>
@@ -126,14 +127,15 @@
     <div class="center"><button type="button" class="btn" id="reset">Bland og start forfra</button></div>
   </div>
 
-  <div class="note">Teori: Service blueprint (frontstage, backstage, line of visibility, supportprocesser) og servicedesign fra Digital Integration.</div>
+  <div class="note">Teori: Service blueprint (frontstage, teknologi, backstage, line of visibility, supportprocesser) og servicedesign fra Digital Integration.</div>
 </div>
 
 <script>
 const LANES = [
   { id:"beviser", title:"Beviser", role:"Det, kunden ser og rører" },
   { id:"kunde", title:"Kundens handlinger", role:"Det, kunden gør" },
-  { id:"front", title:"Frontstage", role:"Medarbejdere og teknologi, kunden møder" },
+  { id:"front", title:"Frontstage", role:"Medarbejdere, kunden møder direkte" },
+  { id:"te", title:"Teknologi", role:"Systemer, kunden bruger direkte" },
   { id:"back", title:"Backstage", role:"Arbejde bag scenen" },
   { id:"support", title:"Supportprocesser", role:"Leverandører, API'er og automatisering" }
 ];
@@ -144,7 +146,8 @@ const CARDS = [
   { lane:"kunde", text:"Vælger dato og køber billet i appen" },
   { lane:"kunde", text:"Planlægger ruten efter kø-tider og deler et foto bagefter" },
   { lane:"front", text:"Indgangsmedarbejderen scanner billetten og ønsker god tur" },
-  { lane:"front", text:"Appen viser live kø-tider og anbefaler næste forlystelse" },
+  { lane:"te", text:"Appen viser live kø-tider og anbefaler næste forlystelse" },
+  { lane:"te", text:"Kunden betaler med kort i betalingsvinduet på hjemmesiden" },
   { lane:"back", text:"Bookingsystemet tjekker billetkoden og markerer billetten som brugt" },
   { lane:"back", text:"App-teamet opdaterer kø-data og gemmer forlystelsesfotoet" },
   { lane:"support", text:"Betalingsudbyderen godkender kortbetalingen" },
