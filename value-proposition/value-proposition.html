@@ -103,26 +103,13 @@
   <div class="pool" id="pool"></div>
 
   <div class="board" id="board">
-    <div class="side profile">
-      <h2>Kundeprofil · cirklen</h2>
-      <div class="zone" data-zone="jobs">
-        <div class="zhead">Jobs</div>
-        <div class="zdesc">Hvad prøver kunden at få gjort? Funktionelle, sociale og emotionelle jobs.</div>
-        <div class="items" id="items-jobs"></div>
-      </div>
-      <div class="zone" data-zone="pains">
-        <div class="zhead">Pains</div>
-        <div class="zdesc">Hvad er svært, irriterende eller risikabelt?</div>
-        <div class="items" id="items-pains"></div>
-      </div>
-      <div class="zone" data-zone="gains">
-        <div class="zhead">Gains</div>
-        <div class="zdesc">Hvilke ønsker og gevinster vil kunden opnå?</div>
-        <div class="items" id="items-gains"></div>
-      </div>
-    </div>
     <div class="side map">
       <h2>Værdikort · firkanten</h2>
+      <div class="zone" data-zone="creators">
+        <div class="zhead">Gain creators</div>
+        <div class="zdesc">Hvordan skaber vi de ønskede gains?</div>
+        <div class="items" id="items-creators"></div>
+      </div>
       <div class="zone" data-zone="products">
         <div class="zhead">Produkter &amp; services</div>
         <div class="zdesc">Hvad tilbyder vi?</div>
@@ -133,10 +120,23 @@
         <div class="zdesc">Hvordan hjælper vi med at fjerne kundens pains?</div>
         <div class="items" id="items-relievers"></div>
       </div>
-      <div class="zone" data-zone="creators">
-        <div class="zhead">Gain creators</div>
-        <div class="zdesc">Hvordan skaber vi de ønskede gains?</div>
-        <div class="items" id="items-creators"></div>
+    </div>
+    <div class="side profile">
+      <h2>Kundeprofil · cirklen</h2>
+      <div class="zone" data-zone="gains">
+        <div class="zhead">Gains</div>
+        <div class="zdesc">Hvilke ønsker og gevinster vil kunden opnå?</div>
+        <div class="items" id="items-gains"></div>
+      </div>
+      <div class="zone" data-zone="jobs">
+        <div class="zhead">Jobs</div>
+        <div class="zdesc">Hvad prøver kunden at få gjort? Funktionelle, sociale og emotionelle jobs.</div>
+        <div class="items" id="items-jobs"></div>
+      </div>
+      <div class="zone" data-zone="pains">
+        <div class="zhead">Pains</div>
+        <div class="zdesc">Hvad er svært, irriterende eller risikabelt?</div>
+        <div class="items" id="items-pains"></div>
       </div>
     </div>
   </div>
@@ -146,17 +146,17 @@
     <p class="sub">VPC zoomer ind på to felter fra BMC: kundesegmentet (cirklen) og værditilbuddet (firkanten).</p>
     <div class="fit"><b>Fit</b>Nøglen og låsen passer sammen, når værdikortets produkter, pain relievers og gain creators matcher kundeprofilens jobs, pains og gains. Der er tale om et match – ikke bare en liste af funktioner.</div>
     <div class="summary">
-      <div class="sumcol" id="sumProfile">
-        <h4>Kundeprofil</h4>
-        <div class="grp"><b>Jobs</b><span id="sum-jobs"></span></div>
-        <div class="grp"><b>Pains</b><span id="sum-pains"></span></div>
-        <div class="grp"><b>Gains</b><span id="sum-gains"></span></div>
-      </div>
       <div class="sumcol" id="sumMap">
         <h4>Værdikort</h4>
+        <div class="grp"><b>Gain creators</b><span id="sum-creators"></span></div>
         <div class="grp"><b>Produkter &amp; services</b><span id="sum-products"></span></div>
         <div class="grp"><b>Pain relievers</b><span id="sum-relievers"></span></div>
-        <div class="grp"><b>Gain creators</b><span id="sum-creators"></span></div>
+      </div>
+      <div class="sumcol" id="sumProfile">
+        <h4>Kundeprofil</h4>
+        <div class="grp"><b>Gains</b><span id="sum-gains"></span></div>
+        <div class="grp"><b>Jobs</b><span id="sum-jobs"></span></div>
+        <div class="grp"><b>Pains</b><span id="sum-pains"></span></div>
       </div>
     </div>
     <div class="note">
