@@ -16,7 +16,7 @@
 - **SMUK** – Størrelse/vækst, Muligheder, Udgifter, Konkurrence
 - **4 Basics** – IT, Trafik, Salg, Service
 - **SWOT** – Styrker, Svagheder, Muligheder, Trusler
-- **Loyalitetsmatrix (Dick & Basu)** – ægte, falsk, latent og ingen loyalitet
+- **Loyalitetsmatrix (Dick & Basu)** – ægte, pseudo, skjult og ingen loyalitet
 - **Golden Circle** – Why inderst, derefter How og What
 - **Værditrappen** – funktionelle fordele → følelser → identitet & værdier
 - **Imagetrekanten** – identitet, profil og image
