@@ -76,6 +76,35 @@
   body { padding-top:64px; }
   @media (prefers-reduced-motion: reduce) { .dg-back { transition:none; } .dg-back:active { transform:none; } }
 </style>
+<style>
+  .vpcwrap { display:flex; gap:10px; align-items:flex-start; }
+  .vpcside { flex:1 1 0; min-width:0; }
+  .vpccap { text-align:center; font-size:.6rem; font-weight:bold; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+  .vpcshape { position:relative; width:100%; aspect-ratio:1/1; background:#FBF8F2; }
+  .vpcsquare { border:2px solid var(--gold); border-radius:6px; overflow:hidden; }
+  .vpccircle { border:2px solid var(--gold); border-radius:50%; overflow:hidden; }
+  .vpcarrow { align-self:center; margin-top:20px; font-size:22px; font-weight:bold; color:var(--gold); }
+  .vpccircle::after { content:""; position:absolute; left:50%; top:50%; width:15%; height:15%; transform:translate(-50%,-50%); border:2px solid var(--gold); border-radius:50%; background:#fff; pointer-events:none; }
+  .vpcslot { position:absolute; inset:0; border:none; border-radius:0; min-height:0; padding:0; display:block; cursor:pointer; }
+  .vpcslot .seginner { position:absolute; width:64%; }
+  .vp-gc { clip-path:polygon(0 0,100% 0,100% 50%); background:#F1E9DA; }
+  .vp-ps { clip-path:polygon(0 0,0 100%,100% 50%); background:#FFFFFF; }
+  .vp-pr { clip-path:polygon(0 100%,100% 100%,100% 50%); background:#E9F0EE; }
+  .vp-gains { clip-path:polygon(50% 50%,0% 50%,15% 15%,50% 0%,79% 9%); background:#F1E9DA; }
+  .vp-jobs { clip-path:polygon(50% 50%,79% 9%,93% 25%,100% 50%,93% 75%,79% 91%); background:#FFFFFF; }
+  .vp-pains { clip-path:polygon(50% 50%,79% 91%,50% 100%,15% 85%,0% 50%); background:#F6E7E7; }
+  .vp-gc .seginner { top:4%; right:4%; text-align:right; }
+  .vp-ps .seginner { top:36%; left:3%; text-align:left; }
+  .vp-pr .seginner { bottom:4%; right:4%; text-align:right; }
+  .vp-gains .seginner { top:5%; left:5%; text-align:left; }
+  .vp-jobs .seginner { top:38%; right:2%; text-align:right; }
+  .vp-pains .seginner { bottom:5%; left:8%; text-align:left; }
+  .vpcslot.filled, .vpcslot.ok { background:var(--green-soft); }
+  .vpcslot.revealed { background:var(--lilac-soft); }
+  .vpcshape .fdesc { display:none !important; }
+  .vpcslot .finput { font-size:.72rem; }
+  .vpcslot .fl { display:block; }
+</style>
 </head>
 <body>
 <a class="dg-back" href="../index.html" aria-label="Tilbage til forsiden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Forside</a>
@@ -137,8 +166,9 @@ const MODELS = [
   },
   {
     id:'vpc', name:'Value Proposition Canvas', cat:'Strategi · Canvas',
-    areas:[['gains','gcreators'],['jobs','prs'],['pains','prelievers']],
-    axes:'Venstre kolonne: Kundeprofilen (cirklen). Højre kolonne: Værdikortet (firkanten).',
+    areas:[['gcreators','gains'],['prs','jobs'],['prelievers','pains']],
+    vpc:true,
+    axes:'Venstre: Værdikortet (firkanten). Højre: Kundeprofilen (cirklen).',
     fields:{
       gains:{name:'Gains',desc:'Hvad skaber glæde og forventet gevinst for kunden?'},
       jobs:{name:'Jobs',desc:'Hvad vil kunden opnå – funktionelt, emotionelt og socialt?'},
@@ -173,7 +203,7 @@ const MODELS = [
   },
   {
     id:'fourbasics', name:'4 Basics', cat:'CRO · Webshop',
-    areas:[['it','traf'],['sal','ser']],
+    areas:[['traf','sal'],['it','ser']],
     fields:{
       it:{name:'IT',desc:'Teknik og brugeroplevelse: hastighed, mobil og checkout.'},
       traf:{name:'Trafik',desc:'De rigtige besøgende: kanaler, søgning og annoncer.'},
@@ -227,7 +257,7 @@ const MODELS = [
   },
   {
     id:'imagetrekanten', name:'Imagetrekanten', cat:'Branding',
-    areas:[['.','id','.'],['pr','.','im']],
+    areas:[['.','im','.'],['id','.','pr']],
     fields:{
       id:{name:'Identitet',desc:'Hvem virksomheden faktisk er.'},
       pr:{name:'Profil',desc:'Hvad virksomheden kommunikerer ud til omverdenen.'},
@@ -260,8 +290,8 @@ const MODELS = [
   },
   {
     id:'blueprint', name:'Service Blueprint', cat:'Servicedesign',
-    areas:[['ev'],['cu'],['sep1'],['fs'],['sep2'],['bs'],['sep3'],['sp']],
-    rowHeights:"84px 64px 22px 84px 22px 84px 22px 84px",
+    areas:[['ev'],['cu'],['sep1'],['fs'],['te'],['sep2'],['bs'],['sep3'],['sp']],
+    rowHeights:"84px 64px 22px 84px 84px 22px 84px 22px 84px",
     fixed:{
       sep1:{label:'— Interaktionslinjen —'},
       sep2:{label:'— Synlighedslinjen —'},
@@ -271,6 +301,7 @@ const MODELS = [
       ev:{name:'Fysiske beviser',desc:'Øverst: hvad kunden kan se og mærke.'},
       cu:{name:'Kundens handlinger',desc:'Hvad kunden selv gør undervejs.'},
       fs:{name:'Frontstage',desc:'Medarbejderens synlige handlinger over for kunden.'},
+      te:{name:'Teknologi',desc:'Systemer, kunden bruger direkte – fx website, app og betalingsvindue.'},
       bs:{name:'Backstage',desc:'Det, der sker bag kulissen, uden at kunden ser det.'},
       sp:{name:'Supportprocesser',desc:'Systemer, leverandører og aftaler, der gør det muligt.'}
     },
@@ -428,7 +459,7 @@ function renderModel() {
   statusEl.textContent = "Vælg en brik fra bunken.";
   updateHud();
   mgrid.innerHTML = "";
-  if (m.circle) {
+  if (m.vpc) { renderVPC(m); } else if (m.circle) {
     renderCircles(m);
   } else {
     renderGrid(m);
@@ -460,6 +491,40 @@ function makeSlot(m, fieldId, style, cls) {
   if (style) slot.style.cssText = style;
   slot.addEventListener("click", () => tapSlot(slot));
   return slot;
+}
+
+function renderVPC(m) {
+  mgrid.style.gridTemplateColumns = "";
+  mgrid.style.gridTemplateRows = "";
+  mgrid.style.minWidth = "";
+  const wrap = document.createElement("div");
+  wrap.className = "vpcwrap";
+  function side(cap, shapeCls, items) {
+    const side = document.createElement("div");
+    side.className = "vpcside";
+    const c = document.createElement("div");
+    c.className = "vpccap";
+    c.textContent = cap;
+    side.appendChild(c);
+    const shape = document.createElement("div");
+    shape.className = "vpcshape " + shapeCls;
+    items.forEach(([fid, cls]) => {
+      const slot = makeSlot(m, fid, "", "vpcslot " + cls);
+      const inner = document.createElement("div");
+      inner.className = "seginner";
+      slot.appendChild(inner);
+      shape.appendChild(slot);
+    });
+    side.appendChild(shape);
+    return side;
+  }
+  wrap.appendChild(side("Værdikortet · firkanten", "vpcsquare", [["gcreators", "vp-gc"], ["prs", "vp-ps"], ["prelievers", "vp-pr"]]));
+  const arrow = document.createElement("div");
+  arrow.className = "vpcarrow";
+  arrow.textContent = "→";
+  wrap.appendChild(arrow);
+  wrap.appendChild(side("Kundeprofilen · cirklen", "vpccircle", [["gains", "vp-gains"], ["jobs", "vp-jobs"], ["pains", "vp-pains"]]));
+  mgrid.appendChild(wrap);
 }
 
 function renderGrid(m) {
@@ -551,7 +616,8 @@ function tapSlot(slot) {
     const fl = document.createElement("span");
     fl.className = "fl";
     fl.textContent = m.fields[fid].name;
-    slot.appendChild(fl);
+    const holder = slot.querySelector(".seginner") || slot;
+    holder.appendChild(fl);
     if (!wrongCount[fid]) { totalScore++; modelScore++; }
     placedTotal++;
     selected.remove();
