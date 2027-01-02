@@ -30,6 +30,14 @@
   .tag { display:inline-block; font-size:.62rem; font-weight:bold; letter-spacing:.09em;
          text-transform:uppercase; padding:4px 8px; border-radius:999px;
          background:var(--lilac-soft); color:var(--muted); margin-bottom:8px; }
+  .key-badge { display:inline-block; font-size:.56rem; font-weight:bold; line-height:1.2;
+               letter-spacing:.03em; padding:2px 6px; border-radius:999px;
+               background:var(--gold-soft); border:1px solid var(--gold); color:var(--muted);
+               vertical-align:middle; white-space:nowrap; }
+  #symKeyBadge { margin-left:6px; }
+  .option.shape-opt .key-badge { margin-top:2px; }
+  .sym .key-badge { display:inline-block; font-size:.56rem; line-height:1.2; color:var(--muted); margin-left:4px; }
+  .flow-step .txt b .key-badge, .step-card .txt b .key-badge { margin-left:4px; }
   h2 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; margin-bottom:9px; line-height:1.3; text-align:center; }
   .prompt { font-size:.86rem; line-height:1.45; margin-bottom:12px; text-align:center; }
   .shape-big { display:flex; justify-content:center; margin:6px 0 14px; }
@@ -131,6 +139,7 @@
     <div class="bar"><div class="bar-fill" id="symBar"></div></div>
     <div class="card">
       <span class="tag" id="symTag">Symbol</span>
+      <span id="symKeyBadge" class="key-badge" hidden>Pensum-symbol</span>
       <h2 id="symPrompt"></h2>
       <div class="shape-big" id="symShape"></div>
       <div id="symOptions"></div>
@@ -161,17 +170,17 @@
   </div>
 
   <div class="center"><button type="button" class="btn" id="reset">Start forfra</button></div>
-  <div class="note">Teori: Flowcharts og alle 24 standardflowchart-symboler fra Digital Integration og Lucidchart – start/stop, proces, beslutning, pil, input/output, foruddefineret proces, dokument, database, manuel input, connector, merge, or, display, delay m.fl.</div>
+  <div class="note">Teori: Flowcharts og alle 24 standardflowchart-symboler fra Digital Integration og Lucidchart – start/stop, proces, beslutning, pil, input/output, foruddefineret proces, dokument, database, manuel input, connector, merge, or, display, delay m.fl. <b>Pensum-symboler</b> fra undervisningsmaterialet (start/stop, proces, beslutning, pil, input/output og foruddefineret proces) er markeret med «Pensum».</div>
 </div>
 
 <script>
 const SYMBOLS = [
-  { id:"startstop", name:"Start / stop", meaning:"Hvor processen begynder og slutter" },
-  { id:"process", name:"Proces", meaning:"En handling" },
-  { id:"decision", name:"Beslutning", meaning:"Et ja/nej-spørgsmål, der deler flowet" },
-  { id:"io", name:"Input / output", meaning:"Data ind eller ud" },
-  { id:"predefined", name:"Foruddefineret proces", meaning:"Henviser til et andet flowchart" },
-  { id:"arrow", name:"Pil", meaning:"Rækkefølgen" },
+  { id:"startstop", name:"Start / stop", meaning:"Hvor processen begynder og slutter", key:true },
+  { id:"process", name:"Proces", meaning:"En handling", key:true },
+  { id:"decision", name:"Beslutning", meaning:"Et ja/nej-spørgsmål, der deler flowet", key:true },
+  { id:"io", name:"Input / output", meaning:"Data ind eller ud", key:true },
+  { id:"predefined", name:"Foruddefineret proces", meaning:"Henviser til et andet flowchart", key:true },
+  { id:"arrow", name:"Pil", meaning:"Rækkefølgen", key:true },
   { id:"document", name:"Dokument", meaning:"Input eller output af et dokument, fx en rapport, mail eller memo" },
   { id:"multipledocuments", name:"Flere dokumenter", meaning:"Flere dokumenter eller rapporter" },
   { id:"database", name:"Database", meaning:"Data gemt i en database, som brugerne kan søge i og filtrere" },
@@ -271,6 +280,10 @@ function shuffle(a) {
 }
 
 function getSymbol(id) { return SYMBOLS.find(s => s.id === id); }
+function isKeySymbol(id) { const s = getSymbol(id); return !!(s && s.key); }
+function keyBadge(id, label) {
+  return isKeySymbol(id) ? '<span class="key-badge">' + (label || "Pensum") + '</span>' : '';
+}
 
 /* ---------- Symboltræning ---------- */
 let symOrder = [], symIdx = 0, symScore = 0, symAnswered = false, symOptions = [];
@@ -279,6 +292,7 @@ const symRound = document.getElementById("symRound");
 const symScoreEl = document.getElementById("symScore");
 const symBar = document.getElementById("symBar");
 const symTag = document.getElementById("symTag");
+const symKeyBadge = document.getElementById("symKeyBadge");
 const symPrompt = document.getElementById("symPrompt");
 const symShape = document.getElementById("symShape");
 const symOptionsEl = document.getElementById("symOptions");
@@ -316,6 +330,7 @@ function renderSymbolRound() {
   symBar.style.width = (symIdx / symOrder.length * 100) + "%";
   symOptionsEl.innerHTML = "";
   symOptions = [];
+  symKeyBadge.hidden = !s.key;
   if (q.type === "shape") {
     symTag.textContent = "Hvad betyder symbolet?";
     symPrompt.textContent = "Se på figuren – hvad betyder den i et flowchart?";
@@ -345,7 +360,7 @@ function renderSymbolRound() {
       btn.type = "button";
       btn.className = "option shape-opt";
       btn.setAttribute("aria-label", "Flowchart-symbol");
-      btn.innerHTML = shapeSVG(o.id);
+      btn.innerHTML = shapeSVG(o.id) + (o.key ? '<span class="key-badge">Pensum</span>' : '');
       btn.dataset.correct = (o.id === q.symbol) ? "1" : "0";
       btn.addEventListener("click", () => answerSymbol(o.id === q.symbol, btn));
       symOptionsEl.appendChild(btn);
@@ -371,7 +386,7 @@ function answerSymbol(ok, btn) {
   symScoreEl.textContent = "Point: " + symScore;
   symFeedback.hidden = false;
   symFeedback.className = "feedback " + (ok ? "good" : "bad");
-  symFeedbackText.textContent = (ok ? "✅ Rigtigt. " : "❌ Ikke helt. ") + s.name + ": " + s.meaning + ".";
+  symFeedbackText.textContent = (ok ? "✅ Rigtigt. " : "❌ Ikke helt. ") + s.name + ": " + s.meaning + "." + (s.key ? " (Pensum-symbol)" : "");
   symNext.hidden = false;
   symNext.textContent = symIdx === symOrder.length - 1 ? "Se symboloversigten →" : "Næste →";
 }
@@ -393,8 +408,9 @@ function finishSymbols() {
   document.getElementById("rewardSub").textContent = "Din score: " + symScore + " / " + symOrder.length + ". Gentag symboltræningen, til du kan dem alle uden at tænke over det.";
   document.getElementById("rewardBody").innerHTML =
     '<div class="symgrid">' +
-    SYMBOLS.map(s => '<div class="sym">' + shapeSVG(s.id) + '<b>' + s.name + '</b><span>' + s.meaning + '</span></div>').join("") +
+    SYMBOLS.map(s => '<div class="sym">' + shapeSVG(s.id) + '<b>' + s.name + (s.key ? ' <span class="key-badge">Pensum</span>' : '') + '</b><span>' + s.meaning + '</span></div>').join("") +
     '</div>' +
+    '<div class="note"><b>Pensum-symboler:</b> Undervisningsmaterialets PENSUM-tabel fremhæver seks symboler: start/stop, proces, beslutning, pil, input/output og foruddefineret proces. De er markeret med «Pensum».</div>' +
     '<div class="note"><b>Tre tegninger, der let blandes sammen:</b> Et <b>sitemap</b> viser sidernes hierarki, en <b>wireframe</b> viser indholdet på én skærm, og et <b>flowchart</b> viser en proces fra start til slut med valg undervejs.</div>' +
     '<div class="note"><b>Husk:</b> Del store processer op i mindre flowcharts, og brug dem som fælles sprog mellem design, udvikling og forretning.</div>';
   document.getElementById("rewardNote").textContent = "Et flowchart har altid en start og en slutning – og mindst ét ja/nej-spørgsmål, hvis processen kan tage forskellige veje.";
@@ -444,7 +460,7 @@ function renderBuild() {
     row.className = "flow-step" + (filled ? " filled" : "");
     row.innerHTML = '<span class="num">' + (i + 1) + '</span>' +
       (filled
-        ? '<span class="mini-svg">' + shapeSVG(step.shape) + '</span><span class="txt"><b>' + step.title + '</b><span>' + step.detail + '</span></span>'
+        ? '<span class="mini-svg">' + shapeSVG(step.shape) + '</span><span class="txt"><b>' + step.title + keyBadge(step.shape) + '</b><span>' + step.detail + '</span></span>'
         : '<span class="placeholder">Tap det næste kort i rækkefølgen …</span>');
     flowList.appendChild(row);
   });
@@ -457,7 +473,7 @@ function renderBuild() {
     btn.type = "button";
     btn.className = "step-card";
     btn.dataset.step = step.id;
-    btn.innerHTML = '<span class="mini-svg">' + shapeSVG(step.shape) + '</span><span class="txt"><b>' + step.title + '</b><span>' + step.detail + '</span></span>';
+    btn.innerHTML = '<span class="mini-svg">' + shapeSVG(step.shape) + '</span><span class="txt"><b>' + step.title + keyBadge(step.shape) + '</b><span>' + step.detail + '</span></span>';
     btn.addEventListener("click", () => chooseBuild(step, btn));
     buildPool.appendChild(btn);
   });
@@ -499,7 +515,7 @@ function finishBuild() {
     '<div class="flow-list">' +
     FLOW.map((step, i) =>
       '<div class="flow-step filled"><span class="num">' + (i + 1) + '</span><span class="mini-svg">' +
-      shapeSVG(step.shape) + '</span><span class="txt"><b>' + step.title + '</b><span>' + step.detail + '</span></span></div>'
+      shapeSVG(step.shape) + '</span><span class="txt"><b>' + step.title + keyBadge(step.shape) + '</b><span>' + step.detail + '</span></span></div>'
     ).join("") +
     '</div>' +
     '<div class="note"><b>Beslutningen:</b> »Er betalingen godkendt?« er en rombe med to veje. <b>Ja</b> → send billet på mail → slut. <b>Nej</b> → vis fejlmeddelelse og prøv igen. Det er netop det valg, der er vigtigt for kunden.</div>';
