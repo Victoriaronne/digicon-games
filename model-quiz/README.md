@@ -14,6 +14,8 @@ Runde-længde: Ved **Alle modeller** trækkes 12 tilfældige spørgsmål på tv�
 
 BMC · VPC · SMUK · STP · Segmenteringskriterier · RFM · DISC & OCEAN · SWOT · PESTEL & situationsanalyse · DVF · Benchmark · Positionering & positioneringskort · ECO-modellen & kunderejsen · De 4 købemotiver · Dick & Basus loyalitetsmodel · Jobs to be done · Touchpoints · CRO & konverteringsrate · 4 Basics · KPI'er for e-commerce · TRUST · Cialdini & dark patterns · Pirate Funnel & experiment card · Golden Circle · Værditrappen · Imagetrekanten · Aakers brandidentitet · StoryBrand (SB7) · Tegnlære · Lasswells formel · Shannon & Weaver · PESO · Promotion mix, SOM & SOV · SEO-pyramiden & GEO · NPS · Marketing automation & e-mail · AI-kollegaen · Personalisering & omnichannel · Double Diamond · Servicedesign & service blueprint · Flowcharts, sitemap & wireframe · Interessentmatrix · Scrum & agil udvikling · User story mapping & INVEST · AI i designprocessen (valgfag).
 
+Flowchart-kategorien dækker alle 24 symboler fra Lucidchart-biblioteket (start/stop, proces, beslutning, pil, input/output, foruddefineret proces, dokument, database, manuel input, connector, merge, or, summing, display, delay, papirbånd m.fl.) samt sitemap og wireframe.
+
 Systemlandskabets 10 systemer er bevidst ikke med her – de trænes i stedet i Systemlandskab- og Data Model Lab-spillene.
 
 ## Teori

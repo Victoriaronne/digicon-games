@@ -22,7 +22,7 @@ Alle spil er selvstændige HTML-filer uden build step og virker på telefon (tap
 | 4 Basics | four-basics/ | 4 Basics (IT, trafik, salg, service), KPI'er | Sortering |
 | Benchmark Lab | benchmark/ | Benchmark (1–5 skala, best in class) | Quiz |
 | Service Blueprint | service-blueprint/ | Service blueprint, frontstage/backstage, as-is/to-be | Placering |
-| Flowcharts | flowcharts/ | Flowchart-symboler og procesopbygning | Placering |
+| Flowcharts | flowcharts/ | Alle 24 flowchart-symboler og procesopbygning | Placering |
 | Brand Lab | brand-lab/ | Golden Circle, Værditrappen, Imagetrekanten, Aaker, StoryBrand, tegnlære | Quiz |
 | Trust Lab | trust-lab/ | TRUST, Cialdini, dark patterns, etisk CRO | Quiz |
 | Growth Lab | growth-lab/ | Pirate Funnel (AAARRR), experiment card, KPI'er | Quiz |
