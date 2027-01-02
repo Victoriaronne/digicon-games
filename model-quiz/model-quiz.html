@@ -34,6 +34,10 @@
   .bar-fill { height:100%; width:0%; background:var(--gold); transition:width .25s ease; }
   .qtag { display:inline-block; font-size:.66rem; font-weight:bold; letter-spacing:.06em; text-transform:uppercase;
           background:var(--gold-soft); color:var(--muted); border-radius:999px; padding:4px 10px; margin-bottom:8px; }
+  .key-badge { display:inline-block; font-size:.6rem; font-weight:bold; line-height:1.2; letter-spacing:.03em;
+               background:#EFE6D7; border:1px solid var(--gold); color:var(--muted);
+               border-radius:999px; padding:3px 8px; vertical-align:middle; white-space:nowrap; }
+  #qKeyBadge { margin-left:6px; margin-bottom:8px; }
   #questionText { font-family:Georgia, "Times New Roman", serif; font-size:1.02rem; line-height:1.45; margin-bottom:12px; }
   .options { display:flex; flex-direction:column; gap:8px; }
   .option { width:100%; text-align:left; min-height:52px; background:var(--card); border:2px solid #DED2C0;
@@ -104,6 +108,7 @@
     <div class="hud"><span id="progressText"></span><span id="scoreText"></span></div>
     <div class="bar"><div class="bar-fill" id="barFill"></div></div>
     <span class="qtag" id="qTag"></span>
+    <span class="key-badge" id="qKeyBadge" hidden>Pensum-symbol</span>
     <div id="questionText"></div>
     <div class="options" id="options"></div>
     <div class="feedback" id="feedback" aria-live="polite" hidden>
@@ -123,7 +128,7 @@
     </div>
   </div>
 
-  <div class="note">Teori: Spørgsmålene bygger på studiematerialet (Digital Værdiskabelse, CRO &amp; Growth Hacking, Digital Integration og valgfaget AI). Hvert spørgsmål viser, hvilken model det handler om – brug forklaringen til at se, hvorfor svaret er rigtigt.</div>
+  <div class="note">Teori: Spørgsmålene bygger på studiematerialet (Digital Værdiskabelse, CRO &amp; Growth Hacking, Digital Integration og valgfaget AI). Hvert spørgsmål viser, hvilken model det handler om – brug forklaringen til at se, hvorfor svaret er rigtigt. Flowchart-spørgsmål om undervisningsmaterialets seks <b>pensum-symboler</b> (start/stop, proces, beslutning, pil, input/output og foruddefineret proces) er markeret med «Pensum-symbol».</div>
 </div>
 
 <script>
@@ -241,13 +246,13 @@ const QUESTIONS = [
 {m:"blueprint",q:"Hvad er forskellen på as-is og to-be blueprints?",a:["As-is viser hvordan det er i dag, så man kan finde fejl; to-be viser, hvordan det skal være, og bruges som plan","To-be er kun til markedsføring","As-is handler kun om teknologi","De betyder det samme"],c:0,e:"As-is kortlægger den nuværende service, så fejl og pain points findes. To-be viser den ønskede fremtidige service og bruges som plan. Regler: pile peger aldrig baglæns, og man starter med ét touchpoint og arbejder nedad."},
 {m:"blueprint",q:"TripTrapCrafts kritiske punkt er backstage ved bestillingen: er navnet stavet rigtigt, før stolen produceres? Hvorfor er det kritisk netop der?",a:["Fordi backstage aldrig må have fejl","Fordi en personlig stol ikke kan returneres – en fejl før produktion koster dyrt og opstår bag synlighedslinjen","Fordi kunden selv skriver navnet forkert med vilje","Fordi supportprocesser ikke findes ved bestilling"],c:1,e:"Det kritiske punkt er backstage-kontrollen af navnet før produktion. En personlig stol kan ikke returneres, så en fejl her – usynlig for kunden indtil levering – koster dyrt. Det er et klassisk pain point i blueprintet."},
 // flowcharts — Flowcharts, sitemap & wireframe
-{m:"flowcharts",q:"Hvilken form har beslutningssymbolet i et flowchart – og hvad betyder det?",a:["Oval – hvor processen begynder og slutter","Rektangel – en handling","Rombe – et ja/nej-spørgsmål, der deler flowet","Parallelogram – data ind eller ud"],c:2,e:"Symbolerne omfatter bl.a.: start/stop er en oval, proces er et rektangel (en handling), beslutning er en rombe (ja/nej-spørgsmål, der deler flowet), pil viser rækkefølge, input/output er et parallelogram, og foruddefineret proces er et rektangel med streger i siderne."},
-{m:"flowcharts",q:"I et flowchart står »Betal via betalingsudbyder« i et rektangel med streger i siderne. Hvad betyder symbolet?",a:["En beslutning om betaling","Foruddefineret proces – henviser til et andet, eksisterende flowchart","Input/output af penge","Start på en ny proces uden slut"],c:1,e:"Foruddefineret proces henviser til et andet flowchart, der beskriver delprocessen i dybden – her betalingsudbyderens eget flow. Man deler store processer op, så hver del kan udvikles og forstås for sig."},
+{m:"flowcharts",q:"Hvilken form har beslutningssymbolet i et flowchart – og hvad betyder det?",a:["Oval – hvor processen begynder og slutter","Rektangel – en handling","Rombe – et ja/nej-spørgsmål, der deler flowet","Parallelogram – data ind eller ud"],c:2,e:"Symbolerne omfatter bl.a.: start/stop er en oval, proces er et rektangel (en handling), beslutning er en rombe (ja/nej-spørgsmål, der deler flowet), pil viser rækkefølge, input/output er et parallelogram, og foruddefineret proces er et rektangel med streger i siderne.",k:true},
+{m:"flowcharts",q:"I et flowchart står »Betal via betalingsudbyder« i et rektangel med streger i siderne. Hvad betyder symbolet?",a:["En beslutning om betaling","Foruddefineret proces – henviser til et andet, eksisterende flowchart","Input/output af penge","Start på en ny proces uden slut"],c:1,e:"Foruddefineret proces henviser til et andet flowchart, der beskriver delprocessen i dybden – her betalingsudbyderens eget flow. Man deler store processer op, så hver del kan udvikles og forstås for sig.",k:true},
 {m:"flowcharts",q:"Hvilken af de tre tegninger viser sidernes hierarki (som et slægtstræ)?",a:["Flowchart","Wireframe","Sitemap","Ingen af dem – kun flowchartet viser struktur"],c:2,e:"Sitemap viser sidernes hierarki. Flowchart viser en proces over tid fra start til slut (med beslutninger). Wireframe viser indholdet på én skærm, før den designes. De tre blandes let sammen – spørg, om det er struktur, proces eller skærm."},
-{m:"flowcharts",q:"»Send billet på mail til kunden« – hvilket symbol bruges i flowchartet til den handling?",a:["Oval (start/stop)","Parallelogram (input/output – data ud)","Rombe (beslutning)","Rektangel med streger (foruddefineret proces)"],c:1,e:"Input/output tegnes som et parallelogram: data ind eller ud. At sende billetten på mail er data ud til kunden. En handling generelt er et rektangel (proces), og et ja/nej-valg er en rombe."},
-{m:"flowcharts",q:"Hvilket flowchart-symbol markerer begyndelsen og slutningen på processen?",a:["Rektangel – proces","Oval – start/stop","Rombe – beslutning","Parallelogram – input/output"],c:1,e:"Start/stop tegnes som en oval (eller afrundet rektangel) og markerer, hvor processen begynder og slutter. Et flowchart har altid en start og en slutning."},
-{m:"flowcharts",q:"En handling i et flowchart – fx »Vælg billet og antal« – hvilket symbol bruges?",a:["Rektangel – proces","Oval – start/stop","Cylinder – database","Sekskant – forberedelse"],c:0,e:"Proces tegnes som et rektangel og står for en handling eller funktion. Det er det mest brugte flowchart-symbol."},
-{m:"flowcharts",q:"Hvad viser en pil i et flowchart?",a:["At data gemmes","Rækkefølgen – hvad der sker efter hvad","At processen er manuel","At der er flere dokumenter"],c:1,e:"Pilen viser rækkefølgen i flowet: hvad der sker efter hvad. Den tegnes som en linje med en pilspids."},
+{m:"flowcharts",q:"»Send billet på mail til kunden« – hvilket symbol bruges i flowchartet til den handling?",a:["Oval (start/stop)","Parallelogram (input/output – data ud)","Rombe (beslutning)","Rektangel med streger (foruddefineret proces)"],c:1,e:"Input/output tegnes som et parallelogram: data ind eller ud. At sende billetten på mail er data ud til kunden. En handling generelt er et rektangel (proces), og et ja/nej-valg er en rombe.",k:true},
+{m:"flowcharts",q:"Hvilket flowchart-symbol markerer begyndelsen og slutningen på processen?",a:["Rektangel – proces","Oval – start/stop","Rombe – beslutning","Parallelogram – input/output"],c:1,e:"Start/stop tegnes som en oval (eller afrundet rektangel) og markerer, hvor processen begynder og slutter. Et flowchart har altid en start og en slutning.",k:true},
+{m:"flowcharts",q:"En handling i et flowchart – fx »Vælg billet og antal« – hvilket symbol bruges?",a:["Rektangel – proces","Oval – start/stop","Cylinder – database","Sekskant – forberedelse"],c:0,e:"Proces tegnes som et rektangel og står for en handling eller funktion. Det er det mest brugte flowchart-symbol.",k:true},
+{m:"flowcharts",q:"Hvad viser en pil i et flowchart?",a:["At data gemmes","Rækkefølgen – hvad der sker efter hvad","At processen er manuel","At der er flere dokumenter"],c:1,e:"Pilen viser rækkefølgen i flowet: hvad der sker efter hvad. Den tegnes som en linje med en pilspids.",k:true},
 {m:"flowcharts",q:"Hvilket symbol har en bølget bund og betyder input eller output af et dokument, fx en mail eller rapport?",a:["Dokument","Database","Display","Forsinkelse"],c:0,e:"Dokument tegnes som et rektangel med bølget bund. Det viser input eller output af et dokument – fx en rapport, mail eller memo."},
 {m:"flowcharts",q:"Hvad betyder symbolet med flere dokumenter stablet oven på hinanden?",a:["At der er flere dokumenter eller rapporter","At processen er forsinket","At data er gemt i intern hukommelse","At flowet deler sig i to veje"],c:0,e:"Flere dokumenter viser, at der er tale om flere dokumenter eller rapporter – fx flere bilag eller udskrifter i samme trin."},
 {m:"flowcharts",q:"Hvilket symbol tegnes som en cylinder og betyder data gemt i en database, som brugerne kan søge i og filtrere?",a:["Harddisk","Lagret data","Database","Intern lagring"],c:2,e:"Database tegnes som en lodret cylinder. Det viser data gemt i en database, som brugerne kan søge i og filtrere – fx kunder eller ordrer."},
@@ -499,6 +504,7 @@ function startQuiz() {
       m: q.m,
       q: q.q,
       e: q.e,
+      k: q.k,
       opts: order.map(i => q.a[i]),
       c: order.indexOf(q.c)
     };
@@ -516,6 +522,7 @@ function renderQuestion() {
   answered = false;
   const item = round[idx];
   document.getElementById("qTag").textContent = modelName(item.m);
+  document.getElementById("qKeyBadge").hidden = !item.k;
   document.getElementById("progressText").textContent = "Spørgsmål " + (idx + 1) + " af " + round.length;
   document.getElementById("scoreText").textContent = score + " rigtige";
   document.getElementById("barFill").style.width = Math.round((idx / round.length) * 100) + "%";
@@ -547,7 +554,7 @@ function answer(i) {
   const item = round[idx];
   const ok = i === item.c;
   if (ok) score++;
-  results.push({ m: item.m, q: item.q, e: item.e, chosen: item.opts[i], correctText: item.opts[item.c], ok });
+  results.push({ m: item.m, q: item.q, e: item.e, k: item.k, chosen: item.opts[i], correctText: item.opts[item.c], ok });
 
   const optionsEl = document.getElementById("options");
   optionsEl.classList.add("answered");
@@ -589,6 +596,13 @@ function showResult() {
     tag.className = "qtag";
     tag.textContent = (i + 1) + " · " + modelName(r.m);
     div.appendChild(tag);
+    if (r.k) {
+      const kb = document.createElement("span");
+      kb.className = "key-badge";
+      kb.textContent = "Pensum-symbol";
+      kb.style.margin = "0 0 8px 6px";
+      div.appendChild(kb);
+    }
     const q = document.createElement("div");
     q.className = "review-q";
     q.textContent = r.q;

@@ -7,6 +7,8 @@
 2. I anden del bygger du billetkøbsprocessen trin for trin i den rigtige rækkefølge.
 3. Få feedback undervejs – og se modellen til sidst.
 
+**Pensum-symboler:** Undervisningsmaterialets PENSUM-tabel fremhæver seks symboler: start/stop, proces, beslutning, pil, input/output og foruddefineret proces. De er markeret med **«Pensum»** i både symboltræningen, byggeflowet og oversigten.
+
 **Modellen bag – alle symboler:**
 - **Start/stop:** Oval – hvor processen begynder og slutter.
 - **Proces:** Rektangel – en handling.
