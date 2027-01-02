@@ -125,7 +125,7 @@
 
   <div id="symbolGame">
     <div class="hud">
-      <span id="symRound">Runde 1 / 12</span>
+      <span id="symRound">Runde 1 / 48</span>
       <span id="symScore">Point: 0</span>
     </div>
     <div class="bar"><div class="bar-fill" id="symBar"></div></div>
@@ -161,7 +161,7 @@
   </div>
 
   <div class="center"><button type="button" class="btn" id="reset">Start forfra</button></div>
-  <div class="note">Teori: Flowcharts og symbolerne fra Digital Integration – start/stop, proces, beslutning, input/output, foruddefineret proces og pil.</div>
+  <div class="note">Teori: Flowcharts og alle 24 standardflowchart-symboler fra Digital Integration og Lucidchart – start/stop, proces, beslutning, pil, input/output, foruddefineret proces, dokument, database, manuel input, connector, merge, or, display, delay m.fl.</div>
 </div>
 
 <script>
@@ -171,26 +171,92 @@ const SYMBOLS = [
   { id:"decision", name:"Beslutning", meaning:"Et ja/nej-spørgsmål, der deler flowet" },
   { id:"io", name:"Input / output", meaning:"Data ind eller ud" },
   { id:"predefined", name:"Foruddefineret proces", meaning:"Henviser til et andet flowchart" },
-  { id:"arrow", name:"Pil", meaning:"Rækkefølgen" }
+  { id:"arrow", name:"Pil", meaning:"Rækkefølgen" },
+  { id:"document", name:"Dokument", meaning:"Input eller output af et dokument, fx en rapport, mail eller memo" },
+  { id:"multipledocuments", name:"Flere dokumenter", meaning:"Flere dokumenter eller rapporter" },
+  { id:"database", name:"Database", meaning:"Data gemt i en database, som brugerne kan søge i og filtrere" },
+  { id:"storeddata", name:"Lagret data", meaning:"Hvor data gemmes i en proces" },
+  { id:"internalstorage", name:"Intern lagring", meaning:"Data gemt i intern hukommelse – bruges ofte i softwaredesign" },
+  { id:"harddisk", name:"Harddisk", meaning:"Data på en harddisk eller direkte lageradgang" },
+  { id:"manualinput", name:"Manuel input", meaning:"Data indført manuelt, fx via tastatur" },
+  { id:"manualoperation", name:"Manuel proces", meaning:"En handling, der udføres manuelt i stedet for automatisk" },
+  { id:"preparation", name:"Forberedelse", meaning:"En opsætning, der forbereder næste trin" },
+  { id:"connector", name:"Connector", meaning:"Forbinder dele af et flowchart på samme side" },
+  { id:"offpage", name:"Off-page connector", meaning:"Forbinder dele af et flowchart på tværs af sider" },
+  { id:"comment", name:"Kommentar / note", meaning:"Tilføjer en forklaring eller note til flowet" },
+  { id:"merge", name:"Merge", meaning:"Samler flere veje til én vej" },
+  { id:"or", name:"Or", meaning:"Flowet fortsætter ad to eller flere veje" },
+  { id:"summing", name:"Summeringspunkt", meaning:"Summerer flere indgående værdier" },
+  { id:"display", name:"Display", meaning:"Hvor information vises" },
+  { id:"delay", name:"Forsinkelse", meaning:"En forsinkelse et sted i processen" },
+  { id:"papertape", name:"Papirbånd", meaning:"Input/output på papirbånd – bruges kun til meget gamle computere og CNC-maskiner" }
 ];
 
 function shapeSVG(type) {
+  const S = 'fill="#FFFFFF" stroke="#2C2A30" stroke-width="2.4"';
   let inner = "";
   if (type === "startstop") {
-    inner = '<ellipse cx="60" cy="30" rx="46" ry="20" fill="#FFFFFF" stroke="#2C2A30" stroke-width="2.4"/>';
+    inner = '<ellipse cx="60" cy="30" rx="46" ry="20" ' + S + '/>';
   } else if (type === "process") {
-    inner = '<rect x="12" y="8" width="96" height="44" rx="3" fill="#FFFFFF" stroke="#2C2A30" stroke-width="2.4"/>';
+    inner = '<rect x="12" y="8" width="96" height="44" rx="3" ' + S + '/>';
   } else if (type === "decision") {
-    inner = '<polygon points="60,4 116,30 60,56 4,30" fill="#FFFFFF" stroke="#2C2A30" stroke-width="2.4"/>';
+    inner = '<polygon points="60,4 116,30 60,56 4,30" ' + S + '/>';
   } else if (type === "io") {
-    inner = '<polygon points="26,8 118,8 94,52 2,52" fill="#FFFFFF" stroke="#2C2A30" stroke-width="2.4"/>';
+    inner = '<polygon points="26,8 118,8 94,52 2,52" ' + S + '/>';
   } else if (type === "predefined") {
-    inner = '<rect x="12" y="8" width="96" height="44" rx="2" fill="#FFFFFF" stroke="#2C2A30" stroke-width="2.4"/>' +
+    inner = '<rect x="12" y="8" width="96" height="44" rx="2" ' + S + '/>' +
             '<line x1="28" y1="8" x2="28" y2="52" stroke="#2C2A30" stroke-width="2.4"/>' +
             '<line x1="92" y1="8" x2="92" y2="52" stroke="#2C2A30" stroke-width="2.4"/>';
   } else if (type === "arrow") {
     inner = '<line x1="16" y1="30" x2="94" y2="30" stroke="#2C2A30" stroke-width="3"/>' +
             '<polygon points="92,21 114,30 92,39" fill="#2C2A30"/>';
+  } else if (type === "document") {
+    inner = '<path d="M12 8 H108 V44 C95 54 82 40 68 46 C54 52 42 52 30 46 C23 43 16 43 12 46 Z" ' + S + '/>';
+  } else if (type === "multipledocuments") {
+    const doc = 'M0 8 H78 V36 C68 43 58 34 48 39 C38 44 28 42 18 39 C12 37 6 38 0 41 Z';
+    inner = '<g transform="translate(18 2)"><path d="' + doc + '" ' + S + '/></g>' +
+            '<g transform="translate(12 8)"><path d="' + doc + '" ' + S + '/></g>' +
+            '<g transform="translate(6 14)"><path d="' + doc + '" ' + S + '/></g>';
+  } else if (type === "database") {
+    inner = '<path d="M28 12 V44 C28 49.5 42.3 54 60 54 C77.7 54 92 49.5 92 44 V12" ' + S + '/>' +
+            '<ellipse cx="60" cy="12" rx="32" ry="7" ' + S + '/>';
+  } else if (type === "storeddata") {
+    inner = '<path d="M20 8 H100 C86 18 86 42 100 52 H20 C6 42 6 18 20 8 Z" ' + S + '/>';
+  } else if (type === "internalstorage") {
+    inner = '<rect x="18" y="10" width="84" height="40" rx="2" ' + S + '/>' +
+            '<line x1="30" y1="10" x2="30" y2="50" stroke="#2C2A30" stroke-width="2.4"/>' +
+            '<line x1="18" y1="20" x2="102" y2="20" stroke="#2C2A30" stroke-width="2.4"/>';
+  } else if (type === "harddisk") {
+    inner = '<path d="M26 12 H82 C96 12 102 20 102 30 C102 40 96 48 82 48 H26 C14 48 10 40 10 30 C10 20 14 12 26 12 Z" ' + S + '/>' +
+            '<ellipse cx="82" cy="30" rx="14" ry="18" ' + S + '/>';
+  } else if (type === "manualinput") {
+    inner = '<polygon points="20,18 104,8 104,52 20,52" ' + S + '/>';
+  } else if (type === "manualoperation") {
+    inner = '<polygon points="12,10 108,10 94,52 26,52" ' + S + '/>';
+  } else if (type === "preparation") {
+    inner = '<polygon points="30,8 90,8 114,30 90,52 30,52 6,30" ' + S + '/>';
+  } else if (type === "connector") {
+    inner = '<circle cx="60" cy="30" r="16" ' + S + '/>';
+  } else if (type === "offpage") {
+    inner = '<polygon points="24,8 96,8 96,42 60,54 24,42" ' + S + '/>';
+  } else if (type === "comment") {
+    inner = '<path d="M96 8 H88 C78 8 78 16 78 22 V24 C78 28 72 30 64 30 C72 30 78 32 78 36 V38 C78 44 78 52 88 52 H96" fill="none" stroke="#2C2A30" stroke-width="2.4"/>';
+  } else if (type === "merge") {
+    inner = '<polygon points="18,10 102,10 60,54" ' + S + '/>';
+  } else if (type === "or") {
+    inner = '<circle cx="60" cy="30" r="20" ' + S + '/>' +
+            '<line x1="40" y1="30" x2="80" y2="30" stroke="#2C2A30" stroke-width="2.4"/>' +
+            '<line x1="60" y1="10" x2="60" y2="50" stroke="#2C2A30" stroke-width="2.4"/>';
+  } else if (type === "summing") {
+    inner = '<circle cx="60" cy="30" r="20" ' + S + '/>' +
+            '<line x1="46" y1="16" x2="74" y2="44" stroke="#2C2A30" stroke-width="2.4"/>' +
+            '<line x1="74" y1="16" x2="46" y2="44" stroke="#2C2A30" stroke-width="2.4"/>';
+  } else if (type === "display") {
+    inner = '<path d="M36 10 H88 C100 10 108 19 108 30 C108 41 100 50 88 50 H36 L18 30 Z" ' + S + '/>';
+  } else if (type === "delay") {
+    inner = '<path d="M20 10 H52 C74 10 90 19 90 30 C90 41 74 50 52 50 H20 Z" ' + S + '/>';
+  } else if (type === "papertape") {
+    inner = '<path d="M16 12 C34 4 50 14 66 12 C82 10 96 8 108 16 V44 C96 36 82 38 66 42 C50 46 34 54 16 44 Z" ' + S + '/>';
   }
   return '<svg viewBox="0 0 120 60" role="img" aria-label="Flowchart-symbol">' + inner + '</svg>';
 }
