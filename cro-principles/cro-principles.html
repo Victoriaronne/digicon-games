@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRO Principper – grundprincipper, TRUST og Cialdini</title>
+<style>
+  :root { --bg:#F6F2EB; --card:#FFFFFF; --gold:#C2A779; --gold-soft:#EFE6D7;
+          --green:#9BB0AF; --green-soft:#E3EBEA; --rose:#C5A0A0; --rose-soft:#F3E5E5;
+          --text:#312A1E; --muted:#6B5C43; --good:#3E5C59; --bad:#7A4A4A; --line:#D8CBB7; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text);
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:1.42rem; text-align:center; margin-bottom:4px; }
+  .kicker { font-size:.62rem; font-weight:bold; letter-spacing:.16em; text-transform:uppercase;
+            color:var(--muted); margin-bottom:6px; text-align:center; }
+  p.intro { font-size:.84rem; text-align:center; max-width:38em; margin-bottom:12px; line-height:1.45; }
+  .wrap { width:100%; max-width:580px; }
+  .hud { display:flex; justify-content:space-between; align-items:center;
+         font-size:.76rem; color:var(--muted); margin-bottom:5px; }
+  .bar { height:6px; background:#E7DFD2; border-radius:999px; overflow:hidden; margin-bottom:12px; }
+  .bar-fill { height:100%; width:0%; background:var(--gold); transition:width .25s ease; }
+  .card { background:var(--card); border:1.5px solid var(--gold); border-radius:14px;
+          padding:16px; margin-bottom:12px; }
+  .tag { display:inline-block; font-size:.62rem; font-weight:bold; letter-spacing:.09em;
+         text-transform:uppercase; padding:4px 8px; border-radius:999px;
+         background:var(--gold-soft); color:var(--muted); margin-bottom:8px; }
+  h2 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; margin-bottom:8px; line-height:1.28; }
+  .situation { font-size:.85rem; line-height:1.5; margin-bottom:10px; }
+  #options { display:flex; flex-direction:column; gap:8px; }
+  .option { width:100%; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:.82rem;
+            line-height:1.35; padding:11px 12px; border-radius:10px; border:2px solid #DED2C0;
+            background:#FBF8F2; color:var(--text); cursor:pointer; }
+  .option:hover:not(:disabled) { border-color:var(--gold); }
+  .option:disabled { cursor:default; opacity:1; }
+  .option.correct { border-color:#6F8E8B; background:var(--green-soft); }
+  .option.wrong { border-color:var(--bad); background:var(--rose-soft); }
+  .feedback { margin-top:12px; padding:11px 12px; border-radius:10px; font-size:.8rem; line-height:1.45; }
+  .feedback.good { background:var(--green-soft); }
+  .feedback.bad { background:var(--rose-soft); }
+  .btn { display:inline-block; background:var(--gold); color:#fff; border:none; padding:10px 18px;
+         border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:.84rem; font-weight:bold;
+         cursor:pointer; margin-top:10px; min-height:44px; }
+  .btn:hover { filter:brightness(.96); }
+  .btn:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+  .reward { background:var(--card); border:2px solid var(--gold); border-radius:16px; padding:16px; margin-bottom:12px; }
+  .reward h3 { font-family:Georgia, "Times New Roman", serif; font-size:1.08rem; text-align:center; margin-bottom:4px; }
+  .reward .sub { text-align:center; font-size:.75rem; color:var(--muted); line-height:1.4; margin-bottom:11px; }
+  .reward h4 { font-family:Georgia, "Times New Roman", serif; font-size:.9rem; margin:11px 0 5px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .mini { background:#FBF8F2; border:1px solid var(--line); border-radius:9px; padding:8px; }
+  .mini b { display:block; font-size:.7rem; margin-bottom:2px; }
+  .mini span { display:block; font-size:.62rem; line-height:1.36; color:var(--muted); }
+  .principles { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .pr { background:#FBF8F2; border:1px solid var(--line); border-radius:8px; padding:7px 8px; font-size:.64rem; line-height:1.36; }
+  .pr b { display:block; font-size:.68rem; color:var(--text); }
+  .warn { margin-top:9px; background:var(--rose-soft); border-radius:9px; padding:8px 9px; font-size:.68rem; line-height:1.45; color:var(--text); }
+  .final-score { margin-top:10px; text-align:center; font-size:.82rem; font-weight:bold; }
+  .note { margin-top:10px; font-size:.68rem; max-width:38em; line-height:1.48; color:var(--muted);
+          border-top:1px dotted var(--gold); padding-top:8px; }
+  .note b { color:var(--text); }
+  .center { text-align:center; }
+  @media (max-width:480px) {
+    body { padding:12px; }
+    .grid2, .principles { grid-template-columns:1fr; }
+    .card, .reward { padding:13px; }
+  }
+</style>
+<style>
+  .dg-back { position:fixed; top:calc(8px + env(safe-area-inset-top, 0px)); left:calc(8px + env(safe-area-inset-left, 0px)); z-index:999; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:10px 16px 10px 12px; border-radius:999px; background:rgba(246,242,235,.94); border:1.5px solid #C2A779; color:#312A1E; font:600 14px/1 Arial, Helvetica, sans-serif; text-decoration:none; box-shadow:0 2px 8px rgba(49,42,30,.14); -webkit-tap-highlight-color:transparent; transition:background-color .15s ease, transform .15s ease; }
+  .dg-back:hover { background:#EFE6D7; }
+  .dg-back:active { transform:scale(.97); }
+  .dg-back:focus-visible { outline:3px solid #312A1E; outline-offset:2px; }
+  .dg-back svg { flex:0 0 auto; }
+  body { padding-top:64px; }
+  @media (prefers-reduced-motion: reduce) { .dg-back { transition:none; } .dg-back:active { transform:none; } }
+</style>
+</head>
+<body>
+<a class="dg-back" href="../index.html" aria-label="Tilbage til forsiden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Forside</a>
+<div class="kicker">Tactical · CRO</div>
+<h1>CRO Principper</h1>
+<p class="intro">Træn alle CRO-principper: de fire grundprincipper, TRUSTs fire veje, alle ni Cialdini-principper og grænsen til dark patterns.</p>
+<div class="wrap">
+  <div class="hud">
+    <span id="roundInfo">Runde 1 / 20</span>
+    <span id="score">Point: 0</span>
+  </div>
+  <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+
+  <div class="card" id="scenario">
+    <span class="tag" id="catTag"></span>
+    <h2 id="title"></h2>
+    <p class="situation" id="situation"></p>
+    <div id="options"></div>
+    <div id="feedback" class="feedback" hidden>
+      <p id="feedbackText"></p>
+      <button id="next" class="btn" type="button" hidden>Næste runde →</button>
+    </div>
+  </div>
+
+  <div id="reward" class="reward" hidden>
+    <h3>CRO-principperne samlet</h3>
+    <p class="sub">Fire grundprincipper, TRUSTs fire veje og alle ni Cialdini-principper – med grænsen til dark patterns.</p>
+
+    <h4>Fire CRO-grundprincipper</h4>
+    <div class="grid2">
+      <div class="mini"><b>Gør det let</b><span>Fjern friktion og gør vejen til konvertering enkel – fx færre felter i checkouten.</span></div>
+      <div class="mini"><b>Brug psykologiske triggers</b><span>Ram System 1 med fx gengæld, knaphed, social proof og framing – kun når det er sandt.</span></div>
+      <div class="mini"><b>Skab tillid</b><span>Vis tryghed og beviser: TRUSTs fire veje, sikkerhed, anmeldelser og ærlighed.</span></div>
+      <div class="mini"><b>Engager eller inspirér</b><span>Giv inspiration, guides og fællesskab – og en grund til at komme igen efter købet.</span></div>
+    </div>
+
+    <h4>Cialdinis ni principper</h4>
+    <div class="principles">
+      <div class="pr"><b>Gengæld (reciprocity)</b>Vi vil give igen, når vi har fået noget – fx en gratis guide.</div>
+      <div class="pr"><b>Knaphed (scarcity)</b>Det sjældne virker mere værdifuldt – kun sandt, når lageret faktisk er lavt.</div>
+      <div class="pr"><b>Commitment / små ja</b>Et lille ja fører til et større – fx en quiz før tilmelding.</div>
+      <div class="pr"><b>Autoritet (authority)</b>Vi lytter til eksperter – fx råd fra en fysioterapeut.</div>
+      <div class="pr"><b>Social proof</b>Vi gør som andre – fx anmeldelser og »bestseller«.</div>
+      <div class="pr"><b>Sympati (liking)</b>Vi køber hos dem, vi kan lide og ligner – fx ejerens historie.</div>
+      <div class="pr"><b>Unity / fællesskab</b>Vi støtter »vores egne« – fx forældre, der deler billeder.</div>
+      <div class="pr"><b>Framing</b>Samme ting virker anderledes i en anden ramme – fx »billigst« mod »bedst«.</div>
+      <div class="pr"><b>Salience</b>Det relevante springer i øjnene – fx relevante filtre og forslag.</div>
+    </div>
+
+    <h4>TRUST – fire veje til tillid</h4>
+    <div class="grid2">
+      <div class="mini"><b>Brands, autoriteter og anbefalinger</b><span>Andre, kunden stoler på, står inde for dig: anmeldelser, kendte samarbejdspartnere, eksperter.</span></div>
+      <div class="mini"><b>Sikkerhed og tillidsmærker</b><span>Kunden kan se, at det er sikkert: HTTPS, kendte betalingsformer, privatlivspolitik.</span></div>
+      <div class="mini"><b>Professionelt design og indhold</b><span>Siden ser seriøs ud: gode billeder, ingen stavefejl, tydelig levering, retur og FAQ.</span></div>
+      <div class="mini"><b>Make it human</b><span>Der er rigtige mennesker bag: kontaktinfo, CVR, billeder af ejerne, historie og chat.</span></div>
+    </div>
+
+    <div class="warn"><b>Dark patterns:</b> Når tricks bliver til snyd – skjulte omkostninger, varer der sniger sig i kurven, falsk knaphed, forvirrende afkrydsningsfelter eller abonnementer, der er svære at opsige. Det er uetisk og ofte ulovligt. Knaphed og nedtælling er kun etiske, når de er sande.</div>
+    <p class="final-score" id="finalScore"></p>
+    <div class="center"><button type="button" class="btn" id="reset">Bland og start forfra</button></div>
+  </div>
+</div>
+<div class="note"><b>Teori:</b> CRO &amp; Growth Hacking – fire grundprincipper (gør det let, brug psykologiske triggers, skab tillid, engager eller inspirér), TRUST, alle ni Cialdini-principper og dark patterns fra <code>/shared/digicon/VICTORIA EKSAMEN /6. semester/3 CRO &amp; Growth Hacking.pdf</code>. CRO rammer mest System 1: hurtige, følelsesstyrede beslutninger.</div>
+
+<script>
+const QUESTIONS = [
+  {
+    cat:"CRO",
+    title:"CRO i hele kunderejsen",
+    situation:"Hvad er CRO's vigtigste fokus – og hvornår i kunderejsen virker det?",
+    options:[
+      { text:"Kun at lokke flere nye besøgende ind ad døren", ok:false },
+      { text:"At fjerne forhindringer og give gode grunde, så flere af de besøgende, du allerede har, konverterer – før, under og efter besøget", ok:true },
+      { text:"At hæve priserne, så hver kunde er mere værd", ok:false }
+    ],
+    explain:"CRO står for Conversion Rate Optimization. Du optimerer den digitale kunderejse: før besøget (trafik og annoncer), under besøget (websitet) og efter købet (genkøb og loyalitet). CRO rammer mest System 1 – hurtige, følelsesstyrede beslutninger."
+  },
+  {
+    cat:"Grundprincip",
+    title:"Gør det let",
+    situation:"Checkouten har 14 felter fordelt på tre trin, og mange kunder falder fra ved betalingen. Hvilket af de fire CRO-grundprincipper er vigtigst at handle på?",
+    options:[
+      { text:"Gør det let", ok:true },
+      { text:"Engager eller inspirér", ok:false },
+      { text:"Brug psykologiske triggers", ok:false }
+    ],
+    explain:"De fire grundprincipper er: gør det let, brug psykologiske triggers, skab tillid og engager eller inspirér. Færre felter og enklere trin fjerner friktion og gør det let at gennemføre købet."
+  },
+  {
+    cat:"Grundprincip",
+    title:"Brug psykologiske triggers",
+    situation:"Shoppen viser en ægte, tidsbegrænset fordel og mindre end tre stk. på lager. Hvilket grundprincip bruger den?",
+    options:[
+      { text:"Skab tillid", ok:false },
+      { text:"Gør det let", ok:false },
+      { text:"Brug psykologiske triggers", ok:true }
+    ],
+    explain:"Psykologiske triggers – fx knaphed, social proof og gengæld – rammer System 1 og gør det lettere at tage en hurtig beslutning. Det er kun etisk, når det, du viser, er sandt."
+  },
+  {
+    cat:"Grundprincip",
+    title:"Skab tillid",
+    situation:"Kunden er i tvivl om, hvorvidt webshoppen er sikker, og om varen kan returneres. Hvilket grundprincip skal styrkes?",
+    options:[
+      { text:"Skab tillid", ok:true },
+      { text:"Engager eller inspirér", ok:false },
+      { text:"Brug psykologiske triggers", ok:false }
+    ],
+    explain:"Skab tillid handler om at fjerne risiko: sikker betaling, tydelig levering og retur, anmeldelser, kontaktinfo og ærlige billeder. Tillid er afgørende hele vejen – før, under og efter købet."
+  },
+  {
+    cat:"Grundprincip",
+    title:"Engager eller inspirér",
+    situation:"Kunden har købt stolen. Hvordan får webshoppen kunden til at engagere sig videre?",
+    options:[
+      { text:"Lås kunden inde i checkouten, til hun køber", ok:false },
+      { text:"Del inspiration, guides og fællesskab og følg op med relevant tilbehør – skab engagement efter købet", ok:true },
+      { text:"Skjul al information om produktet", ok:false }
+    ],
+    explain:"Engager eller inspirér handler om at give kunden noget at bruge til mere end selve købet: inspiration, guides, fællesskab og relevant indhold. Det bygger relation og kan føre til genkøb og anbefalinger."
+  },
+  {
+    cat:"TRUST",
+    title:"Brands og anbefalinger",
+    situation:"En kendt børnefysioterapeut anbefaler stolen, og Trustpilot-anmeldelser er vist på forsiden. Hvilken vej til tillid i TRUST bruges?",
+    options:[
+      { text:"Brands, autoriteter og anbefalinger", ok:true },
+      { text:"Sikkerhed og tillidsmærker", ok:false },
+      { text:"Make it human", ok:false }
+    ],
+    explain:"TRUSTs fire veje: brands, autoriteter og anbefalinger; sikkerhed og tillidsmærker; professionelt design og indhold; make it human. Når andre, kunden stoler på, står inde for dig, bruger du vej 1."
+  },
+  {
+    cat:"TRUST",
+    title:"Sikkerhed og tillidsmærker",
+    situation:"Shoppen viser HTTPS, e-mærke og kendte betalingsformer. Hvilken vej til tillid er det?",
+    options:[
+      { text:"Professionelt design og indhold", ok:false },
+      { text:"Sikkerhed og tillidsmærker", ok:true },
+      { text:"Make it human", ok:false }
+    ],
+    explain:"Sikkerhed og tillidsmærker viser kunden, at det er sikkert at handle: HTTPS, trust seals, kendte betalingsformer og en tydelig privatlivspolitik."
+  },
+  {
+    cat:"TRUST",
+    title:"Professionelt design og indhold",
+    situation:"Shoppen har skarpe billeder, ingen stavefejl, tydelig levering og en god FAQ. Hvilken vej til tillid?",
+    options:[
+      { text:"Professionelt design og indhold", ok:true },
+      { text:"Brands, autoriteter og anbefalinger", ok:false },
+      { text:"Sikkerhed og tillidsmærker", ok:false }
+    ],
+    explain:"Professionelt design og indhold får siden til at virke seriøs: gode billeder, ingen stavefejl, tydelig levering og retur samt FAQ. Det er vej 3 i TRUST."
+  },
+  {
+    cat:"TRUST",
+    title:"Make it human",
+    situation:"Om-siden viser kontaktinfo, CVR, billeder af ejerne og historien bag. Hvilken vej til tillid?",
+    options:[
+      { text:"Sikkerhed og tillidsmærker", ok:false },
+      { text:"Make it human", ok:true },
+      { text:"Brands, autoriteter og anbefalinger", ok:false }
+    ],
+    explain:"Make it human handler om at vise, at der er rigtige mennesker bag: kontaktinfo, CVR, billeder af ejerne, historien og chat. Særligt vigtigt for et ukendt brand."
+  },
+  {
+    cat:"Cialdini",
+    title:"Gratis guide",
+    situation:"Shoppen sender en gratis guide om højstole, før kunden har købt noget. Hvilket Cialdini-princip bruges?",
+    options:[
+      { text:"Gengæld (reciprocity)", ok:true },
+      { text:"Knaphed (scarcity)", ok:false },
+      { text:"Autoritet (authority)", ok:false }
+    ],
+    explain:"Gengæld handler om, at vi gerne vil give igen, når vi har fået noget. En gratis guide skaber lyst til at give noget tilbage – fx i form af opmærksomhed eller et køb."
+  },
+  {
+    cat:"Cialdini",
+    title:"Kun 2 tilbage",
+    situation:"Der står »Kun 2 tilbage« ved en vare, hvor lageret faktisk er 2. Hvilket princip bruges – og er det etisk?",
+    options:[
+      { text:"Knaphed (scarcity) – og det er etisk, fordi det er sandt", ok:true },
+      { text:"Knaphed (scarcity) – men det er altid et dark pattern", ok:false },
+      { text:"Social proof – fordi andre har købt varen", ok:false }
+    ],
+    explain:"Knaphed virker, fordi det sjældne føles mere værdifuldt. Her er det etisk, fordi lageret faktisk er 2. Falsk knaphed er et dark pattern."
+  },
+  {
+    cat:"Cialdini",
+    title:"Popup-quiz før tilmelding",
+    situation:"Kunden svarer på en lille popup-quiz om farver, før hun tilmelder sig nyhedsbrevet. Hvilket princip bruges?",
+    options:[
+      { text:"Commitment og små ja", ok:true },
+      { text:"Social proof", ok:false },
+      { text:"Framing", ok:false }
+    ],
+    explain:"Commitment handler om, at et lille ja gør det lettere at sige ja til noget større bagefter. Kunden har allerede investeret tid og valg i quizzen."
+  },
+  {
+    cat:"Cialdini",
+    title:"Fysioterapeutens råd",
+    situation:"Shoppen viser et råd om siddehøjde fra en fysioterapeut. Hvilket princip bruges?",
+    options:[
+      { text:"Autoritet (authority)", ok:true },
+      { text:"Gengæld (reciprocity)", ok:false },
+      { text:"Unity / fællesskab", ok:false }
+    ],
+    explain:"Autoritet virker, fordi vi lytter til eksperter og fagpersoner. Rådet får større vægt, når det kommer fra en fysioterapeut."
+  },
+  {
+    cat:"Cialdini",
+    title:"Anmeldelser og bestseller",
+    situation:"Forsiden viser seks kundeanmeldelser og mærket »bestseller«. Hvilket princip bruges?",
+    options:[
+      { text:"Social proof", ok:true },
+      { text:"Knaphed", ok:false },
+      { text:"Salience", ok:false }
+    ],
+    explain:"Social proof handler om, at vi gør som andre. Anmeldelser og »bestseller«-mærker viser, at andre har købt og været glade."
+  },
+  {
+    cat:"Cialdini",
+    title:"Ejerens historie",
+    situation:"Hero-billedet viser ejerfamilien og historien om, hvorfor de startede shoppen. Hvilket princip bruges?",
+    options:[
+      { text:"Sympati (liking)", ok:true },
+      { text:"Autoritet (authority)", ok:false },
+      { text:"Knaphed (scarcity)", ok:false }
+    ],
+    explain:"Sympati (liking) handler om, at vi køber hos dem, vi kan lide og ligner. Ejerens historie og familiebilledet gør brandet menneskeligt og sympatisk."
+  },
+  {
+    cat:"Cialdini",
+    title:"Forældre, der deler billeder",
+    situation:"Shoppen opfordrer forældre til at dele billeder af stolen derhjemme og bruger fællesskabet som en del af brandet. Hvilket princip bruges?",
+    options:[
+      { text:"Unity / fællesskab", ok:true },
+      { text:"Autoritet", ok:false },
+      { text:"Gengæld", ok:false }
+    ],
+    explain:"Unity handler om, at vi støtter »vores egne« – grupper, vi føler tilhørsforhold til. Når forældre deler billeder, bliver de en del af fællesskabet omkring brandet."
+  },
+  {
+    cat:"Cialdini",
+    title:"Billigst eller bedst?",
+    situation:"Den samme stol vises som »billigst« i den ene kolonne og »bedst« i den anden. Hvilket princip bruges?",
+    options:[
+      { text:"Framing", ok:true },
+      { text:"Social proof", ok:false },
+      { text:"Commitment og små ja", ok:false }
+    ],
+    explain:"Framing betyder, at samme ting virker anderledes i en anden ramme. »Billigst« og »bedst« vækker forskellige associationer, selvom det er den samme stol."
+  },
+  {
+    cat:"Cialdini",
+    title:"Filtre, der springer i øjnene",
+    situation:"Filtrene efter farve og motiv står tydeligt frem, når kunden leder efter et design. Hvilket princip bruges?",
+    options:[
+      { text:"Salience", ok:true },
+      { text:"Knaphed", ok:false },
+      { text:"Autoritet", ok:false }
+    ],
+    explain:"Salience betyder, at det relevante springer i øjnene. Relevante filtre og forslag gør det lettere for kunden at finde det, hun leder efter."
+  },
+  {
+    cat:"Etik",
+    title:"CRO eller dark pattern?",
+    situation:"Shoppen viser en falsk nedtælling, skjuler fragtomkostninger og gør det svært at opsige et abonnement. Hvad er det?",
+    options:[
+      { text:"God CRO, fordi det øger konverteringen", ok:false },
+      { text:"Dark patterns – manipulation, der skader tilliden og ofte er ulovligt", ok:true },
+      { text:"Brug af social proof", ok:false }
+    ],
+    explain:"Dark patterns er tricks, der presser kunden mod sin vilje: skjulte omkostninger, falsk knaphed, varer der sniger sig i kurven, forvirrende afkrydsningsfelter og svære opsigelser. Det er uetisk og ofte ulovligt – og skader tilliden."
+  },
+  {
+    cat:"Etik",
+    title:"Knaphed i praksis",
+    situation:"Hvornår er knaphed og nedtælling etisk CRO?",
+    options:[
+      { text:"Altid – kunden skal bare handle hurtigt", ok:false },
+      { text:"Kun når lageret og fristen faktisk passer til det, der står på siden", ok:true },
+      { text:"Aldrig – psykologiske triggers må ikke bruges", ok:false }
+    ],
+    explain:"Knaphed virker, fordi det sjældne føles mere værdifuldt – men kun når det er sandt. Falsk knaphed er et dark pattern. Etisk CRO bruger overtalelse til at hjælpe kunden med en beslutning, hun faktisk ønsker."
+  }
+];
+
+let order = [], idx = 0, score = 0, answered = false;
+const roundInfo = document.getElementById("roundInfo");
+const scoreEl = document.getElementById("score");
+const barFill = document.getElementById("barFill");
+const catTag = document.getElementById("catTag");
+const titleEl = document.getElementById("title");
+const situationEl = document.getElementById("situation");
+const optionsEl = document.getElementById("options");
+const feedbackEl = document.getElementById("feedback");
+const feedbackText = document.getElementById("feedbackText");
+const nextBtn = document.getElementById("next");
+const rewardEl = document.getElementById("reward");
+const finalScore = document.getElementById("finalScore");
+const scenarioEl = document.getElementById("scenario");
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function start() {
+  order = shuffle(QUESTIONS.slice());
+  idx = 0; score = 0; answered = false;
+  rewardEl.hidden = true;
+  scenarioEl.hidden = false;
+  renderRound();
+}
+
+function renderRound() {
+  const q = order[idx];
+  answered = false;
+  roundInfo.textContent = "Runde " + (idx + 1) + " / " + order.length;
+  scoreEl.textContent = "Point: " + score;
+  barFill.style.width = (idx / order.length * 100) + "%";
+  catTag.textContent = q.cat;
+  titleEl.textContent = q.title;
+  situationEl.textContent = q.situation;
+  feedbackEl.hidden = true;
+  nextBtn.hidden = true;
+  feedbackEl.className = "feedback";
+  optionsEl.innerHTML = "";
+  const opts = shuffle(q.options.slice());
+  opts.forEach(o => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+    btn.textContent = o.text;
+    btn.dataset.ok = o.ok ? "1" : "0";
+    btn.addEventListener("click", () => choose(o, btn, opts));
+    optionsEl.appendChild(btn);
+  });
+}
+
+function choose(opt, btn, opts) {
+  if (answered) return;
+  answered = true;
+  const q = order[idx];
+  const buttons = Array.from(optionsEl.querySelectorAll(".option"));
+  buttons.forEach(b => {
+    b.disabled = true;
+    if (b.dataset.ok === "1") b.classList.add("correct");
+  });
+  if (opt.ok) score++;
+  else btn.classList.add("wrong");
+  scoreEl.textContent = "Point: " + score;
+  feedbackEl.hidden = false;
+  feedbackEl.className = "feedback " + (opt.ok ? "good" : "bad");
+  const correct = opts.find(o => o.ok);
+  feedbackText.textContent = opt.ok
+    ? "Rigtigt. " + q.explain
+    : "Ikke helt. Det rigtige svar er: " + correct.text + ". " + q.explain;
+  nextBtn.hidden = false;
+  nextBtn.textContent = idx === order.length - 1 ? "Se principperne →" : "Næste runde →";
+}
+
+nextBtn.addEventListener("click", () => {
+  if (idx === order.length - 1) finish();
+  else { idx++; renderRound(); }
+});
+
+function finish() {
+  scenarioEl.hidden = true;
+  rewardEl.hidden = false;
+  finalScore.textContent = "Din score: " + score + " / " + order.length;
+  barFill.style.width = "100%";
+  roundInfo.textContent = "Færdig";
+  rewardEl.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+document.getElementById("reset").addEventListener("click", start);
+start();
+</script>
+</body>
+</html>

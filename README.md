@@ -12,6 +12,7 @@ Alle spil er selvstændige HTML-filer uden build step og virker på telefon (tap
 | Jobs to be done | jobs-flow/ | JTBD (funktionelle, emotionelle, sociale jobs) | Sortering |
 | Touchpoints | touchpoint-phases/ | Touchpoint-tjek (Før · Under · Efter) | Placering |
 | CRO Lab | cro-lab/ | CRO, funnel, konverteringsrate, A/B-test | Scenarie-simulering |
+| CRO Principper | cro-principles/ | Alle CRO-principper: 4 grundprincipper, TRUST, alle 9 Cialdini-principper, dark patterns | Quiz |
 | Double Diamond | double-diamond/ | Double Diamond, divergens/konvergens, AI-lag | Sekvenspuslespil |
 | AI-agenter | ai-agents/ | Agentisk AI: agentløkken (opfat·beslut·handl), workflow vs agent, agenter som brugere, design til agenter | Scenarie-simulering |
 | BMC Builder | bmc-builder/ | Business Model Canvas (Osterwalder) | Canvas-tap |
